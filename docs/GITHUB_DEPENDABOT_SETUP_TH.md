@@ -78,7 +78,7 @@ PR ที่แตะ `.github/workflows/` จะได้ labels ฝั่ง w
 
 ถ้า PR รวมกันกว้างเกินไปจน review ยาก ให้แยกกลุ่ม npm เพิ่มทีหลัง
 
-## Optional GitHub Settings
+## Recommended GitHub Settings
 
 ถ้าต้องการให้ security side ครบขึ้นอีก ให้เปิดใน GitHub settings เมื่อสิทธิ์ repo อนุญาต:
 
@@ -87,10 +87,14 @@ PR ที่แตะ `.github/workflows/` จะได้ labels ฝั่ง w
 
 ส่วนนี้อยู่นอก repo config และไม่ได้ถูกบังคับจากไฟล์ในโปรเจกต์โดยตรง
 
+ถ้าต้องการภาพรวมของ security posture ฝั่ง GitHub ทั้งชุด ให้ดู `docs/GITHUB_SECURITY_AUTOMATION_TH.md`
+
 ## อ้างอิงที่เกี่ยวข้อง
 
 - `.github/dependabot.yml`
 - `.github/pr-label-rules.json`
+- `SECURITY.md`
+- `docs/GITHUB_SECURITY_AUTOMATION_TH.md`
 - `.github/workflows/control-plane-ci.yml`
 - `.github/workflows/pr-labeler.yml`
 - `docs/BRANCH_PROTECTION_SETUP_TH.md`
