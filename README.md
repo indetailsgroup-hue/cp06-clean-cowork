@@ -170,6 +170,8 @@ npm run build
 
 หน้า `Issues` ของ repo นี้รองรับ issue forms และ label taxonomy แบบจัดการได้จาก repo แล้ว โดย labels ถูกนิยามใน `.github/labels.json`, sync ผ่าน workflow `Repository Label Sync`, และ prune default labels ที่ซ้ำความหมายกับ taxonomy ของ repo
 
+pull request ก็รองรับ auto-label เช่นกันผ่าน workflow `Pull Request Labeler` และ rules ใน `.github/pr-label-rules.json` เพื่อเติม `status:in-review` และ labels ตามพื้นที่งานโดยอัตโนมัติ
+
 ## หมายเหตุ
 
 - ตัวแอปหลักใน workspace นี้เป็น local-first workflow app ข้อมูลหลักอยู่ใน state/seed data ภายในโปรเจกต์

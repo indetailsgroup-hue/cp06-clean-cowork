@@ -5,6 +5,8 @@
 - issue forms ใน `.github/ISSUE_TEMPLATE/`
 - label taxonomy ที่เก็บไว้ใน `.github/labels.json`
 
+และ repo นี้ยังมี PR labeler แยกต่างหากสำหรับ apply labels อัตโนมัติบน pull request ตามไฟล์ที่เปลี่ยน
+
 GitHub เองไม่ sync labels จากไฟล์ใน repo ให้โดยอัตโนมัติ แต่ repo นี้มี workflow `Repository Label Sync` สำหรับ create/update labels จาก manifest ดังกล่าว และ prune default labels ที่ชนความหมายกับ taxonomy ของ repo
 
 ## ตอนนี้มีอะไรเพิ่มใน repo แล้ว
@@ -18,6 +20,8 @@ GitHub เองไม่ sync labels จากไฟล์ใน repo ให้
 และมี config ให้บังคับใช้ฟอร์มแทน blank issue ตามค่าเริ่มต้น
 
 นอกจากนี้ issue forms บางชุดจะใส่ default labels ให้ทันที เช่น `status:needs-triage`, `type:bug`, หรือ `type:governance`
+
+สำหรับ pull request, workflow `Pull Request Labeler` จะใส่ `status:in-review` ให้อัตโนมัติ และเติม labels กลุ่ม `type:*` หรือ `area:*` ตามไฟล์ที่เปลี่ยน
 
 ## ผู้ใช้จะเห็นอะไรบน GitHub
 
@@ -119,7 +123,7 @@ workflow นี้จะลบ labels default ของ GitHub ที่ชน�
 4. ใส่ `priority:*`
 5. ใส่ `status:needs-triage`
 6. ถ้างานชัดแล้ว เปลี่ยนเป็น `status:ready`
-7. เมื่อเปิด PR ให้เปลี่ยนเป็น `status:in-review`
+7. เมื่อเปิด PR ให้ตรวจว่า workflow `Pull Request Labeler` ใส่ `status:in-review` และ labels ตามพื้นที่งานให้อัตโนมัติแล้ว
 8. ถ้าติด dependency ให้เปลี่ยนเป็น `status:blocked`
 
 ## คำแนะนำสำหรับ repo นี้ตอนนี้
@@ -128,10 +132,14 @@ workflow นี้จะลบ labels default ของ GitHub ที่ชน�
 
 จุดสำคัญคือให้ type, area, และ priority ชัดเจนก่อน ส่วน labels ระดับลึกค่อยเพิ่มภายหลัง
 
+สำหรับ pull request ไม่จำเป็นต้องติด labels ด้วยมือทุกครั้งแล้วถ้าไฟล์ที่เปลี่ยนเข้ากับ rules ใน `.github/pr-label-rules.json`
+
 ## อ้างอิงที่เกี่ยวข้อง
 
 - `.github/labels.json`
 - `.github/workflows/label-sync.yml`
+- `.github/pr-label-rules.json`
+- `.github/workflows/pr-labeler.yml`
 - `.github/ISSUE_TEMPLATE/config.yml`
 - `.github/ISSUE_TEMPLATE/bug_report.yml`
 - `.github/ISSUE_TEMPLATE/change_request.yml`

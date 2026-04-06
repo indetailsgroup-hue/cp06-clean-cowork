@@ -1,0 +1,75 @@
+[
+  {
+    "name": "docs-and-playbooks",
+    "paths": [
+      "docs/",
+      "README.md"
+    ],
+    "labels": [
+      "type:docs",
+      "area:docs"
+    ]
+  },
+  {
+    "name": "github-workflows",
+    "paths": [
+      ".github/workflows/"
+    ],
+    "labels": [
+      "type:workflow",
+      "area:ci"
+    ]
+  },
+  {
+    "name": "repo-governance-files",
+    "paths": [
+      ".github/ISSUE_TEMPLATE/",
+      ".github/CODEOWNERS",
+      ".github/pull_request_template.md",
+      ".github/labels.json",
+      ".github/pr-label-rules.json"
+    ],
+    "labels": [
+      "type:governance"
+    ]
+  },
+  {
+    "name": "runtime-ui",
+    "paths": [
+      "src/",
+      "index.html"
+    ],
+    "labels": [
+      "area:runtime-ui"
+    ]
+  },
+  {
+    "name": "supabase",
+    "paths": [
+      "supabase/"
+    ],
+    "labels": [
+      "area:supabase"
+    ]
+  },
+  {
+    "name": "control-plane-supporting-assets",
+    "paths": [
+      "e2e/",
+      "scripts/"
+    ],
+    "labels": [
+      "area:control-plane"
+    ]
+  },
+  {
+    "name": "control-plane-runtime-files",
+    "paths": [
+      "src/components/tabs/AIAgentControlTab",
+      "src/data/agent"
+    ],
+    "labels": [
+      "area:control-plane"
+    ]
+  }
+]
