@@ -113,6 +113,8 @@
 
 แต่สำหรับ merge gate แนะนำบังคับเพียง 4 ตัวแรกก่อน
 
+หมายเหตุเพิ่มเติม: workflow `Control Plane CI` ถูกตั้งให้ live browser matrix รันบน `pull_request`, `workflow_dispatch`, และ `push` บน `main` เท่านั้น เพื่อหลีกเลี่ยง duplicate verification จากทั้ง `push` และ `pull_request` บน branch เดียวกัน
+
 ## ถ้า GitHub หา check ไม่เจอ
 
 สาเหตุที่พบบ่อย:
