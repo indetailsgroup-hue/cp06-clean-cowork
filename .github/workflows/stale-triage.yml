@@ -1,0 +1,56 @@
+name: Stale And Triage Hygiene
+
+on:
+  workflow_dispatch:
+    inputs:
+      debug_only:
+        description: Run in dry-run mode without mutating issues or pull requests
+        required: false
+        default: true
+        type: boolean
+  schedule:
+    - cron: '15 3 * * 1'
+
+permissions:
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: stale-triage-hygiene
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    name: Mark And Close Stale Items
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Apply stale policy
+        uses: actions/stale@v10.2.0
+        with:
+          repo-token: ${{ github.token }}
+          days-before-issue-stale: 45
+          days-before-issue-close: 14
+          days-before-pr-stale: 30
+          days-before-pr-close: -1
+          stale-issue-label: status:stale
+          stale-pr-label: status:stale
+          stale-issue-message: >-
+            Issue นี้ไม่มี activity ตาม policy ของ repo มานาน 45 วัน จึงถูกติด `status:stale` อัตโนมัติ
+            หากยังต้องเดินต่อ ให้คอมเมนต์หรืออัปเดตภายใน 14 วัน มิฉะนั้นระบบจะปิด issue นี้เพื่อลด backlog noise
+          close-issue-message: >-
+            Issue นี้ถูกปิดอัตโนมัติเพราะยังไม่มี activity หลังถูกทำเครื่องหมาย `status:stale`
+            หากงานนี้ยังจำเป็น ให้ reopen หรือเปิด issue ใหม่พร้อม context ล่าสุด
+          stale-pr-message: >-
+            PR นี้ไม่มี activity มานาน 30 วัน จึงถูกติด `status:stale` อัตโนมัติ
+            รอบนี้ระบบจะไม่ปิด PR ให้เอง แต่ควร push update, re-request review, หรือคอมเมนต์เพื่อเอา label นี้ออก
+          exempt-issue-labels: priority:p0,priority:p1,status:blocked
+          exempt-pr-labels: priority:p0,priority:p1,status:blocked
+          exempt-draft-pr: true
+          exempt-all-issue-milestones: true
+          exempt-all-pr-milestones: true
+          remove-stale-when-updated: true
+          operations-per-run: 100
+          ascending: true
+          enable-statistics: true
+          debug-only: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_only }}
