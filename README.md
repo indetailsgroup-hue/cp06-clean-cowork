@@ -182,6 +182,8 @@ dependency drift ก็ถูกจัดการใน repo แล้วผ่
 
 security disclosure policy ของ repo อยู่ใน `SECURITY.md` และสรุปชั้น automation/security settings ที่ควรเปิดไว้ใน `docs/GITHUB_SECURITY_AUTOMATION_TH.md`
 
+workflow actions ใน `.github/workflows/` ก็ถูก pin เป็น immutable commit SHA แล้วเพื่อลด workflow supply-chain risk โดยยังปล่อยให้ Dependabot ช่วยอัปเดต SHA เหล่านี้ผ่าน PR ได้ตามปกติ
+
 ## หมายเหตุ
 
 - ตัวแอปหลักใน workspace นี้เป็น local-first workflow app ข้อมูลหลักอยู่ใน state/seed data ภายในโปรเจกต์
