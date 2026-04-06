@@ -39,9 +39,15 @@ jobs:
             });
 
             const existingByName = new Map(existingLabels.map((label) => [label.name, label]));
+            const conflictingDefaultLabels = [
+              'bug',
+              'documentation',
+              'enhancement',
+            ];
             let created = 0;
             let updated = 0;
             let unchanged = 0;
+            let removed = 0;
 
             for (const label of managedLabels) {
               const current = existingByName.get(label.name);
@@ -81,10 +87,25 @@ jobs:
               updated += 1;
             }
 
+            for (const labelName of conflictingDefaultLabels) {
+              if (!existingByName.has(labelName)) {
+                continue;
+              }
+
+              await github.rest.issues.deleteLabel({
+                owner,
+                repo,
+                name: labelName,
+              });
+              core.info(`Removed conflicting default label: ${labelName}`);
+              removed += 1;
+            }
+
             const summary = [
               `Created: ${created}`,
               `Updated: ${updated}`,
               `Unchanged: ${unchanged}`,
+              `Removed conflicting defaults: ${removed}`,
               `Managed labels: ${managedLabels.length}`,
             ].join('\n');
 
@@ -96,3 +117,4 @@ jobs:
             core.setOutput('created', String(created));
             core.setOutput('updated', String(updated));
             core.setOutput('unchanged', String(unchanged));
+            core.setOutput('removed', String(removed));

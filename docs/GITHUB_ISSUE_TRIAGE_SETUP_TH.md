@@ -5,7 +5,7 @@
 - issue forms ใน `.github/ISSUE_TEMPLATE/`
 - label taxonomy ที่เก็บไว้ใน `.github/labels.json`
 
-GitHub เองไม่ sync labels จากไฟล์ใน repo ให้โดยอัตโนมัติ แต่ repo นี้มี workflow `Repository Label Sync` สำหรับ create/update labels จาก manifest ดังกล่าว
+GitHub เองไม่ sync labels จากไฟล์ใน repo ให้โดยอัตโนมัติ แต่ repo นี้มี workflow `Repository Label Sync` สำหรับ create/update labels จาก manifest ดังกล่าว และ prune default labels ที่ชนความหมายกับ taxonomy ของ repo
 
 ## ตอนนี้มีอะไรเพิ่มใน repo แล้ว
 
@@ -80,6 +80,14 @@ labels หลักมีดังนี้:
 1. merge ไฟล์ `.github/labels.json` และ `.github/workflows/label-sync.yml` เข้า `main`
 2. รอ workflow `Repository Label Sync` รันบน `main` หรือกด `workflow_dispatch` เอง
 3. ตรวจหน้า `Issues > Labels` ว่ามี labels ตาม taxonomy ครบ
+
+workflow นี้จะลบ labels default ของ GitHub ที่ชนกับ taxonomy ของ repo อัตโนมัติ 3 ตัว:
+
+- `bug`
+- `documentation`
+- `enhancement`
+
+เหตุผลคือ repo นี้ใช้ `type:bug`, `type:docs`, และ `type:feature` เป็น canonical labels อยู่แล้ว การปล่อย labels default ทั้งสองชุดไว้พร้อมกันจะทำให้ triage ไม่สม่ำเสมอ
 
 ถ้าจำเป็นต้องทำมือชั่วคราว ก็ยังสร้างผ่าน UI ได้เช่นเดิม:
 
