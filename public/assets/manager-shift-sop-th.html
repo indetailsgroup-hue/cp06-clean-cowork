@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SOP ผู้จัดการครัว</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f3efe6;
+        --panel: #fffdf8;
+        --ink: #1f2937;
+        --muted: #667085;
+        --line: #e7decc;
+        --green: #23461f;
+        --amber: #d9a441;
+        --red: #b93b2e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Noto Sans Thai", "Sarabun", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(35, 70, 31, 0.14), transparent 24%),
+          linear-gradient(180deg, #faf7ef 0%, var(--bg) 100%);
+      }
+
+      .shell {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+
+      .hero,
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .hero {
+        grid-template-columns: 1.25fr 0.95fr;
+      }
+
+      .card {
+        border-radius: 30px;
+        border: 1px solid var(--line);
+        background: rgba(255, 253, 248, 0.95);
+        box-shadow: 0 18px 40px rgba(35, 34, 27, 0.07);
+      }
+
+      .hero-main {
+        padding: 30px;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(217, 164, 65, 0.14);
+        color: #8e5a13;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 16px 0 10px;
+        font-size: clamp(30px, 5vw, 54px);
+        line-height: 1.04;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 760px;
+        font-size: 17px;
+        line-height: 1.72;
+        color: var(--muted);
+      }
+
+      .hero-actions {
+        margin-top: 22px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .button {
+        border: 0;
+        border-radius: 16px;
+        padding: 13px 18px;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .button-primary {
+        background: var(--green);
+        color: white;
+      }
+
+      .button-secondary {
+        background: #ede4d1;
+        color: #49351d;
+      }
+
+      .hero-side {
+        padding: 24px;
+        background: linear-gradient(180deg, #2a291f 0%, #173a1b 100%);
+        color: white;
+      }
+
+      .hero-side h2 {
+        margin-top: 0;
+        font-size: 20px;
+      }
+
+      .hero-side ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .hero-side li {
+        margin-bottom: 10px;
+        line-height: 1.65;
+      }
+
+      .grid {
+        margin-top: 22px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .span-7 {
+        grid-column: span 7;
+      }
+
+      .span-5 {
+        grid-column: span 5;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .panel h2 {
+        margin: 0 0 14px;
+        font-size: 22px;
+      }
+
+      .panel h3 {
+        margin: 20px 0 10px;
+        font-size: 16px;
+      }
+
+      .panel p,
+      .panel li {
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .panel ol,
+      .panel ul {
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      .kpi-list,
+      .time-blocks {
+        display: grid;
+        gap: 12px;
+      }
+
+      .kpi,
+      .time-block {
+        padding: 14px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: #fbf7ef;
+      }
+
+      .kpi strong,
+      .time-block strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #352b20;
+      }
+
+      .warning {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(185, 59, 46, 0.08);
+        border: 1px solid rgba(185, 59, 46, 0.16);
+        color: #8b2c21;
+      }
+
+      @media (max-width: 920px) {
+        .hero,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .span-7,
+        .span-5 {
+          grid-column: auto;
+        }
+      }
+
+      @media print {
+        body {
+          background: white;
+        }
+
+        .button {
+          display: none;
+        }
+
+        .card {
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <article class="card hero-main">
+          <span class="eyebrow">Shift Control SOP</span>
+          <h1>SOP ผู้จัดการครัว</h1>
+          <p class="lead">เอกสารนี้ใช้เป็นแผนคุมกะจากหน้า Dashboard ไปจนถึงการปิดวัน โดยโฟกัสที่ GP guardrail, เมนูเสี่ยง, สูตรที่ยังไม่เชื่อม และความพร้อมของ Master Sauce ก่อนผลิตจริง</p>
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" onclick="window.print()">พิมพ์ SOP</button>
+            <button class="button button-secondary" type="button" onclick="location.hash='morning'">ข้ามไปงานรอบเช้า</button>
+          </div>
+        </article>
+        <aside class="card hero-side">
+          <h2>KPIs ที่ต้องดูทุกวัน</h2>
+          <ul>
+            <li>Food Cost Guardrail และเมนูผ่าน GP Guardrail</li>
+            <li>จำนวนเมนู At Risk ต่ำกว่า 62%</li>
+            <li>จำนวนเมนู Missing Recipe และสูตร Orphan</li>
+            <li>รายการ stock alerts ที่ยังไม่ถูกปิด</li>
+            <li>ความพร้อมของสูตรเครื่องแกงและ Master Sauce ที่จะใช้ในวันนั้น</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="grid">
+        <article class="card panel span-5">
+          <h2>มุมมองสรุปผู้จัดการ</h2>
+          <div class="kpi-list">
+            <div class="kpi">
+              <strong>Dashboard</strong>
+              เปิดทุกครั้งก่อนเริ่มงานและก่อนปิดกะเพื่อเช็กภาพรวมที่เปลี่ยนระหว่างวัน
+            </div>
+            <div class="kpi">
+              <strong>Portfolio Snapshot</strong>
+              ใช้กรองเมนูเสี่ยง เมนูผ่านเกณฑ์ เมนูยังไม่เชื่อมสูตร และบันทึก workspace presets
+            </div>
+            <div class="kpi">
+              <strong>Master Sauce Workflow</strong>
+              ใช้ตรวจ BOM, Yield, ต้นทุนรวม และแก้สูตรซอสหรือเครื่องแกงก่อนออกงานจริง
+            </div>
+          </div>
+        </article>
+
+        <article class="card panel span-7" id="morning">
+          <h2>รอบเช้า</h2>
+          <ol>
+            <li>เข้า Dashboard แล้วดู Food Cost Guardrail, เมนูผ่าน GP Guardrail และ stock alerts</li>
+            <li>เปิด Portfolio Snapshot แล้วกรองเฉพาะเมนูต่ำกว่า 62%</li>
+            <li>ใช้ปุ่มเลือกเมนูเสี่ยงและบันทึกเป็น preset สำหรับรอบเช้า</li>
+            <li>กดต่อไปที่แท็บเมนูและสูตรอาหารเพื่อตรวจราคาขาย ต้นทุน และสูตรที่เชื่อมอยู่</li>
+            <li>กลับไปกรองเมนูยังไม่เชื่อมสูตร แล้วปิดงานค้างให้ครบ</li>
+            <li>ถ้าวันนี้มีการผลิตซอสหรือเครื่องแกง ให้เข้าแท็บ Master Sauce เพื่อตรวจ BOM และ target quality ก่อนเริ่มผลิต</li>
+          </ol>
+        </article>
+
+        <article class="card panel span-7">
+          <h2>ระหว่างวัน</h2>
+          <div class="time-blocks">
+            <div class="time-block">
+              <strong>อัปเดตจริงทันที</strong>
+              ถ้ามีการเปลี่ยนราคาขาย สูตร หรือซอสฐาน ให้แก้ในแท็บเมนู สูตรอาหาร หรือ Master Sauce ทันที ไม่ปล่อยสะสมจนปลายวัน
+            </div>
+            <div class="time-block">
+              <strong>ใช้ preset ลดงานซ้ำ</strong>
+              ปักหมุด preset เมนูเสี่ยงรอบเช้า, เมนูยังไม่เชื่อมสูตร และงานที่ต้องตามต่อก่อนปิดวัน
+            </div>
+            <div class="time-block">
+              <strong>ลงธุรกรรมให้ครบ</strong>
+              รายการซื้อวัตถุดิบ, สต๊อก, ยอดขาย และค่าใช้จ่ายควรลงให้ทันกับเหตุการณ์จริงเพื่อให้ Dashboard อ่านสถานะได้ใกล้ความจริงที่สุด
+            </div>
+          </div>
+        </article>
+
+        <article class="card panel span-5">
+          <h2>จุดที่ต้องเฝ้า</h2>
+          <ul>
+            <li>ถ้าเมนู At Risk เพิ่มต่อเนื่อง อย่าดูเฉพาะราคา ให้ตรวจสูตรและ purchase พร้อมกัน</li>
+            <li>ถ้า Missing Recipe ค้างหลายวัน ภาพรวมต้นทุนทั้ง portfolio จะเพี้ยน</li>
+            <li>ถ้ามีสูตร orphan ใหม่ ต้องทบทวนว่าจะผูกเข้ากับเมนูหรือถอดทิ้ง</li>
+            <li>ถ้ามี stock alert วิกฤต ห้ามปล่อยค้างจนปิดวัน</li>
+          </ul>
+        </article>
+
+        <article class="card panel span-5">
+          <h2>รอบบ่าย</h2>
+          <ol>
+            <li>กลับมาตรวจ Dashboard อีกครั้ง</li>
+            <li>เรียง Portfolio Snapshot ตาม GP ต่ำไปสูงเพื่อดูเมนูที่ยังเสี่ยง</li>
+            <li>ค้นหาเมนูที่เพิ่งแก้หรือเพิ่งเปิดขายว่าตัวเลขเริ่มนิ่งหรือยัง</li>
+            <li>ถ้ามีงานค้างสำหรับวันถัดไป ให้สร้าง preset follow-up ไว้ทันที</li>
+          </ol>
+        </article>
+
+        <article class="card panel span-7">
+          <h2>ปิดวัน</h2>
+          <ol>
+            <li>ตรวจว่ายอดขาย ค่าใช้จ่าย และรายการซื้อเข้าครบหรือยัง</li>
+            <li>กลับมาดู Dashboard เพื่อเช็ก At Risk, Missing Recipe และ Orphan Recipe ที่ยังค้าง</li>
+            <li>ถ้าต้องตามงานพรุ่งนี้ ให้บันทึก preset ใหม่แยกตามหัวข้อ เช่น เมนูเสี่ยง, เมนูยังไม่เชื่อมสูตร, สูตร orphan</li>
+            <li>เข้า Reports เพื่อดูภาพรวมสรุปรายวันก่อนสื่อสารกับเจ้าของร้านหรือหัวหน้าทีม</li>
+          </ol>
+          <div class="warning">Preset ถูกเก็บใน browser เครื่องนั้นเท่านั้น ถ้าผู้จัดการใช้หลายเครื่อง ให้ทวนว่าบันทึก preset ในเครื่องที่ใช้งานจริงแล้ว</div>
+        </article>
+      </section>
+    </div>
+  </body>
+</html>

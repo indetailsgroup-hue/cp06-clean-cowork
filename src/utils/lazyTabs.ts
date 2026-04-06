@@ -1,0 +1,101 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { scheduleIdleWork } from './scheduleIdleWork';
+
+const importDataTableTab = () => import('../components/tabs/DataTableTab');
+const importDashboardTab = () => import('../components/tabs/DashboardTab');
+const importAIAgentControlTab = () => import('../components/tabs/AIAgentControlTab');
+const importAISopTab = () => import('../components/tabs/AISopTab');
+const importLabAnalysisTab = () => import('../components/tabs/LabAnalysisTab');
+const importMasterSauceTab = () => import('../components/tabs/MasterSauceTab');
+const importReportsTab = () => import('../components/tabs/ReportsTab');
+
+type DataTableTabComponent = typeof import('../components/tabs/DataTableTab').DataTableTab;
+type DashboardTabComponent = typeof import('../components/tabs/DashboardTab').DashboardTab;
+type AIAgentControlTabComponent = typeof import('../components/tabs/AIAgentControlTab').AIAgentControlTab;
+type AISopTabComponent = typeof import('../components/tabs/AISopTab').AISopTab;
+type LabAnalysisTabComponent = typeof import('../components/tabs/LabAnalysisTab').LabAnalysisTab;
+type MasterSauceTabComponent = typeof import('../components/tabs/MasterSauceTab').MasterSauceTab;
+type ReportsTabComponent = typeof import('../components/tabs/ReportsTab').ReportsTab;
+
+const preloadedModules = new Map<string, Promise<unknown>>();
+
+function lazyComponent<TComponent extends ComponentType<any>>(loader: () => Promise<{ default: TComponent }>) {
+  return lazy(async () => {
+    const module = await loader();
+    return { default: module.default };
+  });
+}
+
+function preloadModule(key: string, loader: () => Promise<unknown>) {
+  const cached = preloadedModules.get(key);
+  if (cached) {
+    return cached;
+  }
+
+  const pending = loader();
+  preloadedModules.set(key, pending);
+  return pending;
+}
+
+const specialTabLoaders: Record<string, () => Promise<unknown>> = {
+  dashboard: importDashboardTab,
+  ai_agents: importAIAgentControlTab,
+  ai_sop: importAISopTab,
+  lab_analysis: importLabAnalysisTab,
+  master_sauce: importMasterSauceTab,
+  reports: importReportsTab,
+};
+
+export const LazyDataTableTab = lazyComponent<DataTableTabComponent>(async () => {
+  const module = await importDataTableTab();
+  return { default: module.DataTableTab };
+}) as LazyExoticComponent<DataTableTabComponent>;
+
+export const LazyDashboardTab = lazyComponent<DashboardTabComponent>(async () => {
+  const module = await importDashboardTab();
+  return { default: module.DashboardTab };
+}) as LazyExoticComponent<DashboardTabComponent>;
+
+export const LazyAIAgentControlTab = lazyComponent<AIAgentControlTabComponent>(async () => {
+  const module = await importAIAgentControlTab();
+  return { default: module.AIAgentControlTab };
+}) as LazyExoticComponent<AIAgentControlTabComponent>;
+
+export const LazyAISopTab = lazyComponent<AISopTabComponent>(async () => {
+  const module = await importAISopTab();
+  return { default: module.AISopTab };
+}) as LazyExoticComponent<AISopTabComponent>;
+
+export const LazyLabAnalysisTab = lazyComponent<LabAnalysisTabComponent>(async () => {
+  const module = await importLabAnalysisTab();
+  return { default: module.LabAnalysisTab };
+}) as LazyExoticComponent<LabAnalysisTabComponent>;
+
+export const LazyMasterSauceTab = lazyComponent<MasterSauceTabComponent>(async () => {
+  const module = await importMasterSauceTab();
+  return { default: module.MasterSauceTab };
+}) as LazyExoticComponent<MasterSauceTabComponent>;
+
+export const LazyReportsTab = lazyComponent<ReportsTabComponent>(async () => {
+  const module = await importReportsTab();
+  return { default: module.ReportsTab };
+}) as LazyExoticComponent<ReportsTabComponent>;
+
+export function preloadAppTab(tabId: string) {
+  const specialLoader = specialTabLoaders[tabId];
+  if (specialLoader) {
+    return preloadModule(tabId, specialLoader);
+  }
+
+  return preloadModule('data_table', importDataTableTab);
+}
+
+export function preloadAppTabs(tabIds: string[]) {
+  return Promise.all(tabIds.map((tabId) => preloadAppTab(tabId)));
+}
+
+export function scheduleAppTabPrefetch(tabIds: string[], delayMs = 500) {
+  return scheduleIdleWork(() => {
+    void preloadAppTabs(tabIds);
+  }, delayMs, 1500);
+}

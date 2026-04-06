@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+.env*
+!.env.example
+files (7)/
+files (7).zip
+thai-curry-dashboard-full-2026-04-04.zip

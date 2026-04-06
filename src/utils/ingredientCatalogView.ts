@@ -1,0 +1,45 @@
+import type { IngredientRow } from '../types';
+
+export type IngredientCatalogFilters = {
+  storage: string;
+  main: string;
+  sub: string;
+};
+
+export function deriveIngredientCatalogOptions(
+  ingredientRows: IngredientRow[],
+  filters: Pick<IngredientCatalogFilters, 'storage' | 'main'>,
+) {
+  const ingredientStorageOptions = Array.from(new Set(ingredientRows.map((row) => row.storage || '-')));
+  const ingredientMainOptions = Array.from(new Set(
+    ingredientRows
+      .filter((row) => filters.storage === 'ทั้งหมด' || (row.storage || '-') === filters.storage)
+      .map((row) => row.mainCategory || '-'),
+  ));
+  const ingredientSubOptions = Array.from(new Set(
+    ingredientRows
+      .filter((row) =>
+        (filters.storage === 'ทั้งหมด' || (row.storage || '-') === filters.storage) &&
+        (filters.main === 'ทั้งหมด' || (row.mainCategory || '-') === filters.main),
+      )
+      .map((row) => row.subCategory || '-'),
+  ));
+
+  return {
+    ingredientStorageOptions,
+    ingredientMainOptions,
+    ingredientSubOptions,
+  };
+}
+
+export function calculateIngredientCatalogCoverage(ingredientRows: IngredientRow[]) {
+  const phase2Coverage = ingredientRows.filter((row) => !!row.gpcBrickCode && Number(row.defaultYieldPct || 0) > 0).length;
+  const phase3Coverage = ingredientRows.filter((row) => !!row.ledgerCode && Number(row.cogsPerUse || 0) >= 0).length;
+  const phase4Coverage = ingredientRows.filter((row) => Number(row.refinementCount || 0) > 1).length;
+
+  return {
+    phase2Coverage,
+    phase3Coverage,
+    phase4Coverage,
+  };
+}

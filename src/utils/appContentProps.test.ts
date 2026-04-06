@@ -1,0 +1,68 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createAppContentProps } from './appContentProps';
+import type { AppContentHandlers } from '../components/layout/appContentTypes';
+
+describe('createAppContentProps', () => {
+  it('groups view, static data, live data, catalog, and handlers into AppContent props', () => {
+    const handlers = {
+      setActiveTab: vi.fn(),
+      setCalcItem: vi.fn(),
+      setCalcWeight: vi.fn(),
+      onIngredientStorageFilterChange: vi.fn(),
+      onIngredientMainFilterChange: vi.fn(),
+      onIngredientSubFilterChange: vi.fn(),
+      onToggleUnlinkedMenu: vi.fn(),
+      onToggleUnlinkedRecipe: vi.fn(),
+      onEditRow: vi.fn(),
+      onSaveMasterSauceRow: vi.fn(async () => 'saved'),
+      onDeleteRequest: vi.fn(),
+      onDeleteCancel: vi.fn(),
+      onDeleteConfirm: vi.fn(),
+    } satisfies AppContentHandlers;
+
+    const result = createAppContentProps({
+      view: {
+        activeTab: 'ingredients',
+        calcItem: 'chili',
+        calcWeight: 100,
+        workspaceAudience: 'central',
+        showOnlyUnlinkedMenu: false,
+        showOnlyUnlinkedRecipe: false,
+        ingredientStorageFilter: 'ทั้งหมด',
+        ingredientMainFilter: 'ทั้งหมด',
+        ingredientSubFilter: 'ทั้งหมด',
+        menuUnlinkedCount: 2,
+        recipeUnlinkedCount: 1,
+        editRowIdx: null,
+        deleteConfirmIdx: null,
+      },
+      handlers,
+      liveData: {
+        ingredientRows: [],
+        inventoryRows: [],
+        purchaseRows: [],
+        mainMenuRows: [],
+        recipeLinkedData: [],
+        masterSauceRows: [],
+        salesRows: [],
+        expenseRows: [],
+        configRows: [],
+      },
+      catalog: {
+        filteredIngredientRows: [],
+        ingredientMainOptions: ['เนื้อสัตว์'],
+        supplierSyncAudit: null,
+        phase2Coverage: 0,
+        phase3Coverage: 0,
+        phase4Coverage: 0,
+        ingredientStorageOptions: ['แช่เย็น'],
+        ingredientSubOptions: ['ไก่'],
+      },
+    });
+
+    expect(result.view.activeTab).toBe('ingredients');
+    expect(result.catalog.ingredientMainOptions).toEqual(['เนื้อสัตว์']);
+    expect(result.data.ingredientRows).toEqual([]);
+    expect(result.handlers).toBe(handlers);
+  });
+});

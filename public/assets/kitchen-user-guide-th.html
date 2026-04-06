@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>คู่มือพนักงานครัว</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f1e8;
+        --panel: #fffdf7;
+        --ink: #1f2937;
+        --muted: #6b7280;
+        --line: #e7ddc8;
+        --green: #2d5a27;
+        --amber: #b7791f;
+        --stone: #312e2b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Noto Sans Thai", "Sarabun", sans-serif;
+        background:
+          radial-gradient(circle at top right, rgba(183, 121, 31, 0.18), transparent 28%),
+          linear-gradient(180deg, #f8f5ed 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+
+      .shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 1.4fr 0.9fr;
+        align-items: stretch;
+      }
+
+      .hero-card,
+      .panel {
+        background: rgba(255, 253, 247, 0.94);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: 0 18px 40px rgba(72, 52, 26, 0.08);
+      }
+
+      .hero-card {
+        padding: 28px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(45, 90, 39, 0.08);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 16px 0 10px;
+        font-size: clamp(30px, 5vw, 52px);
+        line-height: 1.02;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 720px;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.7;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .button {
+        border: 0;
+        border-radius: 16px;
+        padding: 13px 18px;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .button-primary {
+        background: var(--green);
+        color: white;
+      }
+
+      .button-secondary {
+        background: #efe6d5;
+        color: var(--stone);
+      }
+
+      .hero-side {
+        padding: 22px;
+        background: linear-gradient(180deg, rgba(45, 90, 39, 0.98), rgba(28, 27, 24, 0.96));
+        color: white;
+      }
+
+      .hero-side h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+      }
+
+      .checklist {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .checklist li {
+        padding: 12px 14px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .content {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        margin-top: 22px;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .panel h2 {
+        margin: 0 0 14px;
+        font-size: 22px;
+      }
+
+      .panel h3 {
+        margin: 18px 0 10px;
+        font-size: 16px;
+      }
+
+      .panel p,
+      .panel li {
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .panel ul,
+      .panel ol {
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      .panel-wide {
+        grid-column: span 7;
+      }
+
+      .panel-narrow {
+        grid-column: span 5;
+      }
+
+      .mini-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tile {
+        padding: 14px;
+        border-radius: 18px;
+        background: #faf5ea;
+        border: 1px solid var(--line);
+      }
+
+      .tile strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--stone);
+      }
+
+      .callout {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(183, 121, 31, 0.08);
+        border: 1px solid rgba(183, 121, 31, 0.16);
+        color: #8a5a18;
+      }
+
+      @media (max-width: 920px) {
+        .hero,
+        .content {
+          grid-template-columns: 1fr;
+        }
+
+        .panel-wide,
+        .panel-narrow {
+          grid-column: auto;
+        }
+
+        .mini-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media print {
+        body {
+          background: white;
+        }
+
+        .button {
+          display: none;
+        }
+
+        .hero-card,
+        .panel,
+        .hero-side {
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <article class="hero-card">
+          <span class="eyebrow">Kitchen Playbook</span>
+          <h1>คู่มือพนักงานครัว</h1>
+          <p class="lead">ใช้เอกสารนี้ก่อนเริ่มงานและก่อนปิดกะ เพื่อดูว่าในระบบต้องเปิดตรงไหน เช็กตัวเลขอะไร และไล่ workflow ไหนก่อนหลังให้ครบในจอเดียว</p>
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" onclick="window.print()">พิมพ์คู่มือ</button>
+            <button class="button button-secondary" type="button" onclick="location.hash='workflow'">ข้ามไป workflow</button>
+          </div>
+        </article>
+        <aside class="hero-card hero-side">
+          <h2>เช็ก 4 จุดก่อนเริ่มงาน</h2>
+          <ul class="checklist">
+            <li>ดู Dashboard แล้วเช็ก Food Cost Guardrail กับเมนูที่ผ่าน GP</li>
+            <li>เปิด Portfolio Snapshot เพื่อหาเมนูต่ำกว่า 62% และเมนูที่ยังไม่เชื่อมสูตร</li>
+            <li>ถ้ามี stock alert ให้ไปที่ซื้อวัตถุดิบหรือสต๊อกทันที</li>
+            <li>ถ้าวันนี้มีการผลิตซอสหรือเครื่องแกง ให้ตรวจ BOM ในแท็บ Master Sauce ก่อนเริ่มผลิต</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="content">
+        <article class="panel panel-wide" id="workflow">
+          <h2>ลำดับการทำงานที่แนะนำ</h2>
+          <ol>
+            <li>เข้า Dashboard แล้วดูยอดขาย 7 วัน, Food Cost Guardrail และเมนูผ่าน GP Guardrail</li>
+            <li>ใช้ Portfolio Snapshot กรองเมนูต่ำกว่า 62%, เมนูผ่านเกณฑ์ และเมนูที่ยังไม่เชื่อมสูตร</li>
+            <li>ถ้าพบเมนูเสี่ยงหรือสูตรหาย ให้กดต่อไปที่แท็บเมนูหรือสูตรอาหารจากพาเนลเดียวกัน</li>
+            <li>ถ้ามีงานผลิตซอสหรือเครื่องแกง ให้เปิดแท็บ เครื่องแกง &amp; Master Sauce เพื่อตรวจสูตร, Yield, BOM และต้นทุนรวม</li>
+            <li>ลงข้อมูลซื้อวัตถุดิบ, สต๊อก, ยอดขาย และค่าใช้จ่ายให้ครบก่อนจบรอบ</li>
+          </ol>
+          <div class="callout">Preset ใน Portfolio Snapshot เก็บแบบ local-first ใน browser เครื่องนั้น ถ้าเปลี่ยนเครื่องหรือเคลียร์ storage จะไม่ตามไปด้วย</div>
+        </article>
+
+        <article class="panel panel-narrow">
+          <h2>ทางลัดใน Dashboard</h2>
+          <div class="mini-grid">
+            <div class="tile">
+              <strong>Passing / At Risk</strong>
+              ใช้ดูว่าเมนูไหนผ่านเกณฑ์หรือเสี่ยงต่ำกว่า 62%
+            </div>
+            <div class="tile">
+              <strong>Missing Recipe</strong>
+              ใช้หาว่าเมนูใดยังไม่เชื่อมสูตรและต้องไปปิดงานต่อ
+            </div>
+            <div class="tile">
+              <strong>Orphan Recipe</strong>
+              ใช้หาสูตรที่ไม่มีเมนูผูกอยู่และควรทบทวนว่าจะเก็บหรือถอด
+            </div>
+            <div class="tile">
+              <strong>Workspace Presets</strong>
+              ใช้จำมุมมองและรายการที่เลือกไว้สำหรับรอบเช้า รอบบ่าย และงานปิดวัน
+            </div>
+          </div>
+        </article>
+
+        <article class="panel panel-wide">
+          <h2>แท็บที่ใช้บ่อย</h2>
+          <h3>ฐานข้อมูลเมนู</h3>
+          <p>ใช้ดูราคาขาย ต้นทุนเมนู ต้นทุนสูตร และส่วนต่างต้นทุน ถ้าต้องแก้เมนูให้เริ่มจากตรงนี้</p>
+          <h3>สูตรอาหาร</h3>
+          <p>ใช้เพิ่มหรือแก้ BOM ของสูตร ถ้าเมนูใน Dashboard ยังไม่เชื่อมสูตร ให้เข้ามาจัดการแท็บนี้ทันที</p>
+          <h3>เครื่องแกง &amp; Master Sauce</h3>
+          <p>แท็บนี้รวมทั้งมุม science/PDI ของ CP มาตรฐานและมุม workflow สำหรับสูตรซอสหรือเครื่องแกงที่แก้ไขได้จริง</p>
+          <h3>ซื้อวัตถุดิบ/รับเข้า และ สต๊อกคงเหลือ</h3>
+          <p>ใช้ปิดรายการวัตถุดิบวิกฤตและอัปเดตข้อมูลหน้างานให้ทันกับการผลิต</p>
+        </article>
+
+        <article class="panel panel-narrow">
+          <h2>Master Sauce ที่ต้องเช็ก</h2>
+          <ul>
+            <li>ค้นหาสูตรจากชื่อซอส เครื่องแกง หรือส่วนผสม</li>
+            <li>เลือกแถวที่ต้องใช้เพื่อดู BOM แบบครัวทางด้านข้าง</li>
+            <li>ตรวจ yield, ต้นทุนรวม และต้นทุนต่อกรัมก่อนเริ่มผลิต</li>
+            <li>ถ้าปรับสูตร ให้กดแก้ไขและตรวจวัตถุดิบซ้ำก่อนบันทึก</li>
+            <li>ใช้ timer และ reference ด้านข้างเป็นตัวช่วยหน้างาน</li>
+          </ul>
+        </article>
+
+        <article class="panel panel-wide">
+          <h2>Checklist ก่อนปิดรอบ</h2>
+          <ol>
+            <li>ลงยอดขายและค่าใช้จ่ายให้ครบ</li>
+            <li>เช็กว่ามีเมนูยังไม่เชื่อมสูตรค้างหรือไม่</li>
+            <li>เช็กว่าสูตร orphan ที่เพิ่งสร้างต้องผูกกับเมนูหรือไม่</li>
+            <li>ถ้ามีเมนูเสี่ยงค้าง ให้บันทึก preset สำหรับวันถัดไป</li>
+            <li>กลับไปดู Dashboard อีกรอบก่อนปิดกะ</li>
+          </ol>
+        </article>
+
+        <article class="panel panel-narrow">
+          <h2>ข้อควรระวัง</h2>
+          <ul>
+            <li>เมนูที่ยังไม่เชื่อมสูตรจะทำให้การอ่านต้นทุนทั้ง portfolio ไม่สมบูรณ์</li>
+            <li>Preset ไม่ใช่ shared backend จึงไม่แชร์ข้ามเครื่อง</li>
+            <li>ถ้าแก้สูตรซอสหรือเครื่องแกง ต้องตรวจ BOM และต้นทุนรวมทุกครั้ง</li>
+            <li>ถ้า stock alert โผล่บน Dashboard อย่ารอไปปิดทีหลัง ให้เปิดแท็บจัดการทันที</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+  </body>
+</html>

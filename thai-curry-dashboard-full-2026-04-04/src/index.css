@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  color: #1f2937;
+  background-color: #f8f9f5;
+}
+
+body {
+  margin: 0;
+  background: #f8f9f5;
+}
+
+/* ─── Custom Scrollbar ─────────────────────────────────────── */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+/* ─── Timer Ring ───────────────────────────────────────────── */
+.timer-ring {
+  transform-origin: center;
+}
+
+/* ─── SHU Bar ──────────────────────────────────────────────── */
+.shu-bar {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #fef9c3, #fde047, #f97316, #ef4444, #991b1b);
+}
+
+/* ─── Global Font ──────────────────────────────────────────── */
+* {
+  font-family: 'Sarabun', sans-serif;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-report {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
