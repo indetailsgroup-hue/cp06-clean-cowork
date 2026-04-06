@@ -1,0 +1,42 @@
+name: Governance or CI request
+description: Request a change to repo process, branch protection, PR policy, labels, templates, or GitHub Actions governance.
+title: "[Governance]: "
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Governance surface
+      options:
+        - branch-protection
+        - pull-request-policy
+        - github-actions-workflow
+        - issue-intake-triage
+        - labels-taxonomy
+        - codeowners-review
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: Requested change
+      description: Describe the policy or workflow change you want.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Why is this change worth making now?
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk and tradeoffs
+      description: What friction, cost, or enforcement side effects could this introduce?
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation or acceptance check
+      description: Explain how to verify that the governance change is working.
