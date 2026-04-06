@@ -172,6 +172,8 @@ npm run build
 
 pull request ก็รองรับ auto-label เช่นกันผ่าน workflow `Pull Request Labeler` และ rules ใน `.github/pr-label-rules.json` เพื่อเติม `status:in-review` และ labels ตามพื้นที่งานโดยอัตโนมัติ
 
+repo นี้ยังมี workflow `Stale And Triage Hygiene` ใน `.github/workflows/stale-triage.yml` เพื่อเติม `status:stale` ให้ issue/PR ที่ไม่มี activity ตาม policy, ปิดเฉพาะ issue ที่ stale ต่อเนื่อง, และเตือน PR โดยไม่ปิดอัตโนมัติในรอบแรก
+
 ## หมายเหตุ
 
 - ตัวแอปหลักใน workspace นี้เป็น local-first workflow app ข้อมูลหลักอยู่ใน state/seed data ภายในโปรเจกต์

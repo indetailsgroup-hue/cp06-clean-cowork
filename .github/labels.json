@@ -88,5 +88,10 @@
     "name": "status:in-review",
     "color": "5319E7",
     "description": "อยู่ในขั้น review หรือ PR เปิดอยู่"
+  },
+  {
+    "name": "status:stale",
+    "color": "8A6D3B",
+    "description": "ไม่มี activity ตาม policy และต้องอัปเดตหรือปิด"
   }
 ]

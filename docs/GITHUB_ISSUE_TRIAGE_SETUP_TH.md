@@ -7,6 +7,8 @@
 
 และ repo นี้ยังมี PR labeler แยกต่างหากสำหรับ apply labels อัตโนมัติบน pull request ตามไฟล์ที่เปลี่ยน
 
+นอกจากนี้ยังมี stale hygiene workflow สำหรับดูแล backlog ที่ไม่มีความเคลื่อนไหวตาม policy ของ repo
+
 GitHub เองไม่ sync labels จากไฟล์ใน repo ให้โดยอัตโนมัติ แต่ repo นี้มี workflow `Repository Label Sync` สำหรับ create/update labels จาก manifest ดังกล่าว และ prune default labels ที่ชนความหมายกับ taxonomy ของ repo
 
 ## ตอนนี้มีอะไรเพิ่มใน repo แล้ว
@@ -22,6 +24,8 @@ GitHub เองไม่ sync labels จากไฟล์ใน repo ให้
 นอกจากนี้ issue forms บางชุดจะใส่ default labels ให้ทันที เช่น `status:needs-triage`, `type:bug`, หรือ `type:governance`
 
 สำหรับ pull request, workflow `Pull Request Labeler` จะใส่ `status:in-review` ให้อัตโนมัติ และเติม labels กลุ่ม `type:*` หรือ `area:*` ตามไฟล์ที่เปลี่ยน
+
+สำหรับ issue และ pull request ที่ไม่มี activity ตามเวลาที่กำหนด, workflow `Stale And Triage Hygiene` จะใส่ `status:stale` ให้อัตโนมัติ โดย issue จะถูกปิดถ้ายังเงียบต่อเนื่อง ส่วน PR จะถูกเตือนแต่ยังไม่ปิดอัตโนมัติในรอบแรก
 
 ## ผู้ใช้จะเห็นอะไรบน GitHub
 
@@ -76,6 +80,7 @@ labels หลักมีดังนี้:
 | `status:ready` | พร้อมลงมือ | `0E8A16` |
 | `status:blocked` | ติด dependency หรือการตัดสินใจ | `D93F0B` |
 | `status:in-review` | อยู่ในขั้น review หรือ PR เปิดอยู่ | `5319E7` |
+| `status:stale` | ไม่มี activity ตาม policy และต้องอัปเดตหรือปิด | `8A6D3B` |
 
 ## วิธีสร้าง labels บน GitHub
 
@@ -125,6 +130,21 @@ workflow นี้จะลบ labels default ของ GitHub ที่ชน�
 6. ถ้างานชัดแล้ว เปลี่ยนเป็น `status:ready`
 7. เมื่อเปิด PR ให้ตรวจว่า workflow `Pull Request Labeler` ใส่ `status:in-review` และ labels ตามพื้นที่งานให้อัตโนมัติแล้ว
 8. ถ้าติด dependency ให้เปลี่ยนเป็น `status:blocked`
+9. ถ้า item ถูกติด `status:stale` ให้ตัดสินใจว่าจะอัปเดต, re-scope, หรือปิดเพื่อลด backlog noise
+
+## Stale hygiene policy
+
+workflow `Stale And Triage Hygiene` จะรันตาม schedule และกด `workflow_dispatch` ได้เมื่อจำเป็น
+
+policy เริ่มต้นที่ใช้ใน repo นี้:
+
+- issue ที่ไม่มี activity 45 วัน จะถูกติด `status:stale`
+- issue ที่ยังไม่มี activity ต่ออีก 14 วันหลัง stale จะถูกปิดอัตโนมัติ
+- pull request ที่ไม่มี activity 30 วัน จะถูกติด `status:stale`
+- pull request จะยังไม่ถูกปิดอัตโนมัติในรอบแรก
+- draft PR, item ที่มี `priority:p0`, `priority:p1`, หรือ `status:blocked`, และ item ที่มี milestone จะไม่ถูก stale อัตโนมัติ
+
+ถ้าต้องการทดสอบแบบไม่เปลี่ยน state จริง ให้กด `workflow_dispatch` พร้อมค่า `debug_only=true`
 
 ## คำแนะนำสำหรับ repo นี้ตอนนี้
 
@@ -140,6 +160,7 @@ workflow นี้จะลบ labels default ของ GitHub ที่ชน�
 - `.github/workflows/label-sync.yml`
 - `.github/pr-label-rules.json`
 - `.github/workflows/pr-labeler.yml`
+- `.github/workflows/stale-triage.yml`
 - `.github/ISSUE_TEMPLATE/config.yml`
 - `.github/ISSUE_TEMPLATE/bug_report.yml`
 - `.github/ISSUE_TEMPLATE/change_request.yml`
