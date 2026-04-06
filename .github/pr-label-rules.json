@@ -28,7 +28,8 @@
       ".github/dependabot.yml",
       ".github/pull_request_template.md",
       ".github/labels.json",
-      ".github/pr-label-rules.json"
+      ".github/pr-label-rules.json",
+      "SECURITY.md"
     ],
     "labels": [
       "type:governance"

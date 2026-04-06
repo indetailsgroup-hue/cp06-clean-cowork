@@ -167,6 +167,7 @@ npm run build
 - [GitHub Repository Setup For Control Plane CI](docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md)
 - [GitHub Branch Protection Setup](docs/BRANCH_PROTECTION_SETUP_TH.md)
 - [GitHub Dependabot Setup](docs/GITHUB_DEPENDABOT_SETUP_TH.md)
+- [GitHub Security Automation Setup](docs/GITHUB_SECURITY_AUTOMATION_TH.md)
 - [GitHub Issue Intake And Label Setup](docs/GITHUB_ISSUE_TRIAGE_SETUP_TH.md)
 
 หน้า `Issues` ของ repo นี้รองรับ issue forms และ label taxonomy แบบจัดการได้จาก repo แล้ว โดย labels ถูกนิยามใน `.github/labels.json`, sync ผ่าน workflow `Repository Label Sync`, และ prune default labels ที่ซ้ำความหมายกับ taxonomy ของ repo
@@ -178,6 +179,8 @@ repo นี้ยังมี workflow `Stale And Triage Hygiene` ใน `.githu
 dependency drift ก็ถูกจัดการใน repo แล้วผ่าน `.github/dependabot.yml` โดยให้ Dependabot เปิด PR รายสัปดาห์สำหรับ npm และ GitHub Actions แบบ grouped updates เพื่อให้ flow review อยู่ใน protected-main + CI เดิม
 
 ถ้าต้องการลำดับการตั้งค่าและ tuning ของ Dependabot แบบละเอียด ดู `docs/GITHUB_DEPENDABOT_SETUP_TH.md`
+
+security disclosure policy ของ repo อยู่ใน `SECURITY.md` และสรุปชั้น automation/security settings ที่ควรเปิดไว้ใน `docs/GITHUB_SECURITY_AUTOMATION_TH.md`
 
 ## หมายเหตุ
 
