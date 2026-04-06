@@ -25,6 +25,7 @@
     "paths": [
       ".github/ISSUE_TEMPLATE/",
       ".github/CODEOWNERS",
+      ".github/dependabot.yml",
       ".github/pull_request_template.md",
       ".github/labels.json",
       ".github/pr-label-rules.json"
@@ -37,7 +38,9 @@
     "name": "runtime-ui",
     "paths": [
       "src/",
-      "index.html"
+      "index.html",
+      "package-lock.json",
+      "package.json"
     ],
     "labels": [
       "area:runtime-ui"
