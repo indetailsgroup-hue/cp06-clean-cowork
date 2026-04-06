@@ -1,0 +1,10 @@
+# Default reviewer coverage for the repository.
+* @indetailsgroup-hue
+
+# Governance and release-control surfaces.
+/.github/ @indetailsgroup-hue
+/docs/ @indetailsgroup-hue
+/supabase/ @indetailsgroup-hue
+
+# Runtime UI and reference layers.
+/src/ @indetailsgroup-hue
