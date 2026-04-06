@@ -12,9 +12,10 @@
 - managed labels และ PR auto-labeler
 - stale hygiene workflow
 - Dependabot version updates ผ่าน `.github/dependabot.yml`
+- workflow actions ถูก pin เป็น immutable commit SHA
 - security disclosure policy ผ่าน `SECURITY.md`
 
-ภาพรวมคือ repo นี้สามารถรับ PR อัตโนมัติจาก dependency updates และบังคับให้ไหลผ่าน review + CI ได้แล้ว
+ภาพรวมคือ repo นี้สามารถรับ PR อัตโนมัติจาก dependency updates และบังคับให้ไหลผ่าน review + CI ได้แล้ว พร้อมลดความเสี่ยงจาก mutable action tags ใน workflow สำคัญ
 
 ## Dependabot ที่มาจากไฟล์ใน repo
 
@@ -28,6 +29,16 @@
 - Dependabot alerts
 - Dependabot security updates
 - Code scanning
+
+Dependabot ยังช่วยอัปเดต SHA ของ GitHub Actions ที่ถูก pin ไว้ใน workflow ได้ด้วย ดังนั้น repo นี้ได้ทั้งความนิ่งของ immutable reference และความสะดวกในการตาม update ผ่าน PR ปกติ
+
+## Workflow supply-chain hardening
+
+workflow ใน `.github/workflows/` ที่เรียกใช้ third-party actions ถูก pin เป็น full commit SHA แล้ว โดยเฉพาะ workflow ที่มีสิทธิ์ write เช่น PR labeler และ label sync
+
+แนวทางนี้ช่วยลดความเสี่ยงจากการอ้างอิง tag แบบ mutable เช่น `@v6` หรือ `@v8` โดยตรง
+
+เวลาต้องการอัปเดต action version ต่อไป ให้ปล่อยให้ Dependabot เปิด PR หรืออัปเดต SHA พร้อม review ตามปกติ
 
 ## GitHub Settings ที่ควรเปิดเมื่อสิทธิ์ repo อนุญาต
 
@@ -69,6 +80,10 @@ CodeQL เป็นชั้นถัดไปที่น่าสนใจ แ
 
 - `SECURITY.md`
 - `.github/dependabot.yml`
+- `.github/workflows/control-plane-ci.yml`
+- `.github/workflows/label-sync.yml`
+- `.github/workflows/pr-labeler.yml`
+- `.github/workflows/stale-triage.yml`
 - `.github/pr-label-rules.json`
 - `docs/GITHUB_DEPENDABOT_SETUP_TH.md`
 - `docs/BRANCH_PROTECTION_SETUP_TH.md`
