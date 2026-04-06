@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,8 +12,8 @@ import {
 } from '../../data/masterSauceScience';
 import { masterSauceData } from '../../data/app-config/seed-data/masterSauceData';
 
-function renderMasterSauceTab(overrides: Partial<React.ComponentProps<typeof MasterSauceTab>> = {}) {
-  const props: React.ComponentProps<typeof MasterSauceTab> = {
+function renderMasterSauceTab(overrides: Partial<ComponentProps<typeof MasterSauceTab>> = {}) {
+  const props: ComponentProps<typeof MasterSauceTab> = {
     cpDatabase: CP_DATABASE,
     masterSauceRows: masterSauceData,
     assemblyPhases: ASSEMBLY_PHASES,

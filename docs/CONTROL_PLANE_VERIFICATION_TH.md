@@ -51,6 +51,8 @@ optional แต่มีประโยชน์:
 
 workflow อยู่ที่ `.github/workflows/control-plane-ci.yml`
 
+ถ้ากำลังตั้ง repo ใหม่ครั้งแรก ให้ทำตาม `docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md` ควบคู่กันไปก่อน
+
 - `quality` job รันเสมอ:
   - `npm run lint`
   - `npm run test:control-plane`
@@ -58,6 +60,12 @@ workflow อยู่ที่ `.github/workflows/control-plane-ci.yml`
 - `live-control-plane` จะรันเฉพาะเมื่อ:
   - repository variable `CI_ENABLE_LIVE_CONTROL_PLANE=true`
   - secrets/env ที่จำเป็นครบ
+
+ค่าที่ใช้ได้ทันทีแม้ยังไม่ตั้งเพิ่มใน GitHub มี default fallback ดังนี้:
+
+- `SUPABASE_BOOTSTRAP_SITE_CODE = BKK-SILOM-01`
+- `SUPABASE_SMOKE_GOVERNANCE_SITE_CODE = BKK-HQ-01`
+- `SUPABASE_SMOKE_ADMIN_EMAIL = admin.<site-slug>@example.com`
 
 live browser job ถูก split เป็น 2 matrix entries:
 

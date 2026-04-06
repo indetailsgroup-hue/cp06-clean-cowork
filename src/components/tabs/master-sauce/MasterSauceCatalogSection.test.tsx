@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,10 +11,10 @@ import { normalizeLocalIngredient } from '../../../utils/ingredientCatalog';
 import { MasterSauceCatalogSection } from './MasterSauceCatalogSection';
 import { recipeData } from '../../../data/catalogData';
 
-function renderCatalogSection(overrides: Partial<React.ComponentProps<typeof MasterSauceCatalogSection>> = {}) {
+function renderCatalogSection(overrides: Partial<ComponentProps<typeof MasterSauceCatalogSection>> = {}) {
   const { editFormConfigs } = createFormConfigs([], []);
   const normalizedIngredientRows = ingredientsData.map((row) => normalizeLocalIngredient(row, recipeData));
-  const props: React.ComponentProps<typeof MasterSauceCatalogSection> = {
+  const props: ComponentProps<typeof MasterSauceCatalogSection> = {
     cpDatabase: CP_DATABASE,
     selectedPasteId: 'CP-01',
     assemblyPhases: ASSEMBLY_PHASES,

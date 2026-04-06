@@ -130,19 +130,24 @@ npm run build
 
 ## CI สำหรับ live control-plane
 
-- เพิ่ม repository variable `CI_ENABLE_LIVE_CONTROL_PLANE=true` เมื่อต้องการให้ GitHub Actions รัน live Playwright flow
-- ตั้ง repository secrets อย่างน้อยดังนี้:
+- repository variable ที่ต้องมีสำหรับ live jobs:
+	- `CI_ENABLE_LIVE_CONTROL_PLANE=true`
+- repository variable ที่ optional และมี default fallback:
+	- `SUPABASE_BOOTSTRAP_SITE_CODE` (default `BKK-SILOM-01`)
+	- `SUPABASE_SMOKE_GOVERNANCE_SITE_CODE` (default `BKK-HQ-01`)
+- repository secrets อย่างน้อยดังนี้:
 	- `VITE_SUPABASE_URL`
 	- `VITE_SUPABASE_PUBLISHABLE_KEY` หรือ `VITE_SUPABASE_ANON_KEY`
 	- `SUPABASE_SECRET_KEY` หรือ `SUPABASE_SERVICE_ROLE_KEY`
 	- `SUPABASE_BOOTSTRAP_USER_PASSWORD`
-- optional:
+- optional secret:
 	- `SUPABASE_SMOKE_ADMIN_EMAIL`
-	- `SUPABASE_SMOKE_GOVERNANCE_SITE_CODE`
 
 ถ้า variable/secrets ยังไม่ครบ workflow จะยังรัน lint + focused Vitest ตามปกติ แต่จะ skip live Playwright matrix ทั้งสอง flow ให้เอง
 
 ถ้ากด `workflow_dispatch` บน GitHub Actions ตอนนี้สามารถเลือก `live_flow` เป็น `all`, `happy-path`, หรือ `linked-flows` เพื่อ rerun แค่ flow ที่ต้อง debug ได้ และเปิด `include_smoke=true` เมื่ออยากให้รัน live Supabase smoke job เพิ่มก่อน/คู่กับ browser e2e
+
+ถ้าต้องการลำดับกดใน GitHub UI แบบละเอียด ดู `docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md`
 
 ## Reference App ที่แนบมาใน repo
 
@@ -157,6 +162,7 @@ npm run build
 - [SOP ผู้จัดการครัว](docs/MANAGER_SHIFT_SOP_TH.md)
 - [Supabase Auth Bootstrap](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md)
 - [Control Plane Verification & CI](docs/CONTROL_PLANE_VERIFICATION_TH.md)
+- [GitHub Repository Setup For Control Plane CI](docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md)
 
 ## หมายเหตุ
 

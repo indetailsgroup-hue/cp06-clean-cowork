@@ -85,7 +85,7 @@ function createBuildTableDataArgs(overrides: Partial<Parameters<typeof buildTabl
 function renderCells(cells: ReactNode[]) {
   return render(
     <div>
-      {cells.map((cell, index) => <div key={index}>{cell as React.ReactNode}</div>)}
+      {cells.map((cell, index) => <div key={index}>{cell as ReactNode}</div>)}
     </div>,
   );
 }
