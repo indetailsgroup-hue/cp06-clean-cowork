@@ -166,6 +166,7 @@ npm run build
 - [Control Plane Verification & CI](docs/CONTROL_PLANE_VERIFICATION_TH.md)
 - [GitHub Repository Setup For Control Plane CI](docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md)
 - [GitHub Branch Protection Setup](docs/BRANCH_PROTECTION_SETUP_TH.md)
+- [GitHub Issue Intake And Label Setup](docs/GITHUB_ISSUE_TRIAGE_SETUP_TH.md)
 
 ## หมายเหตุ
 

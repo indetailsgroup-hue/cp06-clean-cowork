@@ -1,0 +1,75 @@
+name: Bug report
+description: Report a runtime, workflow, CI, or Supabase problem with enough detail to reproduce it.
+title: "[Bug]: "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: Choose the main area where the problem appears.
+      options:
+        - runtime-ui
+        - control-plane-workflow
+        - supabase-data-rpc
+        - github-actions-ci
+        - docs-governance
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - p0-blocking
+        - p1-high
+        - p2-normal
+        - p3-low
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the bug in one or two sentences.
+      placeholder: What is broken, and where does it happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact sequence, command, or UI path.
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. Run ...
+        4. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      placeholder: What should have happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      placeholder: What happened, including error text if available?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Logs, screenshots, workflow run links, trace artifacts, or SQL error messages.
+      placeholder: Paste links or excerpts that would help someone debug this quickly.
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation attempted
+      description: Note any checks you already ran.
+      placeholder: npm run lint / npm run test:control-plane / workflow link / smoke link

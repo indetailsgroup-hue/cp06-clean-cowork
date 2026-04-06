@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Control Plane CI Setup Guide
+    url: https://github.com/indetailsgroup-labs/thai-curry-cloud-kitchen-manual/blob/main/docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md
+    about: Review the GitHub Actions and control-plane CI setup before opening an infrastructure issue.
+  - name: Branch Protection Setup Guide
+    url: https://github.com/indetailsgroup-labs/thai-curry-cloud-kitchen-manual/blob/main/docs/BRANCH_PROTECTION_SETUP_TH.md
+    about: Review the repository protection and PR policy before opening a governance request.

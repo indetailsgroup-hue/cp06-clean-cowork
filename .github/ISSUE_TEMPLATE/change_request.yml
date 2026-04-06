@@ -1,0 +1,63 @@
+name: Change request
+description: Propose a product, runtime, data, workflow, or documentation change.
+title: "[Change]: "
+body:
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request type
+      options:
+        - feature
+        - refactor
+        - docs-update
+        - workflow-change
+        - operational-improvement
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - runtime-ui
+        - control-plane
+        - supabase-schema-rls
+        - ci-github-actions
+        - docs-governance
+        - master-sauce-reference
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What problem are we solving, or what opportunity are we trying to capture?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the requested behavior, policy, or outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: Success criteria
+      description: How should we know the change is complete and correct?
+      placeholder: Checks, UX outcomes, runtime behaviors, or governance outcomes.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints and non-goals
+      description: Note anything we must preserve or anything explicitly out of scope.
+  - type: textarea
+    id: validation
+    attributes:
+      label: Suggested validation
+      description: Optional. Suggest tests, smoke runs, CI checks, or manual review focus.
