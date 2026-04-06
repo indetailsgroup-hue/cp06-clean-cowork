@@ -120,6 +120,10 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.live_flow == 'all' || inputs.live_flow == matrix.label
         run: npm ci --legacy-peer-deps
 
+      - name: Bootstrap Supabase auth users
+        if: github.event_name != 'workflow_dispatch' || inputs.live_flow == 'all' || inputs.live_flow == matrix.label
+        run: npm run supabase:bootstrap-auth-users
+
       - name: Run control-plane e2e preflight
         if: github.event_name != 'workflow_dispatch' || inputs.live_flow == 'all' || inputs.live_flow == matrix.label
         run: npm run preflight:control-plane:e2e
@@ -176,6 +180,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
+
+      - name: Bootstrap Supabase auth users
+        run: npm run supabase:bootstrap-auth-users
 
       - name: Run control-plane smoke preflight
         run: npm run preflight:control-plane:smoke

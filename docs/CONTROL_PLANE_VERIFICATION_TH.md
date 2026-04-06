@@ -60,6 +60,7 @@ workflow อยู่ที่ `.github/workflows/control-plane-ci.yml`
 - `live-control-plane` จะรันเฉพาะเมื่อ:
   - repository variable `CI_ENABLE_LIVE_CONTROL_PLANE=true`
   - secrets/env ที่จำเป็นครบ
+- ก่อนรัน smoke หรือ browser e2e, workflow จะ bootstrap auth personas ผ่าน `npm run supabase:bootstrap-auth-users` เพื่อให้ admin/branch identities ที่ test ใช้มีอยู่จริงบน Supabase project
 
 ค่าที่ใช้ได้ทันทีแม้ยังไม่ตั้งเพิ่มใน GitHub มี default fallback ดังนี้:
 

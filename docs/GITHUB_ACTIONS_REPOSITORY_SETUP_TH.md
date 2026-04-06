@@ -47,6 +47,8 @@ Required groups ที่ workflow gate ใช้ตรวจจริงมี�
 - `SUPABASE_BOOTSTRAP_USER_PASSWORD`
 - `CI_ENABLE_LIVE_CONTROL_PLANE=true`
 
+เมื่อ workflow ผ่าน gate แล้ว CI จะ bootstrap auth personas ให้อัตโนมัติผ่าน `npm run supabase:bootstrap-auth-users` ดังนั้นไม่ต้องเตรียมผู้ใช้เหล่านี้แยกใน GitHub Actions runner เอง ตราบใดที่ admin key และ bootstrap password ถูกต้อง
+
 ## ลำดับแนะนำในการตั้งค่า
 
 1. เพิ่ม `CI_ENABLE_LIVE_CONTROL_PLANE=true` ใน `Variables`

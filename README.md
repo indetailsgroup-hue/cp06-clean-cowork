@@ -145,6 +145,8 @@ npm run build
 
 ถ้า variable/secrets ยังไม่ครบ workflow จะยังรัน lint + focused Vitest ตามปกติ แต่จะ skip live Playwright matrix ทั้งสอง flow ให้เอง
 
+เมื่อ live jobs เริ่มรันแล้ว workflow จะเรียก `npm run supabase:bootstrap-auth-users` อัตโนมัติก่อน smoke/e2e เพื่อ upsert auth personas ที่ browser flow ใช้ sign in ตาม `SUPABASE_BOOTSTRAP_SITE_CODE`
+
 ถ้ากด `workflow_dispatch` บน GitHub Actions ตอนนี้สามารถเลือก `live_flow` เป็น `all`, `happy-path`, หรือ `linked-flows` เพื่อ rerun แค่ flow ที่ต้อง debug ได้ และเปิด `include_smoke=true` เมื่ออยากให้รัน live Supabase smoke job เพิ่มก่อน/คู่กับ browser e2e
 
 ถ้าต้องการลำดับกดใน GitHub UI แบบละเอียด ดู `docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md`
