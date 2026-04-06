@@ -64,6 +64,9 @@ jobs:
       SUPABASE_BOOTSTRAP_USER_PASSWORD: ${{ secrets.SUPABASE_BOOTSTRAP_USER_PASSWORD }}
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Evaluate live e2e prerequisites
         id: gate
         run: node scripts/checkControlPlaneEnv.mjs browser-e2e --format=github-output --soft-fail --require-flag-env=CI_ENABLE_LIVE_CONTROL_PLANE --require-flag-value=true

@@ -1,7 +1,15 @@
-import { config as loadEnv } from 'dotenv';
 import fs from 'node:fs';
 
-loadEnv();
+try {
+  const { config: loadEnv } = await import('dotenv');
+  loadEnv();
+} catch (error) {
+  if (error && typeof error === 'object' && 'code' in error && error.code === 'ERR_MODULE_NOT_FOUND') {
+    // CI gate jobs can rely entirely on injected env vars and do not need dotenv.
+  } else {
+    throw error;
+  }
+}
 
 const profiles = {
   'browser-e2e': {
