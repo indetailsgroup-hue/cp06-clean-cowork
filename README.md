@@ -168,6 +168,8 @@ npm run build
 - [GitHub Branch Protection Setup](docs/BRANCH_PROTECTION_SETUP_TH.md)
 - [GitHub Issue Intake And Label Setup](docs/GITHUB_ISSUE_TRIAGE_SETUP_TH.md)
 
+หน้า `Issues` ของ repo นี้รองรับ issue forms และ label taxonomy แบบจัดการได้จาก repo แล้ว โดย labels ถูกนิยามใน `.github/labels.json` และ sync ผ่าน workflow `Repository Label Sync`
+
 ## หมายเหตุ
 
 - ตัวแอปหลักใน workspace นี้เป็น local-first workflow app ข้อมูลหลักอยู่ใน state/seed data ภายในโปรเจกต์

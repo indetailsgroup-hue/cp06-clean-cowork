@@ -1,6 +1,9 @@
 name: Bug report
 description: Report a runtime, workflow, CI, or Supabase problem with enough detail to reproduce it.
 title: "[Bug]: "
+labels:
+  - type:bug
+  - status:needs-triage
 body:
   - type: dropdown
     id: area
