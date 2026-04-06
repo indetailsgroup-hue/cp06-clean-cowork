@@ -1,6 +1,8 @@
 name: Change request
 description: Propose a product, runtime, data, workflow, or documentation change.
 title: "[Change]: "
+labels:
+  - status:needs-triage
 body:
   - type: dropdown
     id: request_type

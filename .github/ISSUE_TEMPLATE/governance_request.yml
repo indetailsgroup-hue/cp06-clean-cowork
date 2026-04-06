@@ -1,6 +1,9 @@
 name: Governance or CI request
 description: Request a change to repo process, branch protection, PR policy, labels, templates, or GitHub Actions governance.
 title: "[Governance]: "
+labels:
+  - type:governance
+  - status:needs-triage
 body:
   - type: dropdown
     id: surface

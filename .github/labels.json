@@ -1,0 +1,92 @@
+[
+  {
+    "name": "type:bug",
+    "color": "D73A49",
+    "description": "ปัญหาที่เป็น defect หรือ regression"
+  },
+  {
+    "name": "type:feature",
+    "color": "1D76DB",
+    "description": "ความสามารถใหม่หรือ behavior ใหม่"
+  },
+  {
+    "name": "type:docs",
+    "color": "0E8A16",
+    "description": "งานเอกสารหรือ reference text"
+  },
+  {
+    "name": "type:governance",
+    "color": "5319E7",
+    "description": "ruleset, process, template, repo policy"
+  },
+  {
+    "name": "type:workflow",
+    "color": "BFD4F2",
+    "description": "GitHub Actions, CI, automation, operational flow"
+  },
+  {
+    "name": "area:runtime-ui",
+    "color": "FBCA04",
+    "description": "React runtime, tabs, and operator surfaces"
+  },
+  {
+    "name": "area:supabase",
+    "color": "0052CC",
+    "description": "schema, RLS, RPC, and backend data behavior"
+  },
+  {
+    "name": "area:docs",
+    "color": "C5DEF5",
+    "description": "docs, guides, playbooks, and reference text"
+  },
+  {
+    "name": "area:ci",
+    "color": "006B75",
+    "description": "GitHub Actions and verification flows"
+  },
+  {
+    "name": "area:control-plane",
+    "color": "A2EEEF",
+    "description": "control-plane workflows, artifacts, and release gates"
+  },
+  {
+    "name": "priority:p0",
+    "color": "B60205",
+    "description": "blocker, broken main path, urgent fix"
+  },
+  {
+    "name": "priority:p1",
+    "color": "D93F0B",
+    "description": "important, should be next"
+  },
+  {
+    "name": "priority:p2",
+    "color": "FBCA04",
+    "description": "normal backlog priority"
+  },
+  {
+    "name": "priority:p3",
+    "color": "CCCCCC",
+    "description": "low priority or opportunistic"
+  },
+  {
+    "name": "status:needs-triage",
+    "color": "EDEDED",
+    "description": "เพิ่งเข้ามา ยังไม่จัดประเภทสุดท้าย"
+  },
+  {
+    "name": "status:ready",
+    "color": "0E8A16",
+    "description": "พร้อมลงมือ"
+  },
+  {
+    "name": "status:blocked",
+    "color": "D93F0B",
+    "description": "ติด dependency หรือการตัดสินใจ"
+  },
+  {
+    "name": "status:in-review",
+    "color": "5319E7",
+    "description": "อยู่ในขั้น review หรือ PR เปิดอยู่"
+  }
+]

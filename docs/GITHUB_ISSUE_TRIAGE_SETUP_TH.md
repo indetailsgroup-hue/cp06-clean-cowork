@@ -3,7 +3,9 @@
 เอกสารนี้ใช้สำหรับทำให้หน้า `Issues` ของ repo มีรูปแบบการรับงานและการ triage ที่สม่ำเสมอขึ้น โดยแยกเป็น 2 ส่วน:
 
 - issue forms ใน `.github/ISSUE_TEMPLATE/`
-- label taxonomy ที่แนะนำให้สร้างบน GitHub UI
+- label taxonomy ที่เก็บไว้ใน `.github/labels.json`
+
+GitHub เองไม่ sync labels จากไฟล์ใน repo ให้โดยอัตโนมัติ แต่ repo นี้มี workflow `Repository Label Sync` สำหรับ create/update labels จาก manifest ดังกล่าว
 
 ## ตอนนี้มีอะไรเพิ่มใน repo แล้ว
 
@@ -15,6 +17,8 @@
 
 และมี config ให้บังคับใช้ฟอร์มแทน blank issue ตามค่าเริ่มต้น
 
+นอกจากนี้ issue forms บางชุดจะใส่ default labels ให้ทันที เช่น `status:needs-triage`, `type:bug`, หรือ `type:governance`
+
 ## ผู้ใช้จะเห็นอะไรบน GitHub
 
 เมื่อกด `New issue` ใน repo นี้ GitHub จะให้เลือก form ตามประเภทงานแทนการพิมพ์ issue ว่างๆ ทันที
@@ -25,9 +29,11 @@
 - triage ยากเพราะไม่รู้พื้นที่ที่กระทบ
 - reviewer ไม่รู้ว่าควรตรวจอะไรบ้าง
 
-## Labels ที่แนะนำให้สร้าง
+## Labels ที่ repo ใช้
 
-GitHub ไม่สร้าง labels ให้จากไฟล์ใน repo โดยอัตโนมัติ ดังนั้นให้สร้าง labels เหล่านี้ใน UI ก่อน:
+repo นี้เก็บ label taxonomy หลักไว้ใน `.github/labels.json` และตั้งใจให้ workflow `Repository Label Sync` เป็นตัวสร้างหรืออัปเดต labels บน GitHub
+
+labels หลักมีดังนี้:
 
 ### Type labels
 
@@ -69,6 +75,14 @@ GitHub ไม่สร้าง labels ให้จากไฟล์ใน repo
 
 ## วิธีสร้าง labels บน GitHub
 
+วิธีที่แนะนำที่สุดตอนนี้คือ:
+
+1. merge ไฟล์ `.github/labels.json` และ `.github/workflows/label-sync.yml` เข้า `main`
+2. รอ workflow `Repository Label Sync` รันบน `main` หรือกด `workflow_dispatch` เอง
+3. ตรวจหน้า `Issues > Labels` ว่ามี labels ตาม taxonomy ครบ
+
+ถ้าจำเป็นต้องทำมือชั่วคราว ก็ยังสร้างผ่าน UI ได้เช่นเดิม:
+
 1. เข้า repo
 2. ไปที่ `Issues`
 3. ไปที่ `Labels`
@@ -108,6 +122,8 @@ GitHub ไม่สร้าง labels ให้จากไฟล์ใน repo
 
 ## อ้างอิงที่เกี่ยวข้อง
 
+- `.github/labels.json`
+- `.github/workflows/label-sync.yml`
 - `.github/ISSUE_TEMPLATE/config.yml`
 - `.github/ISSUE_TEMPLATE/bug_report.yml`
 - `.github/ISSUE_TEMPLATE/change_request.yml`

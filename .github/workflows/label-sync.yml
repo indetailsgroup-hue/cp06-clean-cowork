@@ -1,0 +1,98 @@
+name: Repository Label Sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/labels.json
+      - .github/workflows/label-sync.yml
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync-labels:
+    name: Sync Repository Labels
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Sync managed labels
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('node:fs');
+
+            const filePath = '.github/labels.json';
+            const managedLabels = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            const { owner, repo } = context.repo;
+
+            const existingLabels = await github.paginate(github.rest.issues.listLabelsForRepo, {
+              owner,
+              repo,
+              per_page: 100,
+            });
+
+            const existingByName = new Map(existingLabels.map((label) => [label.name, label]));
+            let created = 0;
+            let updated = 0;
+            let unchanged = 0;
+
+            for (const label of managedLabels) {
+              const current = existingByName.get(label.name);
+
+              if (!current) {
+                await github.rest.issues.createLabel({
+                  owner,
+                  repo,
+                  name: label.name,
+                  color: label.color,
+                  description: label.description,
+                });
+                core.info(`Created label: ${label.name}`);
+                created += 1;
+                continue;
+              }
+
+              const currentColor = String(current.color || '').toUpperCase();
+              const desiredColor = String(label.color || '').toUpperCase();
+              const currentDescription = current.description || '';
+              const desiredDescription = label.description || '';
+
+              if (currentColor === desiredColor && currentDescription === desiredDescription) {
+                unchanged += 1;
+                continue;
+              }
+
+              await github.rest.issues.updateLabel({
+                owner,
+                repo,
+                name: current.name,
+                new_name: label.name,
+                color: label.color,
+                description: label.description,
+              });
+              core.info(`Updated label: ${label.name}`);
+              updated += 1;
+            }
+
+            const summary = [
+              `Created: ${created}`,
+              `Updated: ${updated}`,
+              `Unchanged: ${unchanged}`,
+              `Managed labels: ${managedLabels.length}`,
+            ].join('\n');
+
+            core.summary
+              .addHeading('Repository Label Sync')
+              .addCodeBlock(summary)
+              .write();
+
+            core.setOutput('created', String(created));
+            core.setOutput('updated', String(updated));
+            core.setOutput('unchanged', String(unchanged));
