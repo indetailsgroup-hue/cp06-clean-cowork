@@ -62,6 +62,14 @@ workflow อยู่ที่ `.github/workflows/control-plane-ci.yml`
   - secrets/env ที่จำเป็นครบ
 - ก่อนรัน smoke หรือ browser e2e, workflow จะ bootstrap auth personas ผ่าน `npm run supabase:bootstrap-auth-users` เพื่อให้ admin/branch identities ที่ test ใช้มีอยู่จริงบน Supabase project
 
+live browser matrix ถูกตั้งใจให้เป็น verification path สำหรับ:
+
+- `pull_request`
+- `workflow_dispatch`
+- `push` บน `main`
+
+และจะไม่รันบน non-main branch push เพื่อลด duplicate runs ระหว่าง `push` กับ `pull_request` สำหรับ commit เดียวกัน
+
 ค่าที่ใช้ได้ทันทีแม้ยังไม่ตั้งเพิ่มใน GitHub มี default fallback ดังนี้:
 
 - `SUPABASE_BOOTSTRAP_SITE_CODE = BKK-SILOM-01`
