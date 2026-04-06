@@ -46,8 +46,11 @@
 
 ค่าแนะนำ:
 
-- required approvals: `1`
+- ถ้ามี maintainer คนเดียว: required approvals = `0`
+- ถ้ามี reviewer ที่มี write access อย่างน้อย 2 คน: required approvals = `1`
 - เปิด `Dismiss stale pull request approvals when new commits are pushed`
+
+เหตุผลคือ repo แบบ single-maintainer จะติด deadlock ทันทีถ้าบังคับ `1` approval แต่ไม่มี reviewer คนอื่นให้ approve PR ได้
 
 ### Require status checks
 
@@ -87,13 +90,16 @@
 
 พอ workflow เริ่มนิ่งและมีคนร่วมแก้หลายคนค่อยเพิ่มได้
 
+หมายเหตุ: repo นี้มี `.github/CODEOWNERS` และ pull request template แล้ว แต่ยังไม่จำเป็นต้องเปิด code-owner review จนกว่าจะมี reviewer มากกว่า 1 คนจริง
+
 ## ลำดับใช้งานที่แนะนำ
 
 1. สร้าง branch ruleset สำหรับ `main`
-2. บังคับ PR + 1 approval
-3. ใส่ required status checks 4 ตัวของ control-plane CI
-4. บันทึก ruleset
-5. ลองเปิด PR ทดลองหนึ่งครั้งเพื่อยืนยันว่า GitHub บล็อก merge จนกว่า checks จะผ่าน
+2. บังคับ PR
+3. ตั้ง required approvals ตามขนาดทีม
+4. ใส่ required status checks 4 ตัวของ control-plane CI
+5. บันทึก ruleset
+6. ลองเปิด PR ทดลองหนึ่งครั้งเพื่อยืนยันว่า GitHub บล็อก merge จนกว่า checks จะผ่าน
 
 ## ชุด checks ที่ยืนยันแล้วว่าใช้ได้จริง
 
