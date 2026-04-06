@@ -165,6 +165,7 @@ npm run build
 - [Supabase Auth Bootstrap](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md)
 - [Control Plane Verification & CI](docs/CONTROL_PLANE_VERIFICATION_TH.md)
 - [GitHub Repository Setup For Control Plane CI](docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md)
+- [GitHub Branch Protection Setup](docs/BRANCH_PROTECTION_SETUP_TH.md)
 
 ## หมายเหตุ
 
