@@ -12,6 +12,7 @@
 - managed labels และ PR auto-labeler
 - stale hygiene workflow
 - Dependabot version updates ผ่าน `.github/dependabot.yml`
+- Dependabot alerts, Dependabot security updates, และ Dependabot malware alerts เปิดแล้วที่ระดับ repo
 - workflow actions ถูก pin เป็น immutable commit SHA
 - security disclosure policy ผ่าน `SECURITY.md`
 
@@ -42,14 +43,35 @@ workflow ใน `.github/workflows/` ที่เรียกใช้ third-par
 
 ## GitHub Settings ที่ควรเปิดเมื่อสิทธิ์ repo อนุญาต
 
-ใน GitHub repository settings แนะนำให้เปิดอย่างน้อย:
+สิ่งที่เปิดแล้วใน repo นี้:
 
 1. `Dependabot alerts`
 2. `Dependabot security updates`
+3. `Dependabot malware alerts`
 
-สองตัวนี้อยู่นอก repo file config และต้องเปิดจาก GitHub UI หรือ policy ระดับองค์กร
+สิ่งที่แนะนำให้ทำต่อเมื่อสิทธิ์และ license อนุญาต:
+
+1. `Secret Protection`
+2. `Push protection`
+
+Dependabot controls อยู่นอก repo file config และต้องเปิดจาก GitHub UI หรือ policy ระดับองค์กร ส่วน `Secret Protection` / `Push protection` ก็เป็น settings-layer controls เช่นกัน
 
 ถ้าเปิดได้แล้ว จะทำให้ vulnerable dependency PR ไหลเข้าระบบ review เดิมของ repo นี้ได้ทันที
+
+ถ้าเปิด `Secret Protection` ได้ GitHub จะเริ่มทำ secret scanning alerts สำหรับ repo นี้ และถ้าเปิด `Push protection` ต่อ ก็จะช่วยบล็อกการ push secret ใหม่ก่อนเข้าประวัติ git
+
+ถ้าไม่เห็นปุ่ม `Enable` หรือกดไม่ได้ในส่วน `Secret Protection` มักหมายถึงข้อจำกัดด้าน plan/license ฝั่งองค์กร ไม่ใช่ปัญหาจากไฟล์ใน repo
+
+## Secret hygiene ใน repo นี้
+
+repo นี้เตรียมพื้นฐานสำหรับ secret hygiene ไว้แล้วใน `.gitignore`:
+
+- ignore `.env*`
+- allow track เฉพาะ `.env.example`
+
+สถานะปัจจุบันที่ตรวจแล้วคือมีเพียง `.env.example` ที่ถูก track ใน git ขณะที่ `.env` จริงไม่ถูก track
+
+ดังนั้นถ้าเปิด `Secret Protection` ต่อ ระบบจะเน้นช่วยตรวจกรณีหลุด secret เข้า git จริง มากกว่าการเตือนจากไฟล์ env ที่ตั้งใจเก็บไว้นอก git อยู่แล้ว
 
 ## CodeQL และ code scanning
 
@@ -71,14 +93,16 @@ CodeQL เป็นชั้นถัดไปที่น่าสนใจ แ
 
 ## ลำดับที่แนะนำสำหรับทีมนี้
 
-1. เปิด `Dependabot alerts`
-2. เปิด `Dependabot security updates`
-3. ยืนยันว่า private vulnerability reporting พร้อมใช้ถ้าต้องการรับรายงานผ่าน GitHub โดยตรง
-4. ถ้ามี GitHub Code Security แล้ว ค่อยเพิ่ม CodeQL workflow เป็นรอบถัดไป
+1. ใช้ Dependabot alerts/security updates ที่เปิดแล้วเป็น baseline สำหรับ dependency security
+2. เปิด `Secret Protection` ถ้า license พร้อม
+3. เปิด `Push protection` ต่อทันทีหลังจาก `Secret Protection`
+4. ยืนยันว่า private vulnerability reporting พร้อมใช้ถ้าต้องการรับรายงานผ่าน GitHub โดยตรง
+5. ถ้ามี GitHub Code Security แล้ว ค่อยเพิ่ม CodeQL workflow เป็นรอบถัดไป
 
 ## อ้างอิงที่เกี่ยวข้อง
 
 - `SECURITY.md`
+- `.gitignore`
 - `.github/dependabot.yml`
 - `.github/workflows/control-plane-ci.yml`
 - `.github/workflows/label-sync.yml`

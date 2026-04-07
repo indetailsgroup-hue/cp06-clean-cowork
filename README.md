@@ -184,6 +184,8 @@ security disclosure policy ของ repo อยู่ใน `SECURITY.md` แ�
 
 workflow actions ใน `.github/workflows/` ก็ถูก pin เป็น immutable commit SHA แล้วเพื่อลด workflow supply-chain risk โดยยังปล่อยให้ Dependabot ช่วยอัปเดต SHA เหล่านี้ผ่าน PR ได้ตามปกติ
 
+ตอนนี้ Dependabot alerts/security updates/malware alerts เปิดแล้วที่ระดับ repo และขั้นถัดไปที่คุ้มสุดคือ `Secret Protection` พร้อม `Push protection` เมื่อสิทธิ์/plan อนุญาต
+
 ## หมายเหตุ
 
 - ตัวแอปหลักใน workspace นี้เป็น local-first workflow app ข้อมูลหลักอยู่ใน state/seed data ภายในโปรเจกต์
