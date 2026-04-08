@@ -1,0 +1,919 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-04-08T08:31:18.541Z",
+  "rollout": {
+    "type": "first-production-rollout",
+    "branchSiteCode": "BKK-SILOM-01",
+    "governanceSiteCode": "BKK-HQ-01",
+    "marketScope": "th",
+    "runtimeAuthority": "active release_projections",
+    "governanceAuthority": [
+      "knowledge_packages",
+      "review_tasks",
+      "knowledge_documents",
+      "release workflow at HQ"
+    ],
+    "observedExecutionTruth": [
+      "production_batches",
+      "operational_override_requests",
+      "training_verifications",
+      "station_certifications",
+      "dispatch_handover_events"
+    ]
+  },
+  "sourceDocuments": [
+    {
+      "key": "pilot_scope",
+      "label": "Pilot Scope Sheet",
+      "path": "docs/PILOT_SCOPE_SHEET_TH.md"
+    },
+    {
+      "key": "auth_claim_matrix",
+      "label": "Auth Claim Matrix",
+      "path": "docs/AUTH_CLAIM_MATRIX_TH.md"
+    },
+    {
+      "key": "phase2b_cut_list",
+      "label": "Phase-2B Backlog Cut List",
+      "path": "docs/FRANCHISE_EXECUTION_PHASE2B_BACKLOG_CUT_LIST_TH.md"
+    },
+    {
+      "key": "persona_provisioning",
+      "label": "Pilot Persona And Site Provisioning Checklist",
+      "path": "docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md"
+    },
+    {
+      "key": "pilot_signoff",
+      "label": "Pilot Sign-Off Checklist",
+      "path": "docs/PILOT_SIGNOFF_CHECKLIST_TH.md"
+    },
+    {
+      "key": "auth_bootstrap",
+      "label": "Supabase Auth Bootstrap",
+      "path": "docs/SUPABASE_AUTH_BOOTSTRAP_TH.md"
+    },
+    {
+      "key": "control_plane_verification",
+      "label": "Control Plane Verification",
+      "path": "docs/CONTROL_PLANE_VERIFICATION_TH.md"
+    }
+  ],
+  "requiredSignOffRoles": [
+    "operations",
+    "food_science",
+    "qa_release",
+    "branch_manager@BKK-SILOM-01"
+  ],
+  "evidence": [
+    {
+      "key": "auth_manifest",
+      "label": "Auth Manifest Packet",
+      "status": "ready",
+      "path": null,
+      "summary": {
+        "personaCount": 10,
+        "smokePersonaCount": 10,
+        "branchSiteCode": "BKK-SILOM-01",
+        "governanceSiteCode": "BKK-HQ-01",
+        "marketScope": "th"
+      },
+      "note": "Generated directly from the shared pilot auth manifest source in the repo."
+    },
+    {
+      "key": "auth_smoke",
+      "label": "Auth Smoke Summary",
+      "status": "ready",
+      "path": "artifacts/auth-smoke-summary.json",
+      "summary": {
+        "generatedAt": "2026-04-08T08:03:20.452Z",
+        "smokeRunCode": "mnprgqff",
+        "personaCount": 10,
+        "rlsRehearsalEnabled": true,
+        "cleanup": {
+          "fixturesSeeded": true,
+          "fixturesCleanedUp": true
+        }
+      },
+      "note": "Smoke summary loaded successfully."
+    },
+    {
+      "key": "control_plane",
+      "label": "Control Plane Verification Evidence",
+      "status": "ready",
+      "path": "artifacts/control-plane-verification-summary.json",
+      "summary": {
+        "generatedAt": "2026-04-08T08:04:27.957Z",
+        "mode": "full",
+        "includeSmoke": true,
+        "overallStatus": "passed",
+        "passedStepCount": 6,
+        "failedStepCount": 0,
+        "totalStepCount": 7,
+        "cleanupStatus": "passed"
+      },
+      "note": "Control-plane verification evidence loaded successfully."
+    },
+    {
+      "key": "approval_ledger",
+      "label": "Approval Ledger",
+      "status": "ready",
+      "path": "artifacts/pilot-rollout-approval-ledger.json",
+      "summary": {
+        "approvedRequiredRoles": 4,
+        "totalRequiredRoles": 4
+      },
+      "note": "Approval ledger loaded successfully."
+    }
+  ],
+  "authManifest": {
+    "generatedAt": "2026-04-08T08:31:18.541Z",
+    "branchSiteCode": "BKK-SILOM-01",
+    "governanceSiteCode": "BKK-HQ-01",
+    "marketScope": "th",
+    "personaCount": 10,
+    "smokePersonaCount": 10,
+    "smokePersonaKeys": [
+      "branch_operator",
+      "branch_manager",
+      "central_operator",
+      "knowledge_curator",
+      "food_science",
+      "operations",
+      "finance",
+      "qa_release",
+      "executive_owner",
+      "admin"
+    ],
+    "personas": [
+      {
+        "key": "branch_operator",
+        "label": "Branch Operator",
+        "email": "branch.operator.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "branch_operator"
+          ],
+          "workspaceAudiences": [
+            "branch"
+          ],
+          "siteCodes": [
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [
+            "dispatch.handover",
+            "environmental.record"
+          ],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-BR-1001"
+        },
+        "appMetadata": {
+          "roles": [
+            "branch_operator"
+          ],
+          "workspace_audiences": [
+            "branch"
+          ],
+          "site_codes": [
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [
+            "dispatch.handover",
+            "environmental.record"
+          ],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-BR-1001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "branch_manager",
+        "label": "Branch Manager",
+        "email": "branch.manager.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "branch_manager"
+          ],
+          "workspaceAudiences": [
+            "branch"
+          ],
+          "siteCodes": [
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [
+            "override.approve_site",
+            "training.verify",
+            "station.certify",
+            "dispatch.handover",
+            "sensory.record",
+            "environmental.record",
+            "capa.manage"
+          ],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-BM-1001"
+        },
+        "appMetadata": {
+          "roles": [
+            "branch_manager"
+          ],
+          "workspace_audiences": [
+            "branch"
+          ],
+          "site_codes": [
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [
+            "override.approve_site",
+            "training.verify",
+            "station.certify",
+            "dispatch.handover",
+            "sensory.record",
+            "environmental.record",
+            "capa.manage"
+          ],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-BM-1001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "central_operator",
+        "label": "Central Operator",
+        "email": "central.operator.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "central_operator"
+          ],
+          "workspaceAudiences": [
+            "central"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-CO-4001"
+        },
+        "appMetadata": {
+          "roles": [
+            "central_operator"
+          ],
+          "workspace_audiences": [
+            "central"
+          ],
+          "site_codes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-CO-4001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "knowledge_curator",
+        "label": "Knowledge Curator",
+        "email": "knowledge.curator.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "knowledge_curator"
+          ],
+          "workspaceAudiences": [
+            "central"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-KC-5001"
+        },
+        "appMetadata": {
+          "roles": [
+            "knowledge_curator"
+          ],
+          "workspace_audiences": [
+            "central"
+          ],
+          "site_codes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-KC-5001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "food_science",
+        "label": "Food Science",
+        "email": "food.science.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "food_science"
+          ],
+          "workspaceAudiences": [
+            "central"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-FS-3001"
+        },
+        "appMetadata": {
+          "roles": [
+            "food_science"
+          ],
+          "workspace_audiences": [
+            "central"
+          ],
+          "site_codes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-FS-3001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "operations",
+        "label": "Operations",
+        "email": "operations.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "operations"
+          ],
+          "workspaceAudiences": [
+            "central"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-OP-6001"
+        },
+        "appMetadata": {
+          "roles": [
+            "operations"
+          ],
+          "workspace_audiences": [
+            "central"
+          ],
+          "site_codes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-OP-6001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "finance",
+        "label": "Finance",
+        "email": "finance.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "finance"
+          ],
+          "workspaceAudiences": [
+            "central"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-FI-7001"
+        },
+        "appMetadata": {
+          "roles": [
+            "finance"
+          ],
+          "workspace_audiences": [
+            "central"
+          ],
+          "site_codes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-FI-7001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "qa_release",
+        "label": "QA Release",
+        "email": "qa.release.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "qa_release"
+          ],
+          "workspaceAudiences": [
+            "central"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-QA-2001"
+        },
+        "appMetadata": {
+          "roles": [
+            "qa_release"
+          ],
+          "workspace_audiences": [
+            "central"
+          ],
+          "site_codes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-QA-2001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "executive_owner",
+        "label": "Executive Owner",
+        "email": "executive.owner.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "executive_owner"
+          ],
+          "workspaceAudiences": [
+            "central"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-EO-8001"
+        },
+        "appMetadata": {
+          "roles": [
+            "executive_owner"
+          ],
+          "workspace_audiences": [
+            "central"
+          ],
+          "site_codes": [
+            "BKK-HQ-01"
+          ],
+          "capabilities": [],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-EO-8001"
+        },
+        "smokeCovered": true
+      },
+      {
+        "key": "admin",
+        "label": "Admin",
+        "email": "admin.bkk-silom-01@example.com",
+        "claims": {
+          "roles": [
+            "admin"
+          ],
+          "workspaceAudiences": [
+            "central",
+            "branch"
+          ],
+          "siteCodes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [
+            "batch.release_local",
+            "override.approve_site",
+            "training.verify",
+            "station.certify",
+            "dispatch.handover",
+            "sensory.record",
+            "environmental.record",
+            "capa.manage"
+          ],
+          "marketScopes": [
+            "th"
+          ],
+          "employeeCode": "EMP-ADM-9001"
+        },
+        "appMetadata": {
+          "roles": [
+            "admin"
+          ],
+          "workspace_audiences": [
+            "central",
+            "branch"
+          ],
+          "site_codes": [
+            "BKK-HQ-01",
+            "BKK-SILOM-01"
+          ],
+          "capabilities": [
+            "batch.release_local",
+            "override.approve_site",
+            "training.verify",
+            "station.certify",
+            "dispatch.handover",
+            "sensory.record",
+            "environmental.record",
+            "capa.manage"
+          ],
+          "market_scopes": [
+            "th"
+          ],
+          "employee_code": "EMP-ADM-9001"
+        },
+        "smokeCovered": true
+      }
+    ]
+  },
+  "authSmokeReport": {
+    "generatedAt": "2026-04-08T08:03:20.452Z",
+    "smokeRunCode": "mnprgqff",
+    "branchSiteCode": "BKK-SILOM-01",
+    "governanceSiteCode": "BKK-HQ-01",
+    "otherSiteCode": "BKK-RAMA9-02",
+    "marketScope": "th",
+    "personaCount": 10,
+    "rlsRehearsalEnabled": true,
+    "cleanup": {
+      "fixturesSeeded": true,
+      "fixturesCleanedUp": true
+    },
+    "personas": [
+      {
+        "key": "branch_operator",
+        "label": "Branch Operator",
+        "email": "branch.operator.bkk-silom-01@example.com",
+        "releaseAuthority": false,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 0,
+          "reviewTaskCount": 0,
+          "homeBatchCount": 1,
+          "otherBatchCount": 0,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 0,
+          "otherActiveOverrideCount": 0,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 0,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 0,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 0
+        }
+      },
+      {
+        "key": "branch_manager",
+        "label": "Branch Manager",
+        "email": "branch.manager.bkk-silom-01@example.com",
+        "releaseAuthority": false,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 0,
+          "reviewTaskCount": 0,
+          "homeBatchCount": 1,
+          "otherBatchCount": 0,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 0,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 0,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 0,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 0
+        }
+      },
+      {
+        "key": "central_operator",
+        "label": "Central Operator",
+        "email": "central.operator.bkk-silom-01@example.com",
+        "releaseAuthority": false,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      },
+      {
+        "key": "knowledge_curator",
+        "label": "Knowledge Curator",
+        "email": "knowledge.curator.bkk-silom-01@example.com",
+        "releaseAuthority": false,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      },
+      {
+        "key": "food_science",
+        "label": "Food Science",
+        "email": "food.science.bkk-silom-01@example.com",
+        "releaseAuthority": false,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      },
+      {
+        "key": "operations",
+        "label": "Operations",
+        "email": "operations.bkk-silom-01@example.com",
+        "releaseAuthority": false,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      },
+      {
+        "key": "finance",
+        "label": "Finance",
+        "email": "finance.bkk-silom-01@example.com",
+        "releaseAuthority": false,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      },
+      {
+        "key": "qa_release",
+        "label": "QA Release",
+        "email": "qa.release.bkk-silom-01@example.com",
+        "releaseAuthority": true,
+        "highRiskReleaseAuthority": false,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      },
+      {
+        "key": "executive_owner",
+        "label": "Executive Owner",
+        "email": "executive.owner.bkk-silom-01@example.com",
+        "releaseAuthority": true,
+        "highRiskReleaseAuthority": true,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      },
+      {
+        "key": "admin",
+        "label": "Admin",
+        "email": "admin.bkk-silom-01@example.com",
+        "releaseAuthority": true,
+        "highRiskReleaseAuthority": true,
+        "visibleReleaseProjections": 1,
+        "rlsRehearsal": {
+          "knowledgePackageCount": 1,
+          "reviewTaskCount": 6,
+          "homeBatchCount": 1,
+          "otherBatchCount": 1,
+          "homeActiveOverrideCount": 1,
+          "homeDraftOverrideCount": 1,
+          "otherActiveOverrideCount": 1,
+          "homeTrainingVerificationCount": 1,
+          "otherTrainingVerificationCount": 1,
+          "homeStationCertificationCount": 1,
+          "otherStationCertificationCount": 1,
+          "homeDispatchEventCount": 1,
+          "otherDispatchEventCount": 1
+        }
+      }
+    ]
+  },
+  "approvalLedger": {
+    "generatedAt": "2026-04-07T18:06:17.377Z",
+    "branchSiteCode": "BKK-SILOM-01",
+    "governanceSiteCode": "BKK-HQ-01",
+    "marketScope": "th",
+    "approvals": [
+      {
+        "role": "operations",
+        "status": "approved",
+        "approvedBy": "daphdecor@gmail.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null
+      },
+      {
+        "role": "food_science",
+        "status": "approved",
+        "approvedBy": "thai3d@live.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null
+      },
+      {
+        "role": "qa_release",
+        "status": "approved",
+        "approvedBy": "suparatyanvinitchai@gmail.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null
+      },
+      {
+        "role": "branch_manager@BKK-SILOM-01",
+        "status": "approved",
+        "approvedBy": "khotrthaikhaomaan@gmail.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null
+      }
+    ],
+    "optionalApprovals": [
+      {
+        "role": "executive_owner",
+        "status": "pending",
+        "approvedBy": null,
+        "approvedAt": null,
+        "notes": "ใช้เฉพาะ escalation หรือ high-risk path"
+      }
+    ],
+    "notes": [
+      "Update status to approved only after sign-off is confirmed by the named role owner.",
+      "Keep this ledger with the rollout packet so go/no-go readiness can be evaluated from one artifact set."
+    ]
+  },
+  "approvals": {
+    "provided": true,
+    "requiredApprovals": [
+      {
+        "role": "operations",
+        "status": "approved",
+        "approvedBy": "daphdecor@gmail.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null,
+        "ready": true
+      },
+      {
+        "role": "food_science",
+        "status": "approved",
+        "approvedBy": "thai3d@live.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null,
+        "ready": true
+      },
+      {
+        "role": "qa_release",
+        "status": "approved",
+        "approvedBy": "suparatyanvinitchai@gmail.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null,
+        "ready": true
+      },
+      {
+        "role": "branch_manager@BKK-SILOM-01",
+        "status": "approved",
+        "approvedBy": "khotrthaikhaomaan@gmail.com",
+        "approvedAt": "2026-04-08T08:31:18.489Z",
+        "notes": null,
+        "ready": true
+      }
+    ],
+    "missingRequiredApprovals": []
+  },
+  "readiness": {
+    "missingEvidence": [],
+    "missingApprovals": [],
+    "readyForReview": true,
+    "readyForGoNoGo": true
+  }
+}

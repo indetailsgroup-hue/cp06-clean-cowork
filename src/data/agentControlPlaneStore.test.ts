@@ -11,9 +11,11 @@ import {
   loadAgentControlPlaneState,
   persistAgentControlPlaneState,
   promoteArtifactSimulation,
+  seedDs01IntakeWorkflow,
   simulateNextWorkflowStep,
   startWorkflowSimulation,
 } from './agentControlPlaneStore';
+import { buildDs01IntakeDraftBundle, createDefaultDs01IntakeInput } from './ds01Intake';
 
 describe('agentControlPlaneStore', () => {
   beforeEach(() => {
@@ -111,5 +113,60 @@ describe('agentControlPlaneStore', () => {
       siteCode: 'BKK-SILOM-01',
       status: 'submitted',
     });
+  });
+
+  it('seeds a DS-01 intake bundle into the local control plane as a prompt-package workflow', () => {
+    const bundle = buildDs01IntakeDraftBundle({
+      ...createDefaultDs01IntakeInput(),
+      workingTitle: 'Mu Hong Phuket',
+      sourceReference: 'Imported from mu-hong.docx',
+      pk01Outline: 'Product identity\nNormalized formulation',
+      pk02Outline: 'Process flow\nThermal path',
+      pk03Outline: 'Packaging path\nShelf-life candidate',
+    }, {
+      sourceProvenance: {
+        sourceFileName: 'mu-hong-photo.png',
+        sourceType: 'image',
+        intakeMethod: 'file_import',
+        recoveryFlow: 'ocr_recovery',
+        ocrMethod: 'embedded_ocr',
+        extractionQuality: 'review',
+        ocrPageCount: 1,
+        ocrAverageConfidence: 78.2,
+        warnings: ['Parser scaffold รอบนี้สร้างจาก embedded OCR'],
+        sourceReference: 'Imported from mu-hong-photo.png via embedded OCR text',
+      },
+    });
+
+    const seeded = seedDs01IntakeWorkflow(clearAgentControlPlaneState(), {
+      bundle,
+      requestedBy: 'curator@thai-curry.local',
+      siteCode: 'BKK-HQ-01',
+      sourceFileName: 'mu-hong.docx',
+    });
+
+    expect(seeded.artifactCount).toBe(4);
+    expect(seeded.workflow).toMatchObject({
+      workflowType: 'prompt_package_intake',
+      workflowStatus: 'awaiting_review',
+    });
+    expect(getWorkflowRuns(seeded.state, seeded.workflow.id)).toHaveLength(2);
+    expect(getWorkflowArtifacts(seeded.state, seeded.workflow.id)).toHaveLength(4);
+    expect(getWorkflowArtifacts(seeded.state, seeded.workflow.id).find((artifact) => artifact.artifactType === 'knowledge_package_candidate')).toMatchObject({
+      payloadSummary: expect.stringContaining('embedded OCR 78.2%'),
+      artifactPayload: {
+        source_provenance: expect.objectContaining({
+          sourceType: 'image',
+          ocrMethod: 'embedded_ocr',
+          ocrAverageConfidence: 78.2,
+        }),
+      },
+    });
+    expect(getWorkflowArtifacts(seeded.state, seeded.workflow.id).filter((artifact) => artifact.artifactType === 'document_draft').map((artifact) => artifact.title)).toEqual([
+      'Knowledge Curator · PK01 document_draft',
+      'Knowledge Curator · PK02 document_draft',
+      'Knowledge Curator · PK03 document_draft',
+    ]);
+    expect(getWorkflowHandoffs(seeded.state, seeded.workflow.id)).toHaveLength(1);
   });
 });

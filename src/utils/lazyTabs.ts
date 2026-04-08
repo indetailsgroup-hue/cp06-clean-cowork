@@ -4,6 +4,7 @@ import { scheduleIdleWork } from './scheduleIdleWork';
 const importDataTableTab = () => import('../components/tabs/DataTableTab');
 const importDashboardTab = () => import('../components/tabs/DashboardTab');
 const importAIAgentControlTab = () => import('../components/tabs/AIAgentControlTab');
+const importDS01IntakeTab = () => import('../components/tabs/DS01IntakeTab');
 const importAISopTab = () => import('../components/tabs/AISopTab');
 const importLabAnalysisTab = () => import('../components/tabs/LabAnalysisTab');
 const importMasterSauceTab = () => import('../components/tabs/MasterSauceTab');
@@ -12,6 +13,7 @@ const importReportsTab = () => import('../components/tabs/ReportsTab');
 type DataTableTabComponent = typeof import('../components/tabs/DataTableTab').DataTableTab;
 type DashboardTabComponent = typeof import('../components/tabs/DashboardTab').DashboardTab;
 type AIAgentControlTabComponent = typeof import('../components/tabs/AIAgentControlTab').AIAgentControlTab;
+type DS01IntakeTabComponent = typeof import('../components/tabs/DS01IntakeTab').DS01IntakeTab;
 type AISopTabComponent = typeof import('../components/tabs/AISopTab').AISopTab;
 type LabAnalysisTabComponent = typeof import('../components/tabs/LabAnalysisTab').LabAnalysisTab;
 type MasterSauceTabComponent = typeof import('../components/tabs/MasterSauceTab').MasterSauceTab;
@@ -40,6 +42,7 @@ function preloadModule(key: string, loader: () => Promise<unknown>) {
 const specialTabLoaders: Record<string, () => Promise<unknown>> = {
   dashboard: importDashboardTab,
   ai_agents: importAIAgentControlTab,
+  ds01_intake: importDS01IntakeTab,
   ai_sop: importAISopTab,
   lab_analysis: importLabAnalysisTab,
   master_sauce: importMasterSauceTab,
@@ -60,6 +63,11 @@ export const LazyAIAgentControlTab = lazyComponent<AIAgentControlTabComponent>(a
   const module = await importAIAgentControlTab();
   return { default: module.AIAgentControlTab };
 }) as LazyExoticComponent<AIAgentControlTabComponent>;
+
+export const LazyDS01IntakeTab = lazyComponent<DS01IntakeTabComponent>(async () => {
+  const module = await importDS01IntakeTab();
+  return { default: module.DS01IntakeTab };
+}) as LazyExoticComponent<DS01IntakeTabComponent>;
 
 export const LazyAISopTab = lazyComponent<AISopTabComponent>(async () => {
   const module = await importAISopTab();

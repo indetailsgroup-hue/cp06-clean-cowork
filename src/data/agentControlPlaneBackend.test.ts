@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildDs01IntakeDraftBundle, createDefaultDs01IntakeInput } from './ds01Intake';
 import {
   advanceAgentControlPlaneLiveWorkflow,
   createEmptyAgentControlPlaneLiveSnapshot,
@@ -9,6 +10,7 @@ import {
   normalizeAgentControlPlaneBackendError,
   promoteAgentControlPlaneLiveArtifact,
   reviewAgentControlPlaneLiveArtifact,
+  seedDs01IntakeLiveWorkflow,
   signInAgentControlPlaneSession,
   signOutAgentControlPlaneSession,
   subscribeToAgentControlPlaneSessionChanges,
@@ -743,6 +745,169 @@ describe('agentControlPlaneBackend', () => {
       workflowId: null,
       workflowCode: expect.stringMatching(/^AWF-LIVE-/),
       message: 'permission denied',
+    });
+  });
+
+  it('seeds a DS-01 intake bundle into the live control plane with package and document artifacts', async () => {
+    const rpcCalls: Array<{ fn: string; params: Record<string, unknown> }> = [];
+    let queuedRunCount = 0;
+    let registeredArtifactCount = 0;
+
+    const client: AgentControlPlaneRpcClient = {
+      async rpc(fn, params) {
+        rpcCalls.push({ fn, params });
+
+        switch (fn) {
+          case 'start_agent_workflow':
+            return { data: 'workflow-live-123', error: null };
+          case 'queue_agent_run':
+            queuedRunCount += 1;
+            return { data: `run-${queuedRunCount}`, error: null };
+          case 'complete_agent_run':
+            return { data: String(params.p_run_id), error: null };
+          case 'register_agent_artifact':
+            registeredArtifactCount += 1;
+            return { data: `artifact-${registeredArtifactCount}`, error: null };
+          case 'resolve_agent_handoff':
+            return { data: 'handoff-1', error: null };
+          default:
+            return { data: null, error: { message: `unexpected rpc ${fn}` } };
+        }
+      },
+    };
+
+    const bundle = buildDs01IntakeDraftBundle({
+      ...createDefaultDs01IntakeInput(),
+      workingTitle: 'Mu Hong Phuket',
+      sourceLabel: 'Imported from mu-hong.docx',
+      sourceReference: 'user upload',
+      riskyClaims: 'Vacuum shelf life 21 days',
+    }, {
+      sourceProvenance: {
+        sourceFileName: 'massaman-photo.png',
+        sourceType: 'image',
+        intakeMethod: 'file_import',
+        recoveryFlow: 'ocr_recovery',
+        ocrMethod: 'embedded_ocr',
+        extractionQuality: 'review',
+        ocrPageCount: 1,
+        ocrAverageConfidence: 78.2,
+        warnings: ['Parser scaffold รอบนี้สร้างจาก embedded OCR'],
+        sourceReference: 'Imported from massaman-photo.png via embedded OCR text',
+      },
+    });
+
+    const result = await seedDs01IntakeLiveWorkflow({
+      client,
+      input: {
+        bundle,
+        siteCode: 'BKK-HQ-01',
+        sourceFileName: 'mu-hong.docx',
+      },
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      workflowId: 'workflow-live-123',
+      artifactCount: 4,
+      packageArtifactId: 'artifact-1',
+      documentArtifactIds: ['artifact-2', 'artifact-3', 'artifact-4'],
+      handoffId: 'handoff-1',
+    });
+    expect(result.workflowCode).toMatch(/^AWF-LIVE-/);
+    expect(result.message).toContain('4 artifacts awaiting review');
+    expect(rpcCalls.map((call) => call.fn)).toEqual([
+      'start_agent_workflow',
+      'queue_agent_run',
+      'complete_agent_run',
+      'register_agent_artifact',
+      'queue_agent_run',
+      'complete_agent_run',
+      'register_agent_artifact',
+      'register_agent_artifact',
+      'register_agent_artifact',
+      'resolve_agent_handoff',
+    ]);
+    expect(rpcCalls[0]?.params).toMatchObject({
+      p_workflow_type: 'prompt_package_intake',
+      p_request_summary: 'DS-01 Intake · Mu Hong Phuket Draft Knowledge Package',
+      p_site_code: 'BKK-HQ-01',
+      p_request_payload: expect.objectContaining({
+        source: 'ds01_intake_tab_live_seed',
+        source_file_name: 'mu-hong.docx',
+        source_provenance: expect.objectContaining({
+          sourceType: 'image',
+          ocrMethod: 'embedded_ocr',
+          ocrAverageConfidence: 78.2,
+        }),
+      }),
+    });
+    expect(rpcCalls[1]?.params).toMatchObject({
+      p_agent_key: 'knowledge_curator',
+      p_input_summary: 'เปิด package shell และ map prompt package เข้ากับ family/version ที่ถูกต้อง',
+    });
+    expect(rpcCalls[5]?.params).toMatchObject({
+      p_mark_workflow_status: 'awaiting_review',
+    });
+    expect(rpcCalls[6]?.params).toMatchObject({
+      p_artifact_type: 'document_draft',
+      p_artifact_title: 'Knowledge Curator · PK01 document_draft',
+      p_artifact_payload: expect.objectContaining({
+        source_provenance: expect.objectContaining({
+          sourceType: 'image',
+          ocrMethod: 'embedded_ocr',
+        }),
+      }),
+    });
+    expect(rpcCalls[9]?.params).toMatchObject({
+      p_from_run_id: 'run-1',
+      p_to_agent_key: 'knowledge_curator',
+      p_accepted_run_id: 'run-2',
+    });
+  });
+
+  it('returns a partial-state error when DS-01 live seeding fails after the package lane', async () => {
+    const client: AgentControlPlaneRpcClient = {
+      async rpc(fn, params) {
+        switch (fn) {
+          case 'start_agent_workflow':
+            return { data: 'workflow-live-123', error: null };
+          case 'queue_agent_run':
+            if (String(params.p_parent_run_id ?? '') === 'run-1') {
+              return { data: null, error: { message: 'document lane blocked' } };
+            }
+            return { data: 'run-1', error: null };
+          case 'complete_agent_run':
+            return { data: String(params.p_run_id), error: null };
+          case 'register_agent_artifact':
+            return { data: 'artifact-1', error: null };
+          default:
+            return { data: null, error: { message: `unexpected rpc ${fn}` } };
+        }
+      },
+    };
+
+    const bundle = buildDs01IntakeDraftBundle({
+      ...createDefaultDs01IntakeInput(),
+      workingTitle: 'Mu Hong Phuket',
+    });
+
+    const result = await seedDs01IntakeLiveWorkflow({
+      client,
+      input: {
+        bundle,
+      },
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      workflowId: 'workflow-live-123',
+      workflowCode: expect.stringMatching(/^AWF-LIVE-/),
+      artifactCount: 1,
+      packageArtifactId: 'artifact-1',
+      documentArtifactIds: [],
+      handoffId: null,
+      message: expect.stringContaining('document lane blocked'),
     });
   });
 

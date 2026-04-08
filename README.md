@@ -50,46 +50,120 @@ npm run dev
 npm test
 ```
 
-4. รัน live Supabase auth smoke test หลัง bootstrap users แล้ว
+4. export pilot auth manifest packet สำหรับ provisioning/sign-off
+
+```bash
+npm run supabase:print-auth-manifest
+```
+
+5. สร้าง pilot rollout packet skeleton หรือ packet ที่ผูก evidence แล้ว
+
+```bash
+npm run pilot:build-rollout-packet
+npm run pilot:build-rollout-packet -- --auth-smoke-report artifacts/auth-smoke-summary.json --approval-ledger artifacts/pilot-rollout-approval-ledger.json --control-plane-evidence-file artifacts/control-plane-verification-summary.json
+```
+
+command นี้จะเขียน approval ledger template ออกมาด้วยที่ `artifacts/pilot-rollout-approval-ledger.template.json` เพื่อให้ทีม copy ไปกรอกเป็น ledger จริงสำหรับ go/no-go sign-off
+
+ถ้ามีไฟล์มาตรฐานอยู่แล้วที่ `artifacts/auth-smoke-summary.json`, `artifacts/control-plane-verification-summary.json`, หรือ `artifacts/pilot-rollout-approval-ledger.json` command `npm run pilot:build-rollout-packet` แบบไม่ใส่ args จะหยิบ evidence ชุดนั้นมาแนบ packet ให้อัตโนมัติ
+
+ถ้าต้องการ command เดียวสำหรับ lower environment verification + packet rebuild ให้ใช้
+
+```bash
+npm run pilot:verify-readiness
+npm run pilot:verify-readiness -- --approval-ledger artifacts/pilot-rollout-approval-ledger.json
+```
+
+command นี้จะ bootstrap auth personas, รัน auth smoke พร้อม JSON report, รัน control-plane full verification พร้อม JSON report, แล้ว rebuild pilot rollout packet จาก evidence ชุดเดียวกันโดยอัตโนมัติ
+
+ถ้าต้องการบันทึก sign-off ของแต่ละ role ลง approval ledger แล้ว rebuild packet ต่อทันที ให้ใช้
+
+```bash
+npm run pilot:update-approval-ledger -- --role operations --approved-by ops.lead@example.com --notes "Reviewed rollout evidence" --rebuild-packet
+npm run pilot:update-approval-ledger -- --role branch_manager --approved-by branch.manager.bkk-silom-01@example.com --status pending --notes "Awaiting branch scheduling confirmation"
+npm run pilot:update-approval-ledger -- --updates-file approval-updates.json --rebuild-packet
+npm run pilot:update-approval-ledger -- --updates-file approval-updates.json --check-gate --gate-mode go-no-go
+```
+
+command นี้จะสร้าง `artifacts/pilot-rollout-approval-ledger.json` ให้เองถ้ายังไม่มี, รองรับ shorthand `branch_manager`, และถ้าเติม `--rebuild-packet` จะ rebuild packet จาก evidence ปัจจุบันต่อให้ทันที
+
+ถ้าต้องการลงหลาย sign-off ในรอบเดียวให้ใช้ `--updates-file` โดยไฟล์ JSON รองรับทั้งรูปแบบ array ตรง ๆ หรือ object ที่มี `updates` array เช่น
+
+```json
+{
+	"updates": [
+		{ "role": "operations", "approvedBy": "ops.lead@example.com" },
+		{ "role": "food_science", "approvedBy": "food.science@example.com" },
+		{ "role": "qa_release", "approvedBy": "qa.release@example.com" },
+		{ "role": "branch_manager", "approvedBy": "branch.manager.bkk-silom-01@example.com" }
+	]
+}
+```
+
+ถ้าเติม `--check-gate` command นี้จะ rebuild packet ให้อัตโนมัติแล้วประเมิน gate ต่อทันที โดย `--gate-mode` เลือกได้ระหว่าง `review` และ `go-no-go` ถ้า gate ที่เลือกยังไม่พร้อม command จะคืน exit code ไม่เป็นศูนย์แม้ ledger และ packet จะถูกอัปเดตไปแล้วเรียบร้อย
+
+ถ้าต้องการตัดสิน readiness จาก packet ปัจจุบันแบบใช้ exit code ได้ตรง ๆ ให้ใช้
+
+```bash
+npm run pilot:check-gate -- --mode review
+npm run pilot:check-gate -- --mode go-no-go
+npm run pilot:check-gate -- --mode go-no-go --updates-template-output artifacts/pending-approval-updates.json
+```
+
+mode `review` จะผ่านเมื่อ evidence ครบแม้ approvals ยัง pending ได้ ส่วน mode `go-no-go` จะผ่านต่อเมื่อ evidence ครบและ required sign-off ถูก approve ครบแล้ว
+
+ถ้าเติม `--updates-template-output` command จะเขียนไฟล์ JSON template สำหรับ approvals ที่ยังขาดอยู่ใน packet ปัจจุบันออกมาให้ด้วย เพื่อเอาไปกรอก `approvedBy` แล้วส่งต่อให้ `pilot:update-approval-ledger -- --updates-file ...` ได้ตรง ๆ
+
+ถ้า packet มี auth manifest อยู่แล้ว template นี้จะเติม `suggestedApprovedBy` ให้ตาม persona email ใน manifest เพื่อใช้เป็น owner hint แต่ยังคงปล่อย `approvedBy` ว่างไว้จนกว่าจะมี sign-off จริง
+
+6. รัน live Supabase auth smoke test หลัง bootstrap users แล้ว
 
 ```bash
 npm run supabase:smoke-auth
 ```
 
-5. รัน live control-plane smoke test เพื่อสร้าง workflow/run/artifact จริงใน Supabase
+ถ้ามี admin key อยู่ใน environment เดียวกัน command นี้จะ seed fixture ชั่วคราวและตรวจ RLS row visibility ของ `knowledge_packages`, `review_tasks`, `production_batches`, `operational_override_requests`, `training_verifications`, `station_certifications`, และ `dispatch_handover_events` เพิ่ม ก่อน cleanup ให้อัตโนมัติ
+
+ถ้าต้องการเก็บผล run เป็น JSON สำหรับแนบ packet ให้ใช้
+
+```bash
+npm run supabase:smoke-auth -- --report-file artifacts/auth-smoke-summary.json
+```
+
+7. รัน live control-plane smoke test เพื่อสร้าง workflow/run/artifact จริงใน Supabase
 
 ```bash
 npm run supabase:smoke-control-plane
 ```
 
-6. preview smoke workflows ที่สร้างไว้ และถ้าจำเป็นค่อยลบด้วย `--apply`
+8. preview smoke workflows ที่สร้างไว้ และถ้าจำเป็นค่อยลบด้วย `--apply`
 
 ```bash
 npm run supabase:cleanup-control-plane-smoke
 node scripts/cleanupSupabaseControlPlaneSmoke.mjs --apply
 ```
 
-7. preview หรือลบ live workflows ที่เริ่มจากปุ่มใน UI (`AWF-LIVE-*`) ถ้าต้องการให้กระดานโล่ง
+9. preview หรือลบ live workflows ที่เริ่มจากปุ่มใน UI (`AWF-LIVE-*`) ถ้าต้องการให้กระดานโล่ง
 
 ```bash
 npm run supabase:cleanup-control-plane-live
 node scripts/cleanupSupabaseControlPlaneLiveWorkflows.mjs --apply
 ```
 
-8. รัน focused control-plane regression suite ก่อนแตะ live browser flow
+10. รัน focused control-plane regression suite ก่อนแตะ live browser flow
 
 ```bash
 npm run test:control-plane
 ```
 
-9. เช็ก env prerequisite สำหรับ live smoke หรือ browser e2e ก่อนถ้าต้องการ fail fast
+11. เช็ก env prerequisite สำหรับ live smoke หรือ browser e2e ก่อนถ้าต้องการ fail fast
 
 ```bash
 npm run preflight:control-plane:smoke
 npm run preflight:control-plane:e2e
 ```
 
-10. รัน live browser e2e สำหรับ AI control plane
+12. รัน live browser e2e สำหรับ AI control plane
 
 ต้องมีอย่างน้อย `VITE_SUPABASE_URL`, publishable/anon key อย่างใดอย่างหนึ่ง, secret/service-role key อย่างใดอย่างหนึ่ง, และ `SUPABASE_BOOTSTRAP_USER_PASSWORD` ใน environment เดียวกัน
 
@@ -104,7 +178,7 @@ npm run e2e:control-plane:happy
 npm run e2e:control-plane:linked
 ```
 
-11. ถ้าต้องการตรวจทั้ง lint + focused tests + live browser flow + cleanup ในคำสั่งเดียว
+13. ถ้าต้องการตรวจทั้ง lint + focused tests + live browser flow + cleanup ในคำสั่งเดียว
 
 ```bash
 npm run verify:control-plane
@@ -114,9 +188,12 @@ npm run verify:control-plane
 
 ```bash
 npm run verify:control-plane:full
+npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json
 ```
 
-12. ตรวจ TypeScript
+command แบบมี `--report-file` จะเขียน JSON summary ที่ packet generator อ่านได้โดยตรงผ่าน `--control-plane-evidence-file`
+
+14. ตรวจ TypeScript
 
 ```bash
 npm run lint
@@ -162,6 +239,11 @@ npm run build
 
 - [คู่มือพนักงานครัว](docs/KITCHEN_USER_GUIDE_TH.md)
 - [SOP ผู้จัดการครัว](docs/MANAGER_SHIFT_SOP_TH.md)
+- [Pilot Scope Sheet](docs/PILOT_SCOPE_SHEET_TH.md)
+- [Auth Claim Matrix](docs/AUTH_CLAIM_MATRIX_TH.md)
+- [Phase-2B Backlog Cut List](docs/FRANCHISE_EXECUTION_PHASE2B_BACKLOG_CUT_LIST_TH.md)
+- [Pilot Persona And Site Provisioning Checklist](docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md)
+- [Pilot Sign-Off Checklist](docs/PILOT_SIGNOFF_CHECKLIST_TH.md)
 - [Supabase Auth Bootstrap](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md)
 - [Control Plane Verification & CI](docs/CONTROL_PLANE_VERIFICATION_TH.md)
 - [GitHub Repository Setup For Control Plane CI](docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md)

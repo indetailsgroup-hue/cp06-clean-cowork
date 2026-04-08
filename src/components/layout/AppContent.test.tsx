@@ -54,6 +54,12 @@ vi.mock('../tabs/AIAgentControlTab', () => ({
   AIAgentControlTab: () => <div>ai-agent-control-tab</div>,
 }));
 
+vi.mock('../tabs/DS01IntakeTab', () => ({
+  DS01IntakeTab: ({ setActiveTab }: { setActiveTab?: (tab: string) => void }) => (
+    <button type="button" onClick={() => setActiveTab?.('ai_agents')}>ds01-intake-tab</button>
+  ),
+}));
+
 vi.mock('../tabs/AISopTab', () => ({
   AISopTab: () => <div>ai-sop-tab</div>,
 }));
@@ -122,9 +128,15 @@ describe('AppContent', () => {
     expect(props.handlers.setActiveTab).toHaveBeenCalledWith('reports');
   });
 
-  it('renders specialized tabs for ai_agents, ai_sop, lab_analysis, master_sauce, and reports', async () => {
+  it('renders specialized tabs for ai_agents, ds01_intake, ai_sop, lab_analysis, master_sauce, and reports', async () => {
+    const user = userEvent.setup();
     const { props, rerender } = renderAppContent('ai_agents');
     expect(await screen.findByText('ai-agent-control-tab')).not.toBeNull();
+
+    rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'ds01_intake' }} />);
+    expect(await screen.findByText('ds01-intake-tab')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'ds01-intake-tab' }));
+    expect(props.handlers.setActiveTab).toHaveBeenCalledWith('ai_agents');
 
     rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'ai_sop' }} />);
     expect(await screen.findByText('ai-sop-tab')).not.toBeNull();

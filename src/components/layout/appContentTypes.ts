@@ -16,6 +16,7 @@ export type AppContentViewProps = {
   activeTab: string;
   calcItem: string;
   calcWeight: number;
+  calcSellPrice: number;
   workspaceAudience: 'central' | 'branch';
   showOnlyUnlinkedMenu: boolean;
   showOnlyUnlinkedRecipe: boolean;
@@ -55,6 +56,7 @@ export type AppContentHandlers = {
   setActiveTab: (tab: string) => void;
   setCalcItem: (value: string) => void;
   setCalcWeight: (value: number) => void;
+  setCalcSellPrice: (value: number) => void;
   onIngredientStorageFilterChange: (value: string) => void;
   onIngredientMainFilterChange: (value: string) => void;
   onIngredientSubFilterChange: (value: string) => void;

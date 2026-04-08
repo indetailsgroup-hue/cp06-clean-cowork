@@ -66,11 +66,24 @@ package นี้ควรถูกใช้เป็น `authoring + reasoning 
 1. ใช้ [docs/MASTER_AI_PROMPT_PACKAGE_V1.json](docs/MASTER_AI_PROMPT_PACKAGE_V1.json) เป็น canonical prompt artifact สำหรับ agent / RAG / documentation workflows
 2. ถ้า AI สร้าง SOP หรือ DOCX ให้ validate against package นี้ก่อน แล้วค่อยผ่าน review/release flow ปกติ
 3. ถ้าจะ normalize `ขมิ้น` vs `ขมิ้นชัน`, `8–12 เดือน` vs `≥ 9 เดือน`, หรือ danger-zone wording ทั่วทั้ง repo ให้ทำเป็น curated fact-alignment pass รอบแยก
+4. ถ้าจะใช้ package นี้สร้างเอกสาร DS-01 รายสูตร / รายเมนู ให้ใช้เป็น `authoring contract` คู่กับ [docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md](docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md) และบันทึกผลเป็น draft knowledge ก่อน ไม่ใช่ runtime truth
+
+### 6.1 กฎพิเศษสำหรับ DS-01 รายเมนู
+
+สำหรับเอกสารแบบ menu dossier ที่รวมสูตร, SOP, CCP, packaging, shelf life, และ cultural context ไว้ในไฟล์เดียว ให้ถือว่า prompt package นี้ช่วยคุมรูปแบบการเขียนและ hard constraints เท่านั้น แต่ยังไม่สามารถยกข้อความเหล่านั้นขึ้นเป็นข้อกำหนด runtime ได้เอง
+
+สิ่งที่ต้องคงสถานะเป็น draft claim จนกว่าจะ review ผ่าน:
+
+1. pH / a_w basis
+2. F0, thermal lethality, หรือ internal temp ที่อ้างเป็น CCP
+3. chilled shelf-life, retort claim, หรือ reduced-oxygen packaging claim
+4. phytochemical, antioxidant, anti-inflammatory, หรือ clinical-adjacent statement
 
 ## 7. Files ที่เกี่ยวข้อง
 
 1. [docs/MASTER_AI_PROMPT_PACKAGE_V1.json](docs/MASTER_AI_PROMPT_PACKAGE_V1.json)
 2. [docs/AI_KNOWLEDGE_PACKAGE_BLUEPRINT_TH.md](docs/AI_KNOWLEDGE_PACKAGE_BLUEPRINT_TH.md)
-3. [src/components/tabs/ai-sop/aiSopKnowledgeBase.ts](src/components/tabs/ai-sop/aiSopKnowledgeBase.ts)
-4. [src/components/tabs/ai-sop/aiSopReferenceData.ts](src/components/tabs/ai-sop/aiSopReferenceData.ts)
-5. [src/components/tabs/ai-sop/aiSopData.test.ts](src/components/tabs/ai-sop/aiSopData.test.ts)
+3. [docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md](docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md)
+4. [src/components/tabs/ai-sop/aiSopKnowledgeBase.ts](src/components/tabs/ai-sop/aiSopKnowledgeBase.ts)
+5. [src/components/tabs/ai-sop/aiSopReferenceData.ts](src/components/tabs/ai-sop/aiSopReferenceData.ts)
+6. [src/components/tabs/ai-sop/aiSopData.test.ts](src/components/tabs/ai-sop/aiSopData.test.ts)

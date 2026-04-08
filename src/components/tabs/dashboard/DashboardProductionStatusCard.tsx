@@ -26,7 +26,7 @@ export function DashboardProductionStatusCard({ cpDatabase, setActiveTab }: Dash
           ดู PDI Hub ทั้งหมด <ArrowUpRight size={14} />
         </button>
       </div>
-      <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
         {cpItems.map((cp) => (
           <button
             key={cp.id}

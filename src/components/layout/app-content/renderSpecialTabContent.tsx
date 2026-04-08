@@ -3,6 +3,7 @@ import {
   LazyAIAgentControlTab,
   LazyAISopTab,
   LazyDashboardTab,
+  LazyDS01IntakeTab,
   LazyLabAnalysisTab,
   LazyMasterSauceTab,
   LazyReportsTab,
@@ -23,6 +24,8 @@ export function renderSpecialTabContent({ view, data, handlers }: SpecialTabCont
       );
     case 'ai_agents':
       return <LazyAIAgentControlTab />;
+    case 'ds01_intake':
+      return <LazyDS01IntakeTab setActiveTab={handlers.setActiveTab} />;
     case 'ai_sop':
       return <LazyAISopTab />;
     case 'lab_analysis':
@@ -30,8 +33,10 @@ export function renderSpecialTabContent({ view, data, handlers }: SpecialTabCont
         <LazyLabAnalysisTab
           calcItem={view.calcItem}
           calcWeight={view.calcWeight}
+          calcSellPrice={view.calcSellPrice}
           setCalcItem={handlers.setCalcItem}
           setCalcWeight={handlers.setCalcWeight}
+          setCalcSellPrice={handlers.setCalcSellPrice}
         />
       );
     case 'master_sauce':

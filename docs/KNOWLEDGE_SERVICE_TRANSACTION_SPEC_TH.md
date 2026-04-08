@@ -158,6 +158,24 @@ Guards:
 Output:
 จำนวน blocker ที่ยังไม่ผ่าน
 
+### 3.7 DS-01 Menu Dossier Intake Pattern
+
+สำหรับเอกสารเชิงลึกแบบ DS-01 ต่อสูตรหรือเมนูเดี่ยว ให้ใช้ transaction path นี้:
+
+1. รับ artifact เป็นต้นทางในรูป `knowledge_package_candidate` หรือ `document_draft`
+2. promote เข้า `package_families` / `knowledge_packages` ก่อน โดยตั้ง projection intent เป็น `reference_only`
+3. สร้าง `knowledge_documents` เป็น `PK01`, `PK02`, `PK03` และแตก `document_sections` ตามหัวข้อหลัก
+4. แยก claim ที่แตะ pH, a_w, F0, thermal lethality, shelf life, reduced-oxygen packaging, หรือ clinical-adjacent statement ลง `scientific_claims`
+5. ห้ามเปิดทางให้ artifact ชุดนี้ activate `runtime_manual` หรือ `guarded_master_data_change` โดยตรงจนกว่าจะผ่าน review ตามบทบาทที่เกี่ยวข้อง
+
+Guard เพิ่มสำหรับ path นี้:
+
+1. ห้ามเขียนค่าจาก DS-01 draft ตรงเข้า `release_projections`
+2. ห้าม bypass ไปแก้ local fallback runtime files เพื่อทำให้ข้อมูลดูเหมือน released แล้ว
+3. ถ้ามี packaging หรือ shelf-life claim ต้องถือเป็น draft scientific claim จนกว่าจะมี validation record ระบุ product, package, และ safety basis ชัดเจน
+
+template และ field guidance สำหรับ path นี้อยู่ที่ [docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md](docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md)
+
 ## 4. Recommended Next RPCs
 
 | RPC | เหตุผล |

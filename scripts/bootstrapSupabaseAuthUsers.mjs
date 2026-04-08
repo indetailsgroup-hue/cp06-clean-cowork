@@ -1,6 +1,13 @@
 import { config as loadEnv } from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 
+import {
+  buildPilotAuthPersonas,
+  DEFAULT_BRANCH_SITE_CODE,
+  DEFAULT_GOVERNANCE_SITE_CODE,
+  DEFAULT_MARKET_SCOPE,
+} from './lib/pilotAuthPersonas.mjs';
+
 loadEnv();
 
 const projectUrl = process.env.SUPABASE_PROJECT_URL?.trim()
@@ -10,8 +17,11 @@ const adminKey = process.env.SUPABASE_SECRET_KEY?.trim()
   || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   || null;
 const bootstrapPassword = process.env.SUPABASE_BOOTSTRAP_USER_PASSWORD?.trim() || null;
-const siteCode = process.env.SUPABASE_BOOTSTRAP_SITE_CODE?.trim() || 'BKK-SILOM-01';
-const marketScope = process.env.SUPABASE_BOOTSTRAP_MARKET_SCOPE?.trim() || 'th';
+const siteCode = process.env.SUPABASE_BOOTSTRAP_SITE_CODE?.trim() || DEFAULT_BRANCH_SITE_CODE;
+const governanceSiteCode = process.env.SUPABASE_BOOTSTRAP_GOVERNANCE_SITE_CODE?.trim()
+  || process.env.SUPABASE_SMOKE_GOVERNANCE_SITE_CODE?.trim()
+  || DEFAULT_GOVERNANCE_SITE_CODE;
+const marketScope = process.env.SUPABASE_BOOTSTRAP_MARKET_SCOPE?.trim() || DEFAULT_MARKET_SCOPE;
 
 function fail(message) {
   console.error(message);
@@ -30,87 +40,11 @@ if (!bootstrapPassword) {
   fail('Missing SUPABASE_BOOTSTRAP_USER_PASSWORD in the environment.');
 }
 
-const siteSlug = siteCode.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-const personas = [
-  {
-    label: 'Branch Operator',
-    email: `branch.operator.${siteSlug}@example.com`,
-    app_metadata: {
-      roles: ['branch_operator'],
-      workspace_audiences: ['branch'],
-      site_codes: [siteCode],
-      capabilities: ['dispatch.handover', 'environmental.record'],
-      market_scopes: [marketScope],
-      employee_code: 'EMP-BR-1001',
-    },
-  },
-  {
-    label: 'Branch Manager',
-    email: `branch.manager.${siteSlug}@example.com`,
-    app_metadata: {
-      roles: ['branch_manager'],
-      workspace_audiences: ['branch'],
-      site_codes: [siteCode],
-      capabilities: [
-        'override.approve_site',
-        'training.verify',
-        'station.certify',
-        'dispatch.handover',
-        'sensory.record',
-        'environmental.record',
-        'capa.manage',
-      ],
-      market_scopes: [marketScope],
-      employee_code: 'EMP-BM-1001',
-    },
-  },
-  {
-    label: 'QA Release',
-    email: `qa.release.${siteSlug}@example.com`,
-    app_metadata: {
-      roles: ['qa_release'],
-      workspace_audiences: ['central'],
-      site_codes: [siteCode],
-      capabilities: ['batch.release_local'],
-      market_scopes: [marketScope],
-      employee_code: 'EMP-QA-2001',
-    },
-  },
-  {
-    label: 'Food Science',
-    email: `food.science.${siteSlug}@example.com`,
-    app_metadata: {
-      roles: ['food_science'],
-      workspace_audiences: ['central'],
-      site_codes: [],
-      capabilities: [],
-      market_scopes: [marketScope],
-      employee_code: 'EMP-FS-3001',
-    },
-  },
-  {
-    label: 'Admin',
-    email: `admin.${siteSlug}@example.com`,
-    app_metadata: {
-      roles: ['admin'],
-      workspace_audiences: ['central', 'branch'],
-      site_codes: [siteCode],
-      capabilities: [
-        'batch.release_local',
-        'override.approve_site',
-        'training.verify',
-        'station.certify',
-        'dispatch.handover',
-        'sensory.record',
-        'environmental.record',
-        'capa.manage',
-      ],
-      market_scopes: [marketScope],
-      employee_code: 'EMP-ADM-9001',
-    },
-  },
-];
+const personas = buildPilotAuthPersonas({
+  branchSiteCode: siteCode,
+  governanceSiteCode,
+  marketScope,
+});
 
 const adminClient = createClient(projectUrl, adminKey, {
   auth: {
@@ -148,7 +82,7 @@ async function upsertPersona(persona, existingUser) {
     email: persona.email,
     password: bootstrapPassword,
     email_confirm: true,
-    app_metadata: persona.app_metadata,
+    app_metadata: persona.appMetadata,
     user_metadata: {
       display_name: persona.label,
     },
@@ -181,7 +115,8 @@ async function upsertPersona(persona, existingUser) {
 
 async function main() {
   console.log(`Bootstrapping auth users for ${projectUrl}`);
-  console.log(`Using site code ${siteCode} and market scope ${marketScope}`);
+  console.log(`Using branch site code ${siteCode}, governance site code ${governanceSiteCode}, and market scope ${marketScope}`);
+  console.log(`Provisioning ${personas.length} pilot personas from the shared manifest.`);
 
   const existingUsers = await listExistingUsers();
   const existingByEmail = new Map(existingUsers.map((user) => [user.email?.toLowerCase(), user]));

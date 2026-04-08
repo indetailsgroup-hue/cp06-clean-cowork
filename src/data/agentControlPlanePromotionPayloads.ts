@@ -1,4 +1,5 @@
 import type { AgentArtifactPromotionTarget, AgentArtifactType } from './agentOrchestration';
+import { buildDs01SourceProvenanceSummary, type Ds01IntakeSourceProvenance } from './ds01Intake';
 
 type PromotionPayloadContext = {
   promotionTarget: AgentArtifactPromotionTarget;
@@ -46,6 +47,84 @@ function normalizeInteger(value: unknown): number | null {
   }
 
   return null;
+}
+
+function normalizeObjectRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return null;
+  }
+
+  return value as Record<string, unknown>;
+}
+
+function pickFirstText(...values: unknown[]): string | null {
+  for (const value of values) {
+    const normalizedValue = normalizeText(value);
+    if (normalizedValue !== null) {
+      return normalizedValue;
+    }
+  }
+
+  return null;
+}
+
+function normalizeDs01SourceProvenance(value: unknown): Ds01IntakeSourceProvenance | null {
+  const normalizedRecord = normalizeObjectRecord(value);
+  return normalizedRecord ? (normalizedRecord as Ds01IntakeSourceProvenance) : null;
+}
+
+function buildSourceProvenanceSummaryText(value: unknown): string | null {
+  const summary = buildDs01SourceProvenanceSummary(normalizeDs01SourceProvenance(value));
+  return summary.length > 0 ? summary.join(', ') : null;
+}
+
+function extractVersionLabelFromPackageVersion(packageVersion: string | null): string | null {
+  if (!packageVersion) {
+    return null;
+  }
+
+  const matchedVersionLabel = packageVersion.match(/-(\d{4}\.\d{2}-[A-Z0-9.-]+)$/i);
+  return matchedVersionLabel?.[1]?.toUpperCase() ?? null;
+}
+
+function deriveCanonicalNameFromTitle(title: string | null): string | null {
+  if (!title) {
+    return null;
+  }
+
+  const normalizedTitle = title
+    .replace(/\s+Draft Knowledge Package$/i, '')
+    .replace(/\s+Knowledge Package$/i, '')
+    .trim();
+
+  return normalizedTitle || title;
+}
+
+function extractFirstSection(documentPayload: Record<string, unknown> | null): Record<string, unknown> | null {
+  if (!documentPayload || !Array.isArray(documentPayload.sections)) {
+    return null;
+  }
+
+  for (const section of documentPayload.sections) {
+    const normalizedSection = normalizeObjectRecord(section);
+    if (normalizedSection) {
+      return normalizedSection;
+    }
+  }
+
+  return null;
+}
+
+function mergeMetadata(
+  baseMetadata: Record<string, unknown> | null,
+  additions: Record<string, unknown>,
+): Record<string, unknown> | null {
+  const mergedMetadata = compactRecord({
+    ...additions,
+    ...(baseMetadata ?? {}),
+  });
+
+  return Object.keys(mergedMetadata).length > 0 ? mergedMetadata : null;
 }
 
 function compactRecord(record: Record<string, unknown>): Record<string, unknown> {
@@ -99,42 +178,97 @@ function buildVersionLabel(createdAt: string, workflowCode: string | null): stri
 
 export function buildDefaultAgentPromotionPayload(context: PromotionPayloadContext): Record<string, unknown> {
   const payload = context.artifactPayload;
-  const workflowCode = normalizeText(payload.workflow_code) ?? normalizeText(context.workflowCode);
-  const workflowRequestSummary = normalizeText(payload.request_summary) ?? normalizeText(context.workflowRequestSummary);
-  const runtimeKey = normalizeRuntimeKey(
-    normalizeText(payload.runtime_key) ?? normalizeText(context.workflowRuntimeKey),
-  );
-  const requestedBy = normalizeText(payload.requested_by) ?? normalizeText(payload.created_by) ?? context.createdBy;
+  const packagePayload = normalizeObjectRecord(payload.knowledge_package_payload);
+  const packageShell = normalizeObjectRecord(payload.package_shell);
+  const documentPayload = normalizeObjectRecord(payload.knowledge_document_payload);
+  const firstDocumentSection = extractFirstSection(documentPayload);
+  const sourceProvenance = normalizeDs01SourceProvenance(payload.source_provenance);
+  const sourceProvenanceSummary = buildSourceProvenanceSummaryText(sourceProvenance);
+  const workflowCode = pickFirstText(payload.workflow_code, context.workflowCode);
+  const workflowRequestSummary = pickFirstText(payload.request_summary, context.workflowRequestSummary);
+  const runtimeKey = normalizeRuntimeKey(pickFirstText(payload.runtime_key, context.workflowRuntimeKey));
+  const requestedBy = pickFirstText(payload.requested_by, payload.created_by, context.createdBy) ?? context.createdBy;
 
   if (context.promotionTarget === 'knowledge_package_upsert') {
-    const title = normalizeText(payload.title) ?? workflowRequestSummary ?? context.artifactTitle;
+    const nestedPackageTitle = pickFirstText(packagePayload?.package_title, packageShell?.package_title);
+    const title = pickFirstText(payload.title, nestedPackageTitle, workflowRequestSummary, context.artifactTitle);
+    const packageVersion = pickFirstText(payload.package_version, packagePayload?.package_version, packageShell?.package_version);
+    const changeSummary = pickFirstText(payload.change_summary)
+      ?? [
+        `Promoted from ${workflowCode ?? 'agent workflow'}`,
+        sourceProvenanceSummary ? `source ${sourceProvenanceSummary}` : null,
+      ].filter((part): part is string => Boolean(part)).join(' | ');
 
     return compactRecord({
-      family_code: normalizeText(payload.family_code) ?? (runtimeKey ? `PF-${runtimeKey}` : null),
-      canonical_name: normalizeText(payload.canonical_name) ?? runtimeKey ?? title,
-      domain_type: normalizeText(payload.domain_type) ?? inferDomainType(runtimeKey),
-      version_label: normalizeText(payload.version_label) ?? buildVersionLabel(context.createdAt, workflowCode),
+      family_code: pickFirstText(payload.family_code, packagePayload?.family_code, packageShell?.family_code, runtimeKey ? `PF-${runtimeKey}` : null),
+      canonical_name: pickFirstText(
+        payload.canonical_name,
+        packagePayload?.canonical_name,
+        nestedPackageTitle ? deriveCanonicalNameFromTitle(nestedPackageTitle) : null,
+        runtimeKey,
+        deriveCanonicalNameFromTitle(title),
+        title,
+      ),
+      domain_type: pickFirstText(payload.domain_type, packagePayload?.domain_type, packageShell?.domain_type, inferDomainType(runtimeKey)),
+      version_label: pickFirstText(
+        payload.version_label,
+        extractVersionLabelFromPackageVersion(packageVersion),
+        buildVersionLabel(context.createdAt, workflowCode),
+      ),
       title,
-      objective: normalizeText(payload.objective) ?? workflowRequestSummary ?? 'Generated from agent workflow',
-      source_channel: normalizeText(payload.source_channel) ?? 'ai_generated',
-      risk_level: normalizeText(payload.risk_level) ?? 'low',
-      change_summary: normalizeText(payload.change_summary) ?? `Promoted from ${workflowCode ?? 'agent workflow'}`,
+      objective: pickFirstText(
+        payload.objective,
+        packagePayload?.objective,
+        packageShell?.package_objective,
+        workflowRequestSummary,
+        'Generated from agent workflow',
+      ),
+      source_channel: pickFirstText(payload.source_channel, 'ai_generated'),
+      risk_level: pickFirstText(payload.risk_level, 'low'),
+      change_summary: changeSummary,
       created_by: requestedBy,
-      human_owner: normalizeText(payload.human_owner) ?? requestedBy,
-      open_review: normalizeBoolean(payload.open_review) ?? false,
+      human_owner: pickFirstText(payload.human_owner, requestedBy),
+      open_review: normalizeBoolean(payload.open_review) ?? normalizeBoolean(packagePayload?.open_review) ?? false,
     });
   }
 
   if (context.promotionTarget === 'knowledge_document_upsert') {
-    const stepOrder = normalizeInteger(payload.step_order);
+    const stepOrder = normalizeInteger(payload.step_order) ?? normalizeInteger(documentPayload?.step_order);
     const sectionNumber = stepOrder === null ? null : String(stepOrder).padStart(2, '0');
+    const derivedMetadata = mergeMetadata(
+      normalizeObjectRecord(payload.metadata) ?? normalizeObjectRecord(documentPayload?.metadata),
+      compactRecord({
+        family_code: pickFirstText(documentPayload?.family_code, payload.family_code),
+        package_version: pickFirstText(documentPayload?.package_version, payload.package_version),
+        projection_scope: pickFirstText(documentPayload?.projection_scope),
+        source_provenance: sourceProvenance,
+      }),
+    );
 
     return compactRecord({
-      doc_code: normalizeText(payload.doc_code) ?? (sectionNumber ? `PK${sectionNumber}` : 'PK01'),
-      document_type: normalizeText(payload.document_type) ?? inferDocumentType(normalizeText(payload.agent_key)),
-      title: normalizeText(payload.title) ?? workflowRequestSummary ?? context.artifactTitle,
-      section_key: normalizeText(payload.section_key) ?? (sectionNumber ? `step_${sectionNumber}` : 'step_01'),
-      section_heading: normalizeText(payload.section_heading) ?? normalizeText(payload.objective) ?? workflowRequestSummary,
+      package_id: pickFirstText(payload.package_id, documentPayload?.package_id),
+      doc_code: pickFirstText(payload.doc_code, documentPayload?.doc_code, sectionNumber ? `PK${sectionNumber}` : 'PK01'),
+      document_type: pickFirstText(
+        payload.document_type,
+        documentPayload?.document_type,
+        inferDocumentType(pickFirstText(payload.agent_key, documentPayload?.agent_key)),
+      ),
+      title: pickFirstText(payload.title, documentPayload?.title, workflowRequestSummary, context.artifactTitle),
+      section_key: pickFirstText(
+        payload.section_key,
+        documentPayload?.section_key,
+        firstDocumentSection?.section_key,
+        sectionNumber ? `step_${sectionNumber}` : 'step_01',
+      ),
+      section_heading: pickFirstText(
+        payload.section_heading,
+        firstDocumentSection?.title,
+        firstDocumentSection?.summary,
+        payload.objective,
+        workflowRequestSummary,
+      ),
+      source_uri: pickFirstText(payload.source_uri, sourceProvenance?.sourceReference),
+      metadata: derivedMetadata,
     });
   }
 

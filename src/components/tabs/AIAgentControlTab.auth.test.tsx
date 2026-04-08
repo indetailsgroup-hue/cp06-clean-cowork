@@ -106,6 +106,19 @@ const adminReadySnapshot = {
   configured: true,
 };
 
+const ds01SourceProvenance = {
+  sourceFileName: 'gaeng-massaman.pdf',
+  sourceType: 'pdf',
+  intakeMethod: 'file_import',
+  recoveryFlow: 'ocr_recovery',
+  ocrMethod: 'embedded_ocr',
+  extractionQuality: 'review',
+  ocrPageCount: 6,
+  ocrAverageConfidence: 78.2,
+  warnings: ['Verify allergen notes'],
+  sourceReference: 'drive://gaeng-massaman.pdf',
+} as const;
+
 function createPackagePromotionWorkflow(artifactStatus: 'attached' | 'approved' | 'emitted') {
   const isReviewed = artifactStatus === 'approved' || artifactStatus === 'emitted';
 
@@ -197,6 +210,112 @@ function createDocumentPromotionWorkflow(artifactStatus: 'attached' | 'approved'
         reviewedBy: isReviewed ? 'admin.bkk-silom-01@example.com' : null,
         reviewedAt: isReviewed ? '2026-04-05T10:15:00.000Z' : null,
         createdAt: '2026-04-05T10:10:00.000Z',
+      },
+    ],
+  };
+}
+
+function createDs01PackagePromotionWorkflow(artifactStatus: 'approved' | 'emitted' = 'approved') {
+  return {
+    id: 'workflow-ds01-package-1',
+    workflowCode: 'AWF-DS01-PKG-0001',
+    workflowType: 'prompt_package_intake',
+    workflowStatus: 'running',
+    requestSummary: 'DS-01 Intake · Gaeng Massaman Draft Knowledge Package',
+    requestedBy: 'admin.bkk-silom-01@example.com',
+    siteCode: 'BKK-HQ-01',
+    runtimeKey: 'ds01-intake-live',
+    createdAt: '2026-04-06T02:00:00.000Z',
+    artifactCount: 1,
+    emittedArtifactCount: artifactStatus === 'emitted' ? 1 : 0,
+    latestArtifactTypes: ['knowledge_package_candidate'],
+    runs: [],
+    handoffs: [],
+    artifacts: [
+      {
+        id: 'artifact-ds01-package',
+        runId: 'run-ds01-package',
+        artifactType: 'knowledge_package_candidate',
+        artifactTitle: 'Knowledge Curator · knowledge_package_candidate',
+        artifactStatus,
+        linkedEntityType: artifactStatus === 'emitted' ? 'knowledge_package' : null,
+        linkedEntityId: artifactStatus === 'emitted' ? 'package-ds01-789' : null,
+        artifactPayload: {
+          source: 'ds01_intake_tab_live_seed',
+          runtime_key: 'ds01-intake-live',
+          workflow_code: 'AWF-DS01-PKG-0001',
+          request_summary: 'DS-01 Intake · Gaeng Massaman Draft Knowledge Package',
+          source_provenance: ds01SourceProvenance,
+          knowledge_package_payload: {
+            family_code: 'PF-GAENG-MASSAMAN',
+            domain_type: 'menu_family',
+            package_version: 'KP-GAENG-MASSAMAN-2026.04-R1',
+            package_title: 'Gaeng Massaman Draft Knowledge Package',
+            objective: 'Convert DS-01 dossier into governed package scaffolds',
+            open_review: true,
+          },
+        },
+        createdBy: 'admin.bkk-silom-01@example.com',
+        reviewNotes: artifactStatus === 'approved' || artifactStatus === 'emitted' ? 'Package looks ready' : null,
+        reviewedBy: artifactStatus === 'approved' || artifactStatus === 'emitted' ? 'admin.bkk-silom-01@example.com' : null,
+        reviewedAt: artifactStatus === 'approved' || artifactStatus === 'emitted' ? '2026-04-06T02:05:00.000Z' : null,
+        createdAt: '2026-04-06T02:00:00.000Z',
+      },
+    ],
+  };
+}
+
+function createDs01DocumentPromotionWorkflow(artifactStatus: 'approved' | 'emitted' = 'approved') {
+  return {
+    id: 'workflow-ds01-document-1',
+    workflowCode: 'AWF-DS01-DOC-0001',
+    workflowType: 'prompt_package_intake',
+    workflowStatus: 'running',
+    requestSummary: 'DS-01 Intake · Gaeng Massaman Draft Knowledge Package',
+    requestedBy: 'admin.bkk-silom-01@example.com',
+    siteCode: 'BKK-HQ-01',
+    runtimeKey: 'ds01-intake-live',
+    createdAt: '2026-04-06T02:10:00.000Z',
+    artifactCount: 1,
+    emittedArtifactCount: artifactStatus === 'emitted' ? 1 : 0,
+    latestArtifactTypes: ['document_draft'],
+    runs: [],
+    handoffs: [],
+    artifacts: [
+      {
+        id: 'artifact-ds01-document',
+        runId: 'run-ds01-document',
+        artifactType: 'document_draft',
+        artifactTitle: 'Knowledge Curator · document_draft',
+        artifactStatus,
+        linkedEntityType: artifactStatus === 'emitted' ? 'knowledge_document' : null,
+        linkedEntityId: artifactStatus === 'emitted' ? 'document-ds01-789' : null,
+        artifactPayload: {
+          source: 'ds01_intake_tab_live_seed',
+          workflow_code: 'AWF-DS01-DOC-0001',
+          request_summary: 'DS-01 Intake · Gaeng Massaman Draft Knowledge Package',
+          doc_code: 'PK02',
+          section_key: 'process_validation',
+          source_provenance: ds01SourceProvenance,
+          knowledge_document_payload: {
+            family_code: 'PF-GAENG-MASSAMAN',
+            package_version: 'KP-GAENG-MASSAMAN-2026.04-R1',
+            doc_code: 'PK02',
+            document_type: 'process',
+            projection_scope: 'reference_only',
+            title: 'Gaeng Massaman Process / Validation Draft',
+            sections: [{
+              section_key: 'process_validation_1',
+              title: 'Process flow and thermal path',
+              summary: 'Process flow and thermal path (draft section)',
+            }],
+          },
+        },
+        createdBy: 'admin.bkk-silom-01@example.com',
+        reviewNotes: artifactStatus === 'approved' || artifactStatus === 'emitted' ? 'Document looks ready' : null,
+        reviewedBy: artifactStatus === 'approved' || artifactStatus === 'emitted' ? 'admin.bkk-silom-01@example.com' : null,
+        reviewedAt: artifactStatus === 'approved' || artifactStatus === 'emitted' ? '2026-04-06T02:15:00.000Z' : null,
+        createdAt: '2026-04-06T02:10:00.000Z',
       },
     ],
   };
@@ -722,6 +841,136 @@ describe('AIAgentControlTab auth controls', () => {
     await waitFor(() => {
       expect(backendMocks.loadBackendSnapshot).toHaveBeenCalledTimes(3);
       expect(backendMocks.loadLiveSnapshot).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  it('promotes a DS-01 package artifact with nested defaults when payload JSON is blank', async () => {
+    const user = userEvent.setup();
+
+    backendMocks.loadBackendSnapshot.mockResolvedValue(adminReadySnapshot);
+    backendMocks.loadLiveSnapshot
+      .mockResolvedValueOnce({
+        workflows: [createDs01PackagePromotionWorkflow('approved')],
+        error: null,
+        fetchedAt: '2026-04-06T02:30:00.000Z',
+      })
+      .mockResolvedValueOnce({
+        workflows: [createDs01PackagePromotionWorkflow('emitted')],
+        error: null,
+        fetchedAt: '2026-04-06T02:31:00.000Z',
+      });
+    backendMocks.promoteLiveArtifact.mockResolvedValue({
+      ok: true,
+      artifactId: 'artifact-ds01-package',
+      promotedEntityType: 'knowledge_package',
+      promotedEntityId: 'package-ds01-789',
+      artifactStatus: 'emitted',
+      message: 'Promoted artifact to knowledge_package package-ds01-789',
+    });
+
+    render(<AIAgentControlTab />);
+
+    expect(await screen.findByText('Knowledge Curator · knowledge_package_candidate')).not.toBeNull();
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Promote to Knowledge Package Upsert' }).hasAttribute('disabled')).toBe(false);
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Promote to Knowledge Package Upsert' }));
+
+    await waitFor(() => {
+      expect(backendMocks.promoteLiveArtifact).toHaveBeenCalledWith({
+        input: expect.objectContaining({
+          artifactId: 'artifact-ds01-package',
+          promotionTarget: 'knowledge_package_upsert',
+          targetPayload: expect.objectContaining({
+            family_code: 'PF-GAENG-MASSAMAN',
+            canonical_name: 'Gaeng Massaman',
+            domain_type: 'menu_family',
+            version_label: '2026.04-R1',
+            title: 'Gaeng Massaman Draft Knowledge Package',
+            open_review: true,
+            change_summary: expect.stringContaining('embedded OCR 78.2%'),
+          }),
+        }),
+      });
+    });
+
+    expect(await screen.findByText('Promoted artifact to knowledge_package package-ds01-789')).not.toBeNull();
+    expect(await screen.findByText('Linked to: knowledge_package (package-ds01-789)')).not.toBeNull();
+
+    await waitFor(() => {
+      expect(backendMocks.loadBackendSnapshot).toHaveBeenCalledTimes(2);
+      expect(backendMocks.loadLiveSnapshot).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('promotes a DS-01 document artifact with provenance metadata when payload JSON is blank', async () => {
+    const user = userEvent.setup();
+
+    backendMocks.loadBackendSnapshot.mockResolvedValue(adminReadySnapshot);
+    backendMocks.loadLiveSnapshot
+      .mockResolvedValueOnce({
+        workflows: [createDs01DocumentPromotionWorkflow('approved')],
+        error: null,
+        fetchedAt: '2026-04-06T02:32:00.000Z',
+      })
+      .mockResolvedValueOnce({
+        workflows: [createDs01DocumentPromotionWorkflow('emitted')],
+        error: null,
+        fetchedAt: '2026-04-06T02:33:00.000Z',
+      });
+    backendMocks.promoteLiveArtifact.mockResolvedValue({
+      ok: true,
+      artifactId: 'artifact-ds01-document',
+      promotedEntityType: 'knowledge_document',
+      promotedEntityId: 'document-ds01-789',
+      artifactStatus: 'emitted',
+      message: 'Promoted artifact to knowledge_document document-ds01-789',
+    });
+
+    render(<AIAgentControlTab />);
+
+    expect(await screen.findByText('Knowledge Curator · document_draft')).not.toBeNull();
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Promote to Knowledge Document Upsert' }).hasAttribute('disabled')).toBe(false);
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Promote to Knowledge Document Upsert' }));
+
+    await waitFor(() => {
+      expect(backendMocks.promoteLiveArtifact).toHaveBeenCalledWith({
+        input: expect.objectContaining({
+          artifactId: 'artifact-ds01-document',
+          promotionTarget: 'knowledge_document_upsert',
+          targetPayload: expect.objectContaining({
+            doc_code: 'PK02',
+            document_type: 'process',
+            title: 'Gaeng Massaman Process / Validation Draft',
+            section_key: 'process_validation',
+            section_heading: 'Process flow and thermal path',
+            source_uri: 'drive://gaeng-massaman.pdf',
+            metadata: expect.objectContaining({
+              family_code: 'PF-GAENG-MASSAMAN',
+              package_version: 'KP-GAENG-MASSAMAN-2026.04-R1',
+              projection_scope: 'reference_only',
+              source_provenance: expect.objectContaining({
+                sourceFileName: 'gaeng-massaman.pdf',
+                ocrMethod: 'embedded_ocr',
+              }),
+            }),
+          }),
+        }),
+      });
+    });
+
+    expect(await screen.findByText('Promoted artifact to knowledge_document document-ds01-789')).not.toBeNull();
+    expect(await screen.findByText('Linked to: knowledge_document (document-ds01-789)')).not.toBeNull();
+
+    await waitFor(() => {
+      expect(backendMocks.loadBackendSnapshot).toHaveBeenCalledTimes(2);
+      expect(backendMocks.loadLiveSnapshot).toHaveBeenCalledTimes(2);
     });
   });
 
