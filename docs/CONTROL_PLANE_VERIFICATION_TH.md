@@ -14,8 +14,10 @@
   รัน browser flow เฉพาะ package/document happy path
 - `npm run e2e:control-plane:linked`
   รัน browser flow เฉพาะ linked package review/release activation path
+- `npm run e2e:control-plane:rollback`
+  รัน browser flow เฉพาะ release projection rollback / restore / re-activate path
 - `npm run e2e:control-plane`
-  รัน browser flows ทั้งสองชุด
+  รัน browser flows ทั้งสามชุด
 - `npm run verify:control-plane`
   รัน `lint -> test:control-plane -> preflight:e2e -> e2e:control-plane -> cleanup`
 - `npm run verify:control-plane:full`
@@ -128,12 +130,15 @@ manual rerun ผ่าน `workflow_dispatch` สามารถเลือก 
 
 ### Live smoke ผ่าน แต่ browser e2e fail
 
+ถ้าปัญหาเริ่มลามไปถึง approval packet, rollback decision, หรือ branch/runtime symptom ที่ไม่ใช่ control-plane browser assertion ตรง ๆ ให้ข้ามไปใช้ [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) เพื่อจัด layer ก่อน rerun
+
 ตรวจตามลำดับนี้:
 
 1. รัน `npm run e2e:control-plane:happy`
 2. รัน `npm run e2e:control-plane:linked`
-3. ถ้ายัง fail ให้เปิด Playwright report หรือ trace
-4. ปิดท้ายด้วย `npm run supabase:cleanup-control-plane-smoke -- --apply`
+3. รัน `npm run e2e:control-plane:rollback`
+4. ถ้ายัง fail ให้เปิด Playwright report หรือ trace
+5. ปิดท้ายด้วย `npm run supabase:cleanup-control-plane-smoke -- --apply`
 
 ### Browser e2e ผ่าน แต่มี residue ค้าง
 
@@ -155,4 +160,5 @@ npm run supabase:cleanup-control-plane-smoke -- --apply
 - `e2e/controlPlane.shared.ts`
 - `e2e/controlPlane.happyPath.spec.ts`
 - `e2e/controlPlane.linkedFlows.spec.ts`
+- `e2e/controlPlane.rollbackFlow.spec.ts`
 - `.github/workflows/control-plane-ci.yml`

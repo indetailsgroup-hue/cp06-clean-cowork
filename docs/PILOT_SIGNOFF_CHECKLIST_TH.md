@@ -92,7 +92,7 @@
 - [ ] phase-2b cut list ที่ approve แล้ว
 - [ ] environment/provisioning evidence
 - [ ] verification evidence จาก `npm run pilot:verify-readiness` หรืออย่างน้อย `npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json` พร้อม auth smoke summary ที่ตรวจสอบย้อนกลับได้
-- [ ] rollback plan และ cleanup plan
+- [ ] rollback plan และ cleanup plan อ้างอิง [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) และ [docs/RELEASE_PROJECTION_ROLLBACK_UAT_TH.md](docs/RELEASE_PROJECTION_ROLLBACK_UAT_TH.md)
 - [ ] defer register หลัง pilot
 
 ## 10. Related Files
@@ -103,4 +103,5 @@
 4. [docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md](docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md)
 5. [docs/SUPABASE_AUTH_BOOTSTRAP_TH.md](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md)
 6. [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md)
-7. [scripts/buildPilotRolloutPacket.mjs](scripts/buildPilotRolloutPacket.mjs)
+7. [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md)
+8. [scripts/buildPilotRolloutPacket.mjs](scripts/buildPilotRolloutPacket.mjs)
