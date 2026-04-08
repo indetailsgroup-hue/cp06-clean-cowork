@@ -129,6 +129,86 @@ export async function cleanupLiveArtifacts(runtimeKeys: string[]) {
   }
 
   const familyIds = (families ?? []).map((family) => family.id);
+  let packageIds: string[] = [];
+  let releaseProjectionIds: string[] = [];
+
+  if (familyIds.length > 0) {
+    const { data: packages, error: packageLookupError } = await adminClient
+      .from('knowledge_packages')
+      .select('id')
+      .in('family_id', familyIds);
+
+    if (packageLookupError) {
+      throw new Error(`Failed to look up smoke knowledge packages: ${packageLookupError.message}`);
+    }
+
+    packageIds = (packages ?? []).map((pkg) => pkg.id);
+  }
+
+  if (runtimeKeys.length > 0) {
+    const { data: releaseProjections, error: projectionLookupError } = await adminClient
+      .from('release_projections')
+      .select('id')
+      .in('runtime_key', runtimeKeys);
+
+    if (projectionLookupError) {
+      throw new Error(`Failed to look up smoke release projections: ${projectionLookupError.message}`);
+    }
+
+    releaseProjectionIds = (releaseProjections ?? []).map((projection) => projection.id);
+
+    const { error: qualitySpecDeleteError } = await adminClient
+      .from('quality_specs')
+      .delete()
+      .in('runtime_key', runtimeKeys);
+
+    if (qualitySpecDeleteError) {
+      throw new Error(`Failed to delete smoke quality specs: ${qualitySpecDeleteError.message}`);
+    }
+  }
+
+  if (releaseProjectionIds.length > 0) {
+    const { error: allergenDeleteError } = await adminClient
+      .from('allergen_matrix')
+      .delete()
+      .in('release_projection_id', releaseProjectionIds);
+
+    if (allergenDeleteError) {
+      throw new Error(`Failed to delete smoke allergen matrix rows: ${allergenDeleteError.message}`);
+    }
+
+    const { error: deliveryProfileDeleteError } = await adminClient
+      .from('delivery_profiles')
+      .delete()
+      .in('release_projection_id', releaseProjectionIds);
+
+    if (deliveryProfileDeleteError) {
+      throw new Error(`Failed to delete smoke delivery profiles: ${deliveryProfileDeleteError.message}`);
+    }
+
+    const { error: projectionAuditDeleteError } = await adminClient
+      .from('audit_events')
+      .delete()
+      .eq('entity_type', 'release_projection')
+      .in('entity_id', releaseProjectionIds);
+
+    if (projectionAuditDeleteError) {
+      throw new Error(`Failed to delete smoke release projection audit events: ${projectionAuditDeleteError.message}`);
+    }
+  }
+
+  if (packageIds.length > 0) {
+    const { error: packageAuditDeleteError } = await adminClient
+      .from('audit_events')
+      .delete()
+      .eq('entity_type', 'knowledge_package')
+      .in('entity_id', packageIds);
+
+    if (packageAuditDeleteError) {
+      throw new Error(`Failed to delete smoke knowledge package audit events: ${packageAuditDeleteError.message}`);
+    }
+  }
+
   if (familyIds.length > 0) {
     const { error: packageDeleteError } = await adminClient
       .from('knowledge_packages')

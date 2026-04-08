@@ -2,6 +2,8 @@
 
 เอกสารนี้เป็น smoke/UAT checklist สำหรับทดสอบ `rollback_release_projection(...)` และเส้นทาง restore/reactivate บน Supabase environment จริง หลัง apply migration ชุด release rollback แล้ว
 
+Automated live coverage สำหรับ Scenarios 1-6 อยู่ใน `e2e/controlPlane.rollbackFlow.spec.ts` แล้ว เอกสารนี้ยังคงใช้เป็น runbook สำหรับ manual verification, incident response, และ ad-hoc data inspection บน environment จริง
+
 ## เป้าหมาย
 
 1. ยืนยันว่าเฉพาะ release authority เท่านั้นที่ rollback ได้
@@ -154,9 +156,9 @@ order by id;
 ```
 
 ```sql
-select id, runtime_key, release_projection_id
+select id, release_projection_id
 from public.delivery_profiles
-where runtime_key = 'track-1-runtime'
+where menu_key = '<track-1-menu-key>'
 order by id;
 ```
 
@@ -238,4 +240,4 @@ Expect
 1. race condition ระหว่าง `activate_release_projection(...)` กับ `rollback_release_projection(...)` บน `runtime_key` เดียวกัน
 2. ผลกระทบต่อ object downstream ที่ผูก `release_projection_id` แบบ historical เช่น `production_batches` หรือ execution tables
 3. seed data ผิดรูป เช่น projection ใน runtime key เดียวกันแต่คนละ family ซึ่ง smoke test นี้ไม่ได้บังคับ lineage ให้
-4. coverage แบบ automated test สำหรับ rollback path ยังไม่มีใน app test tree; runbook นี้ยังเป็น manual/live validation
+4. แม้มี automated coverage แล้ว แต่ runbook นี้ยังจำเป็นสำหรับ manual/live sign-off, incident investigation, และการตรวจสภาพข้อมูลนอก happy-path
