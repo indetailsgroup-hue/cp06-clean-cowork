@@ -29,6 +29,14 @@
 }
 
 /* ─── Global Font ──────────────────────────────────────────── */
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  background: #F8F9F5;
+}
+
 * {
   font-family: 'Sarabun', sans-serif;
 }

@@ -25,8 +25,10 @@ describe('LabAnalysisTab', () => {
       <LabAnalysisTab
         calcItem="Y-01"
         calcWeight={10}
+        calcSellPrice={0}
         setCalcItem={vi.fn()}
         setCalcWeight={vi.fn()}
+        setCalcSellPrice={vi.fn()}
         yieldStandards={yieldStandards}
       />,
     );
@@ -37,6 +39,8 @@ describe('LabAnalysisTab', () => {
     expect(screen.queryByText('2.00 kg')).not.toBeNull();
     expect(screen.queryByText('฿125.00')).not.toBeNull();
     expect(screen.queryByText('+฿25.00 จากราคาดิบ')).not.toBeNull();
+    expect(screen.queryByText('62.0%')).not.toBeNull();
+    expect(screen.queryAllByText(/328\.95\/kg/)).toHaveLength(2);
     expect(screen.getByTestId('responsive-container')).toBeTruthy();
   });
 
@@ -44,13 +48,16 @@ describe('LabAnalysisTab', () => {
     const user = userEvent.setup();
     const setCalcItem = vi.fn();
     const setCalcWeight = vi.fn();
+    const setCalcSellPrice = vi.fn();
 
     render(
       <LabAnalysisTab
         calcItem="UNKNOWN"
         calcWeight={5}
+        calcSellPrice={0}
         setCalcItem={setCalcItem}
         setCalcWeight={setCalcWeight}
+        setCalcSellPrice={setCalcSellPrice}
         yieldStandards={yieldStandards}
       />,
     );
@@ -59,11 +66,15 @@ describe('LabAnalysisTab', () => {
     expect(screen.queryByText('Standard Yield:')).not.toBeNull();
     expect(screen.queryByText('Trim + Portion')).not.toBeNull();
 
-    await user.selectOptions(screen.getByRole('combobox'), 'Y-02');
-    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '12' } });
+    await user.selectOptions(screen.getByLabelText('เลือกวัตถุดิบ / กระบวนการ'), 'Y-02');
+    fireEvent.change(screen.getByLabelText('น้ำหนักตั้งต้น (kg)'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('ราคาขายต่อ kg (สำหรับ GP)'), { target: { value: '280' } });
+    await user.click(screen.getByRole('button', { name: 'ใช้ราคาแนะนำ' }));
 
     expect(setCalcItem).toHaveBeenCalledWith('Y-02');
     expect(setCalcWeight).toHaveBeenLastCalledWith(12);
+    expect(setCalcSellPrice).toHaveBeenNthCalledWith(1, 280);
+    expect(setCalcSellPrice).toHaveBeenNthCalledWith(2, 328.95);
   });
 
   it('uses an active lab-analysis release bundle when one is available', async () => {
@@ -83,8 +94,10 @@ describe('LabAnalysisTab', () => {
       <LabAnalysisTab
         calcItem="Y-REL"
         calcWeight={10}
+        calcSellPrice={0}
         setCalcItem={vi.fn()}
         setCalcWeight={vi.fn()}
+        setCalcSellPrice={vi.fn()}
         yieldStandards={yieldStandards}
       />,
     );
@@ -98,5 +111,6 @@ describe('LabAnalysisTab', () => {
     expect(screen.getByText('9.20 kg')).toBeTruthy();
     expect(screen.getByText('0.80 kg')).toBeTruthy();
     expect(screen.getByText('฿239.13')).toBeTruthy();
+    expect(screen.queryAllByText(/629\.29\/kg/)).toHaveLength(2);
   });
 });

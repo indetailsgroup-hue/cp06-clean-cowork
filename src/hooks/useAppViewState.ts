@@ -9,6 +9,7 @@ export function useAppViewState({ onTabChange }: UseAppViewStateArgs = {}) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [calcWeight, setCalcWeight] = useState<number>(10);
   const [calcItem, setCalcItem] = useState<string>('Y-01');
+  const [calcSellPrice, setCalcSellPrice] = useState<number>(0);
   const [showOnlyUnlinkedMenu, setShowOnlyUnlinkedMenu] = useState(false);
   const [showOnlyUnlinkedRecipe, setShowOnlyUnlinkedRecipe] = useState(false);
   const [workspaceAudience, setWorkspaceAudience] = useState<WorkspaceAudience>(() => loadWorkspaceAudience());
@@ -26,11 +27,13 @@ export function useAppViewState({ onTabChange }: UseAppViewStateArgs = {}) {
     activeTab,
     calcWeight,
     calcItem,
+    calcSellPrice,
     workspaceAudience,
     showOnlyUnlinkedMenu,
     showOnlyUnlinkedRecipe,
     setCalcWeight,
     setCalcItem,
+    setCalcSellPrice,
     setWorkspaceAudience,
     setActiveTab,
     handleSelectTab,

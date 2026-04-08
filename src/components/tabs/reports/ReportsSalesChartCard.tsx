@@ -15,7 +15,7 @@ type ReportsSalesChartCardProps = {
 export function ReportsSalesChartCard({ salesData }: ReportsSalesChartCardProps) {
   return (
     <Card className="col-span-12">
-      <div className="flex justify-between items-center mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h4 className="text-lg font-bold text-stone-800">ยอดขาย 7 วัน</h4>
       </div>
       <div className="h-80">
@@ -37,8 +37,8 @@ export function ReportsSalesChartCard({ salesData }: ReportsSalesChartCardProps)
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <div className="mt-4 flex justify-end">
-        <button className="px-5 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-600 rounded-xl font-bold text-sm transition-colors flex items-center gap-2">
+      <div className="mt-4 flex justify-end max-sm:flex-col">
+        <button className="flex items-center justify-center gap-2 rounded-xl bg-stone-100 px-5 py-2.5 text-sm font-bold text-stone-600 transition-colors hover:bg-stone-200 max-sm:w-full">
           <LineChart size={16} /> ส่งออก PDF / Excel
         </button>
       </div>

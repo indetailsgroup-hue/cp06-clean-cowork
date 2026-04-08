@@ -14,16 +14,20 @@ import { LabAnalysisResultsCard } from './lab-analysis/LabAnalysisResultsCard';
 type LabAnalysisTabProps = {
   calcItem: string;
   calcWeight: number;
+  calcSellPrice: number;
   setCalcItem: (value: string) => void;
   setCalcWeight: (value: number) => void;
+  setCalcSellPrice: (value: number) => void;
   yieldStandards?: YieldStandard[];
 };
 
 export function LabAnalysisTab({
   calcItem,
   calcWeight,
+  calcSellPrice,
   setCalcItem,
   setCalcWeight,
+  setCalcSellPrice,
   yieldStandards = defaultYieldStandards,
 }: LabAnalysisTabProps) {
   const [releaseSource, setReleaseSource] = useState<LabAnalysisReleaseSource>(() => ({
@@ -54,8 +58,15 @@ export function LabAnalysisTab({
     cookedWeight,
     shrinkageWeight,
     trueCost,
+    effectiveSellPrice,
+    suggestedSellPriceAtGpGuardrail,
+    foodCostPct,
+    grossProfitPct,
+    grossProfitPerKg,
+    usesGuardrailSellPrice,
+    meetsGpGuardrail,
     pieData,
-  } = deriveLabAnalysisMetrics(calcItem, calcWeight, activeYieldStandards);
+  } = deriveLabAnalysisMetrics(calcItem, calcWeight, activeYieldStandards, calcSellPrice);
 
   const runtimeSourceLabel = releaseSource.status === 'release-projection'
     ? 'Runtime source · active release projection'
@@ -76,16 +87,27 @@ export function LabAnalysisTab({
       <LabAnalysisControlsCard
         calcItem={calcItem}
         calcWeight={calcWeight}
+        calcSellPrice={calcSellPrice}
         selectedYield={selectedYield}
         yieldStandards={activeYieldStandards}
+        suggestedSellPriceAtGpGuardrail={suggestedSellPriceAtGpGuardrail}
+        usesGuardrailSellPrice={usesGuardrailSellPrice}
         setCalcItem={setCalcItem}
         setCalcWeight={setCalcWeight}
+        setCalcSellPrice={setCalcSellPrice}
       />
 
       <LabAnalysisResultsCard
         cookedWeight={cookedWeight}
         shrinkageWeight={shrinkageWeight}
         trueCost={trueCost}
+        effectiveSellPrice={effectiveSellPrice}
+        suggestedSellPriceAtGpGuardrail={suggestedSellPriceAtGpGuardrail}
+        foodCostPct={foodCostPct}
+        grossProfitPct={grossProfitPct}
+        grossProfitPerKg={grossProfitPerKg}
+        usesGuardrailSellPrice={usesGuardrailSellPrice}
+        meetsGpGuardrail={meetsGpGuardrail}
         rawCost={selectedYield.rawCost}
         pieData={pieData}
       />

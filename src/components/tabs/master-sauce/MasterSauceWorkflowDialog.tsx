@@ -339,19 +339,19 @@ export function MasterSauceWorkflowDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-stone-950/50 p-3 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`workflow-${row.name}`}
-        className="flex max-h-[92vh] w-full max-w-[1240px] flex-col overflow-hidden rounded-[2rem] bg-[#fbf7ef] shadow-[0_40px_100px_rgba(28,25,23,0.35)] ring-1 ring-stone-200"
+        className="mt-3 flex max-h-[96vh] w-full max-w-[1240px] flex-col overflow-hidden rounded-[1.5rem] bg-[#fbf7ef] shadow-[0_40px_100px_rgba(28,25,23,0.35)] ring-1 ring-stone-200 sm:mt-0 sm:max-h-[92vh] sm:rounded-[2rem]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="border-b border-stone-200 bg-white/80 px-6 py-5 backdrop-blur-sm">
+        <div className="border-b border-stone-200 bg-white/80 px-4 py-4 backdrop-blur-sm sm:px-6 sm:py-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.24em] text-stone-400">Master Sauce Workflow Popup</p>
-              <h3 className="mt-2 text-2xl font-black text-stone-900">{getValue('name') || row.name}</h3>
+              <h3 className="mt-2 text-xl font-black text-stone-900 sm:text-2xl">{getValue('name') || row.name}</h3>
               <p className="mt-2 text-sm text-stone-500">
                 {row.id} · สูตร/BOM/Ultimate Master Manual แก้ได้ในหน้าต่างเดียว
                 {paste ? ` · ${paste.id} · ${paste.name_th}` : ''}
@@ -380,8 +380,8 @@ export function MasterSauceWorkflowDialog({
           </div>
         </div>
 
-        <div className="grid max-h-[calc(92vh-102px)] min-h-0 xl:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="min-h-0 overflow-y-auto border-b border-stone-200 bg-[#f5efe4] p-5 xl:border-b-0 xl:border-r">
+        <div className="grid max-h-[calc(96vh-88px)] min-h-0 xl:max-h-[calc(92vh-102px)] xl:grid-cols-[360px_minmax(0,1fr)]">
+          <div className="min-h-0 overflow-y-auto border-b border-stone-200 bg-[#f5efe4] p-4 sm:p-5 xl:border-b-0 xl:border-r">
             <div className="space-y-4">
               <Card className="space-y-4 border border-white/60 bg-white/90">
                 <div>
@@ -442,7 +442,7 @@ export function MasterSauceWorkflowDialog({
                   <ClipboardList size={18} className="text-[#2D5A27]" />
                   <h4 className="text-lg font-black">BOM Preview</h4>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl bg-stone-50 px-4 py-3">
                     <p className="text-[11px] font-black uppercase tracking-[0.18em] text-stone-400">Items</p>
                     <p className="mt-1 text-xl font-black text-stone-900">{ingredientList.length}</p>
@@ -467,7 +467,7 @@ export function MasterSauceWorkflowDialog({
             </div>
           </div>
 
-          <div className="min-h-0 overflow-y-auto p-5">
+          <div className="min-h-0 overflow-y-auto p-4 sm:p-5">
             <div className="space-y-5">
               <Card className="space-y-3 border border-stone-200 bg-white/90">
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-stone-400">Ultimate Master Manual</p>

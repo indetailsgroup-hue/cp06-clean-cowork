@@ -20,7 +20,7 @@ export function MasterSauceFlavorNotesCard({
       <h4 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
         <Star size={20} className="text-amber-500" /> Flavor Note Classification
       </h4>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {noteGroups.map((group) => {
           const data = paste.note_classification[group.key];
           return (

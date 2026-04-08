@@ -33,4 +33,22 @@ describe('AppSidebar', () => {
     expect(onPrefetchTab).toHaveBeenCalledWith('dashboard');
     expect(onSelectTab).toHaveBeenCalledWith('master_sauce');
   });
+
+  it('renders a mobile close action when requested and calls the close handler', async () => {
+    const user = userEvent.setup();
+    const onRequestClose = vi.fn();
+
+    render(
+      <AppSidebar
+        menuItems={menuItems}
+        activeTab="dashboard"
+        onSelectTab={vi.fn()}
+        onRequestClose={onRequestClose}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'ปิดเมนูนำทาง' }));
+
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+  });
 });

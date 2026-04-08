@@ -48,7 +48,7 @@ export function ReportsTab({ salesData = defaultSalesData }: ReportsTabProps) {
 
   return (
     <div className="grid grid-cols-12 gap-6">
-      <div className="col-span-12 rounded-[1.5rem] border border-stone-200 bg-white px-5 py-4 shadow-sm">
+      <div className="col-span-12 rounded-[1.5rem] border border-stone-200 bg-white px-4 py-4 shadow-sm sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">{runtimeSourceLabel}</div>

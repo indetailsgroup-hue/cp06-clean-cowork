@@ -213,7 +213,7 @@ export function DashboardPricingSnapshotCard({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-4">
+      <div className="mt-5 grid gap-3 grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl bg-stone-50 p-4 border border-stone-100">
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-400">Passing</p>
           <p className="mt-2 text-2xl font-black text-emerald-600">{snapshot.passingCount}</p>
@@ -255,8 +255,8 @@ export function DashboardPricingSnapshotCard({
           ))}
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative min-w-[260px]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:self-stretch xl:self-auto">
+          <div className="relative w-full sm:min-w-[260px] sm:flex-1 xl:flex-none">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
             <input
               value={query}
@@ -269,7 +269,7 @@ export function DashboardPricingSnapshotCard({
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as DashboardSnapshotSort)}
-            className="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm font-bold text-stone-700 outline-none focus:border-[#2D5A27] focus:bg-white"
+            className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm font-bold text-stone-700 outline-none focus:border-[#2D5A27] focus:bg-white sm:w-auto"
           >
             <option value="risk">เรียงตามความเสี่ยง</option>
             <option value="gp-asc">GP ต่ำไปสูง</option>
@@ -328,7 +328,7 @@ export function DashboardPricingSnapshotCard({
         </div>
 
         {selectedRows.length > 0 && (
-          <div className="mt-4 grid gap-3 md:grid-cols-5">
+          <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-5">
             <div className="rounded-2xl border border-stone-100 bg-white p-3">
               <div className="text-xs text-stone-500">รายการที่เลือก</div>
               <div className="mt-1 text-2xl font-black text-stone-800">{selectedRows.length}</div>
@@ -376,13 +376,13 @@ export function DashboardPricingSnapshotCard({
               value={presetName}
               onChange={(event) => setPresetName(event.target.value)}
               placeholder="ตั้งชื่อ preset เช่น เมนูเสี่ยงรอบเช้า"
-              className="min-w-[260px] rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none focus:border-[#2D5A27] focus:bg-white"
+              className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none focus:border-[#2D5A27] focus:bg-white sm:min-w-[260px]"
             />
             <button
               type="button"
               onClick={handleSavePreset}
               disabled={presetName.trim().length === 0}
-              className="rounded-2xl bg-[#2D5A27] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#23461f] disabled:cursor-not-allowed disabled:bg-[#b8c8b0]"
+              className="rounded-2xl bg-[#2D5A27] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#23461f] disabled:cursor-not-allowed disabled:bg-[#b8c8b0] max-sm:w-full"
             >
               บันทึก workspace preset
             </button>

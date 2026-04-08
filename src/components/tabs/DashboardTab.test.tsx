@@ -116,6 +116,11 @@ describe('DashboardTab', () => {
     expect(screen.queryByText('Portfolio Snapshot')).not.toBeNull();
     expect(screen.queryByText('สูตรทดลอง')).not.toBeNull();
     expect(screen.queryByText('Workspace Presets')).not.toBeNull();
+    expect(screen.queryByText('Quick Actions from live data')).not.toBeNull();
+    expect(screen.queryByText('ซื้อด่วนจากสต๊อกวิกฤต')).not.toBeNull();
+    expect(screen.queryByText('ไล่เก็บเมนู GP เสี่ยง')).not.toBeNull();
+    expect(screen.queryByText('ปิดช่องว่างสูตรอาหาร')).not.toBeNull();
+    expect(screen.queryByText('ทบทวน Master Sauce / CP')).not.toBeNull();
     expect(screen.queryByText('Operational Guides')).not.toBeNull();
     expect(screen.queryByText('คู่มือพนักงานครัว')).not.toBeNull();
     expect(screen.queryByText('SOP ผู้จัดการครัว')).not.toBeNull();
@@ -174,13 +179,21 @@ describe('DashboardTab', () => {
       />,
     );
 
+    await user.click(screen.getByRole('button', { name: /ซื้อด่วนจากสต๊อกวิกฤต/i }));
     await user.click(screen.getByRole('button', { name: /สร้างใบสั่งซื้อด่วน/i }));
+    await user.click(screen.getByRole('button', { name: /ทบทวน Master Sauce/i }));
     await user.click(screen.getByRole('button', { name: /ดู PDI Hub ทั้งหมด/i }));
     await user.click(screen.getByRole('button', { name: /CP-06/i }));
+    await user.click(screen.getByRole('button', { name: /ไล่เก็บเมนู GP เสี่ยง/i }));
+    await user.click(screen.getByRole('button', { name: /ปิดช่องว่างสูตรอาหาร/i }));
 
     expect(setActiveTab).toHaveBeenNthCalledWith(1, 'purchase');
-    expect(setActiveTab).toHaveBeenNthCalledWith(2, 'master_sauce');
+    expect(setActiveTab).toHaveBeenNthCalledWith(2, 'purchase');
     expect(setActiveTab).toHaveBeenNthCalledWith(3, 'master_sauce');
+    expect(setActiveTab).toHaveBeenNthCalledWith(4, 'master_sauce');
+    expect(setActiveTab).toHaveBeenNthCalledWith(5, 'master_sauce');
+    expect(setActiveTab).toHaveBeenNthCalledWith(6, 'menu');
+    expect(setActiveTab).toHaveBeenNthCalledWith(7, 'recipe');
   });
 
   it('uses an active dashboard release bundle when one is available', async () => {

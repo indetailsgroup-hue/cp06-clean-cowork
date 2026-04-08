@@ -13,6 +13,7 @@ import { DashboardGuideShortcutCard } from './dashboard/DashboardGuideShortcutCa
 import { DashboardMetricCards } from './dashboard/DashboardMetricCards';
 import { DashboardPricingSnapshotCard } from './dashboard/DashboardPricingSnapshotCard';
 import { DashboardProductionStatusCard } from './dashboard/DashboardProductionStatusCard';
+import { DashboardQuickActionsCard } from './dashboard/DashboardQuickActionsCard';
 import { DashboardStockAlertsCard } from './dashboard/DashboardStockAlertsCard';
 import { deriveDashboardMetrics } from './dashboard/dashboardMetrics';
 
@@ -105,7 +106,13 @@ export function DashboardTab({
         </div>
       </Card>
       <DashboardMetricCards metrics={metrics} />
-      <DashboardGuideShortcutCard />
+      <DashboardQuickActionsCard
+        inventoryData={inventoryData}
+        mainMenuRows={mainMenuRows}
+        recipeLinkedData={recipeLinkedData}
+        cpDatabase={cpDatabase}
+        setActiveTab={setActiveTab}
+      />
       {shouldRenderSalesChart ? (
         <Suspense fallback={<DashboardSalesChartLoadingState />}>
           <LazyDashboardSalesChartCard salesData={activeSalesData} />
@@ -114,6 +121,7 @@ export function DashboardTab({
         <DashboardSalesChartLoadingState />
       )}
       <DashboardStockAlertsCard inventoryData={inventoryData} setActiveTab={setActiveTab} />
+      <DashboardGuideShortcutCard />
       <DashboardProductionStatusCard cpDatabase={cpDatabase} setActiveTab={setActiveTab} />
       <DashboardPricingSnapshotCard
         mainMenuRows={mainMenuRows}

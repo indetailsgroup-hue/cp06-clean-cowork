@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ingredientsData } from '../../../data/catalog/ingredientsData';
@@ -54,7 +54,7 @@ describe('MasterSauceCatalogSection', () => {
 
     await user.click(screen.getByRole('button', { name: /เครื่องแกงส้มภาคใต้/i }));
 
-    const dialog = screen.getByRole('dialog', { name: /workflow-เครื่องแกงส้มภาคใต้/i });
+    const dialog = await screen.findByRole('dialog', { name: /workflow-เครื่องแกงส้มภาคใต้/i });
 
     expect(dialog).toBeTruthy();
     expect(screen.getByText(/Central \+ Branch Editor/i)).toBeTruthy();
@@ -79,19 +79,21 @@ describe('MasterSauceCatalogSection', () => {
     await user.type(nameInput, 'เครื่องแกงส้มภาคใต้สูตรปรับปรุง');
     await user.click(screen.getByRole('button', { name: /บันทึกสูตรจาก Popup/i }));
 
-    expect(onSaveRow).toHaveBeenCalledWith('CP-48', expect.objectContaining({
-      name: 'เครื่องแกงส้มภาคใต้สูตรปรับปรุง',
-      ingredients: expect.any(String),
-      yield: expect.any(String),
-    }));
-  });
+    await waitFor(() => {
+      expect(onSaveRow).toHaveBeenCalledWith('CP-48', expect.objectContaining({
+        name: 'เครื่องแกงส้มภาคใต้สูตรปรับปรุง',
+        ingredients: expect.any(String),
+        yield: expect.any(String),
+      }));
+    });
+  }, 10000);
 
   it('searches by the linked curry paste alias and keeps the kitchen sheet synced with the selected paste', async () => {
     const user = userEvent.setup();
 
     renderCatalogSection({ selectedPasteId: 'CP-02' });
 
-    expect(screen.getByRole('heading', { level: 4, name: 'เครื่องแกงส้มภาคใต้ (แกงเหลือง)' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 4, name: 'เครื่องแกงส้มภาคใต้ (แกงเหลือง)' })).toBeTruthy();
     expect(screen.getAllByText(/linked CP-02/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText('8,800 g').length).toBeGreaterThan(1);
     expect(screen.getAllByText(/พริกขี้หนูแห้ง \(ยอดสน\) 4000g/i).length).toBeGreaterThan(1);
@@ -99,7 +101,7 @@ describe('MasterSauceCatalogSection', () => {
     await user.clear(screen.getByPlaceholderText('ค้นหาชื่อซอส เครื่องแกง หรือส่วนผสม'));
     await user.type(screen.getByPlaceholderText('ค้นหาชื่อซอส เครื่องแกง หรือส่วนผสม'), 'เครื่องแกงส้มภาคใต้ (แกงเหลือง)');
 
-    expect(screen.getByRole('heading', { level: 4, name: 'เครื่องแกงส้มภาคใต้ (แกงเหลือง)' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 4, name: 'เครื่องแกงส้มภาคใต้ (แกงเหลือง)' })).toBeTruthy();
     expect(within(screen.getByText('Visible Recipes').parentElement as HTMLElement).getByText('1')).toBeTruthy();
   });
 
