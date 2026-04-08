@@ -130,6 +130,8 @@
 - [ ] รัน cleanup แบบ `--apply` หลัง smoke/e2e จบเมื่อไม่ต้องเก็บ artifact ไว้แล้ว
 - [ ] ยืนยันว่า smoke namespace ไม่ปะปนกับ production authority rows
 
+ถ้าต้องไล่หาว่า residue, sign-in failure, หรือ preflight blocker อยู่ layer ไหนก่อน ให้ใช้ [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) เป็น triage index แล้วค่อยกลับมาติ๊ก checklist ข้อนี้ต่อ
+
 ## 10. Handover To Week 2
 
 ถือว่า provisioning พร้อมสำหรับ Week 2 เมื่อ:
@@ -146,6 +148,8 @@
 
 เมื่อเริ่มขอ approval จาก role owner ให้ใช้ approval ledger template ที่อยู่ใน `artifacts/pilot-rollout-approval-ledger.template.json`, บันทึกเป็นไฟล์จริง เช่น `artifacts/pilot-rollout-approval-ledger.json`, แล้ว rerun packet generator พร้อม `--approval-ledger artifacts/pilot-rollout-approval-ledger.json`
 
+ถ้ารอบ Week 2 handover ติดปัญหาระหว่าง env/auth/smoke/e2e/evidence ให้ใช้ [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) เพื่อจัดลำดับ triage ก่อนกลับมา rerun packet flow ใหญ่
+
 ## 11. Related Files
 
 1. [docs/AUTH_CLAIM_MATRIX_TH.md](docs/AUTH_CLAIM_MATRIX_TH.md)
@@ -153,3 +157,4 @@
 3. [docs/PILOT_SIGNOFF_CHECKLIST_TH.md](docs/PILOT_SIGNOFF_CHECKLIST_TH.md)
 4. [docs/SUPABASE_AUTH_BOOTSTRAP_TH.md](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md)
 5. [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md)
+6. [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md)

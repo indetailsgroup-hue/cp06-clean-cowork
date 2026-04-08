@@ -387,6 +387,8 @@ manual check ขั้นต่ำ
 3. live RLS rehearsal สำหรับ rollback, phase-2, และ phase-2b ต้องทำต่อแยกจาก bootstrap pack นี้
 4. automated end-to-end auth test กับ Supabase จริงยังไม่มีใน repo ตอนนี้
 
+ถ้า rollout ติดที่ bootstrap, sign in, claims, หรือ RLS boundary ให้ใช้ [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) เป็น symptom-to-action index ก่อน แล้วค่อยย้อนกลับมาที่เอกสารนี้เพื่อทำ step canonical ของ auth bootstrap ต่อ
+
 ## 9. Files ที่เกี่ยวข้อง
 
 1. [docs/KNOWLEDGE_AUTH_RLS_MODEL_TH.md](docs/KNOWLEDGE_AUTH_RLS_MODEL_TH.md)

@@ -76,6 +76,8 @@ npm run pilot:verify-readiness -- --approval-ledger artifacts/pilot-rollout-appr
 
 command นี้จะ bootstrap auth personas, รัน auth smoke พร้อม JSON report, รัน control-plane full verification พร้อม JSON report, แล้ว rebuild pilot rollout packet จาก evidence ชุดเดียวกันโดยอัตโนมัติ
 
+ถ้ารอบ readiness หรือ rollout verification fail ระหว่าง env/auth/smoke/e2e/evidence/gate troubleshooting ให้ใช้ [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) เป็นทางลัดในการไล่ layer และเลือก command ถัดไปก่อนกลับมา rerun flow ใหญ่
+
 ถ้าต้องการบันทึก sign-off ของแต่ละ role ลง approval ledger แล้ว rebuild packet ต่อทันที ให้ใช้
 
 ```bash
@@ -176,6 +178,7 @@ npm run e2e:control-plane
 ```bash
 npm run e2e:control-plane:happy
 npm run e2e:control-plane:linked
+npm run e2e:control-plane:rollback
 ```
 
 13. ถ้าต้องการตรวจทั้ง lint + focused tests + live browser flow + cleanup ในคำสั่งเดียว
@@ -244,6 +247,7 @@ npm run build
 - [Phase-2B Backlog Cut List](docs/FRANCHISE_EXECUTION_PHASE2B_BACKLOG_CUT_LIST_TH.md)
 - [Pilot Persona And Site Provisioning Checklist](docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md)
 - [Pilot Sign-Off Checklist](docs/PILOT_SIGNOFF_CHECKLIST_TH.md)
+- [Pilot Rollout Troubleshooting Runbook](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md)
 - [Supabase Auth Bootstrap](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md)
 - [Control Plane Verification & CI](docs/CONTROL_PLANE_VERIFICATION_TH.md)
 - [GitHub Repository Setup For Control Plane CI](docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md)
