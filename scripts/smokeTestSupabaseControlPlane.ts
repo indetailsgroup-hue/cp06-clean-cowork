@@ -14,6 +14,12 @@ import {
 } from '../src/data/agentControlPlaneBackend';
 import { buildDefaultAgentPromotionPayload } from '../src/data/agentControlPlanePromotionPayloads';
 import { getWorkflowTemplateByType } from '../src/data/agentOrchestration';
+import {
+  DEFAULT_BRANCH_SITE_CODE,
+  DEFAULT_GOVERNANCE_SITE_CODE,
+  DEFAULT_MARKET_SCOPE,
+  findPilotAuthPersona,
+} from './lib/pilotAuthPersonas.mjs';
 
 loadEnv();
 
@@ -27,13 +33,11 @@ const adminKey = process.env.SUPABASE_SECRET_KEY?.trim()
   || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   || null;
 const bootstrapPassword = process.env.SUPABASE_BOOTSTRAP_USER_PASSWORD?.trim() || null;
-const siteCode = process.env.SUPABASE_BOOTSTRAP_SITE_CODE?.trim() || 'BKK-SILOM-01';
-const governanceSiteCode = process.env.SUPABASE_SMOKE_GOVERNANCE_SITE_CODE?.trim() || 'BKK-HQ-01';
+const siteCode = process.env.SUPABASE_BOOTSTRAP_SITE_CODE?.trim() || DEFAULT_BRANCH_SITE_CODE;
+const governanceSiteCode = process.env.SUPABASE_SMOKE_GOVERNANCE_SITE_CODE?.trim() || DEFAULT_GOVERNANCE_SITE_CODE;
+const marketScope = process.env.SUPABASE_BOOTSTRAP_MARKET_SCOPE?.trim() || DEFAULT_MARKET_SCOPE;
 const workflowType = 'prompt_package_intake' as const;
 const schemaWorkflowType = 'schema_change_request' as const;
-const siteSlug = siteCode.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const adminEmail = process.env.SUPABASE_SMOKE_ADMIN_EMAIL?.trim() || `admin.${siteSlug}@example.com`;
-const branchManagerEmail = process.env.SUPABASE_SMOKE_BRANCH_MANAGER_EMAIL?.trim() || `branch.manager.${siteSlug}@example.com`;
 const smokeRunCode = Date.now().toString(36);
 const smokeTimestamp = new Date().toISOString();
 const governanceRuntimeKey = `control-plane-smoke-admin-${smokeRunCode}`;
@@ -64,6 +68,24 @@ if (!adminKey) {
 if (!bootstrapPassword) {
   fail('Missing SUPABASE_BOOTSTRAP_USER_PASSWORD in the environment.');
 }
+
+const adminPersona = findPilotAuthPersona('admin', {
+  branchSiteCode: siteCode,
+  governanceSiteCode,
+  marketScope,
+});
+const branchManagerPersona = findPilotAuthPersona('branch_manager', {
+  branchSiteCode: siteCode,
+  governanceSiteCode,
+  marketScope,
+});
+
+if (!adminPersona || !branchManagerPersona) {
+  fail('Missing required admin or branch_manager persona in the shared pilot auth manifest.');
+}
+
+const adminEmail = process.env.SUPABASE_SMOKE_ADMIN_EMAIL?.trim() || adminPersona.email;
+const branchManagerEmail = process.env.SUPABASE_SMOKE_BRANCH_MANAGER_EMAIL?.trim() || branchManagerPersona.email;
 
 const template = getWorkflowTemplateByType(workflowType);
 if (!template) {

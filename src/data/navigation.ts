@@ -12,6 +12,7 @@ import {
   BrainCircuit,
   Bot,
   Package,
+  ScrollText,
   UtensilsCrossed,
 } from 'lucide-react';
 import type { AppNavItem } from '../types';
@@ -20,6 +21,7 @@ import type { WorkspaceAudience } from './workspaceAudience';
 export const menuItems: AppNavItem[] = [
   { id: 'dashboard', icon: LayoutDashboard, label: 'ภาพรวมระบบ' },
   { id: 'ai_agents', icon: Bot, label: 'AI Agents & Control Plane' },
+  { id: 'ds01_intake', icon: ScrollText, label: 'DS-01 Intake Workspace' },
   { id: 'ai_sop', icon: BrainCircuit, label: 'SOP & AI Assistant' },
   { id: 'lab_analysis', icon: FlaskConical, label: 'Lab Analysis (Yield)' },
   { id: 'ingredients', icon: Carrot, label: 'ฐานข้อมูลวัตถุดิบ' },

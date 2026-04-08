@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-04-08T08:03:20.717Z",
+  "completedAt": "2026-04-08T08:04:27.957Z",
+  "generatedAt": "2026-04-08T08:04:27.957Z",
+  "mode": "full",
+  "includeSmoke": true,
+  "overallStatus": "passed",
+  "steps": [
+    {
+      "key": "typescript_check",
+      "label": "TypeScript check",
+      "command": "npm run lint",
+      "status": "passed",
+      "startedAt": "2026-04-08T08:03:20.717Z",
+      "completedAt": "2026-04-08T08:03:25.055Z",
+      "error": null
+    },
+    {
+      "key": "focused_regressions",
+      "label": "Focused control-plane regressions",
+      "command": "npm run test:control-plane",
+      "status": "passed",
+      "startedAt": "2026-04-08T08:03:25.055Z",
+      "completedAt": "2026-04-08T08:03:35.582Z",
+      "error": null
+    },
+    {
+      "key": "smoke_preflight",
+      "label": "Control-plane live smoke preflight",
+      "command": "npm run preflight:control-plane:smoke",
+      "status": "passed",
+      "startedAt": "2026-04-08T08:03:35.583Z",
+      "completedAt": "2026-04-08T08:03:35.853Z",
+      "error": null
+    },
+    {
+      "key": "live_smoke",
+      "label": "Live control-plane smoke",
+      "command": "npm run supabase:smoke-control-plane",
+      "status": "passed",
+      "startedAt": "2026-04-08T08:03:35.854Z",
+      "completedAt": "2026-04-08T08:03:50.350Z",
+      "error": null
+    },
+    {
+      "key": "browser_e2e_preflight",
+      "label": "Control-plane browser e2e preflight",
+      "command": "npm run preflight:control-plane:e2e",
+      "status": "passed",
+      "startedAt": "2026-04-08T08:03:50.350Z",
+      "completedAt": "2026-04-08T08:03:50.655Z",
+      "error": null
+    },
+    {
+      "key": "browser_e2e",
+      "label": "Live control-plane browser e2e",
+      "command": "npm run e2e:control-plane",
+      "status": "passed",
+      "startedAt": "2026-04-08T08:03:50.655Z",
+      "completedAt": "2026-04-08T08:04:26.850Z",
+      "error": null
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "key": "cleanup_smoke_data",
+    "label": "Cleanup smoke control-plane data",
+    "command": "npm run supabase:cleanup-control-plane-smoke -- --apply",
+    "status": "passed",
+    "startedAt": "2026-04-08T08:04:26.850Z",
+    "completedAt": "2026-04-08T08:04:27.957Z",
+    "error": null
+  },
+  "verificationError": null,
+  "cleanupError": null
+}

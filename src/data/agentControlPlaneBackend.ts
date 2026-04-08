@@ -4,6 +4,7 @@ import type {
   AgentArtifactType,
   AgentHandoffStatus,
   AgentRunStatus,
+  AgentWorkflowStatus,
   AgentWorkflowTemplateType,
 } from './agentOrchestration';
 import {
@@ -11,6 +12,7 @@ import {
   normalizeAppAccessClaims,
   type AppAccessClaims,
 } from './accessControl';
+import { buildDs01SourceProvenanceSummary, type Ds01IntakeDraftBundle } from './ds01Intake';
 import {
   getAgentDefinitionByKey,
   getWorkflowTemplateByType,
@@ -71,6 +73,20 @@ export interface AgentControlPlaneLiveActionResult {
   workflowId: string | null;
   workflowCode: string | null;
   message: string;
+}
+
+export interface SeedDs01IntakeLiveWorkflowInput {
+  bundle: Ds01IntakeDraftBundle;
+  siteCode?: string | null;
+  runtimeKey?: string | null;
+  sourceFileName?: string | null;
+}
+
+export interface SeedDs01IntakeLiveWorkflowResult extends AgentControlPlaneLiveActionResult {
+  artifactCount: number;
+  packageArtifactId: string | null;
+  documentArtifactIds: string[];
+  handoffId: string | null;
 }
 
 export interface AgentControlPlaneLiveRunSummary {
@@ -367,8 +383,32 @@ export interface AgentControlPlaneRpcClient {
   ) => Promise<RpcQueryResponse<unknown>>;
 }
 
+type AgentControlPlaneRuntimeClient = NonNullable<ReturnType<typeof getSupabaseClient>>;
+
 function buildBackendSnapshot(snapshot: AgentControlPlaneBackendSnapshot): AgentControlPlaneBackendSnapshot {
   return snapshot;
+}
+
+function createAgentControlPlaneRpcClient(client: AgentControlPlaneRuntimeClient): AgentControlPlaneRpcClient {
+  return {
+    async rpc(fn, params) {
+      const response = await client.rpc(fn, params);
+
+      return {
+        data: (response.data as unknown) ?? null,
+        error: response.error ? { message: response.error.message } : null,
+      };
+    },
+  };
+}
+
+function resolveAgentControlPlaneRpcClient(client?: AgentControlPlaneRpcClient | null): AgentControlPlaneRpcClient | null {
+  if (client) {
+    return client;
+  }
+
+  const runtimeClient = getSupabaseClient();
+  return runtimeClient ? createAgentControlPlaneRpcClient(runtimeClient) : null;
 }
 
 function createEmptyAccessClaims(): AppAccessClaims {
@@ -533,6 +573,212 @@ function createLiveRunnerPayload(
     requested_by: workflow.requestedBy,
     site_code: workflow.siteCode,
     runtime_key: workflow.runtimeKey,
+  };
+}
+
+function buildDs01LiveWorkflowRequestPayload(
+  bundle: Ds01IntakeDraftBundle,
+  sourceFileName: string | null,
+): Record<string, unknown> {
+  return {
+    source: 'ds01_intake_tab_live_seed',
+    intake_kind: 'ds01_intake_scaffold',
+    source_file_name: sourceFileName,
+    source_provenance: bundle.sourceProvenance,
+    package_shell: {
+      family_code: bundle.familyCode,
+      package_version: bundle.packageVersion,
+      package_title: bundle.packageTitle,
+      domain_type: bundle.domainType,
+      projection_scope: bundle.projectionScope,
+      package_status: bundle.packageStatus,
+      package_objective: bundle.packageObjective,
+      runtime_target_after_review: bundle.runtimeTarget,
+      source_highlights: bundle.sourceHighlights,
+      risky_claims: bundle.riskyClaims,
+    },
+    knowledge_package_payload: bundle.knowledgePackagePayload,
+    knowledge_document_payloads: bundle.documents.map((document) => document.payload),
+  };
+}
+
+function buildDs01LivePackageArtifactPayload(
+  bundle: Ds01IntakeDraftBundle,
+  sourceFileName: string | null,
+): Record<string, unknown> {
+  return {
+    source: 'ds01_intake_tab_live_seed',
+    artifact_lane: 'knowledge_package_candidate',
+    source_file_name: sourceFileName,
+    source_provenance: bundle.sourceProvenance,
+    package_shell: {
+      family_code: bundle.familyCode,
+      package_version: bundle.packageVersion,
+      package_title: bundle.packageTitle,
+      domain_type: bundle.domainType,
+      projection_scope: bundle.projectionScope,
+      package_status: bundle.packageStatus,
+      runtime_target_after_review: bundle.runtimeTarget,
+    },
+    knowledge_package_payload: bundle.knowledgePackagePayload,
+    source_highlights: bundle.sourceHighlights,
+    risky_claims: bundle.riskyClaims,
+  };
+}
+
+function buildDs01LiveDocumentRunPayload(
+  bundle: Ds01IntakeDraftBundle,
+  sourceFileName: string | null,
+): Record<string, unknown> {
+  return {
+    source: 'ds01_intake_tab_live_seed',
+    artifact_lane: 'document_draft_batch',
+    source_file_name: sourceFileName,
+    source_provenance: bundle.sourceProvenance,
+    package_version: bundle.packageVersion,
+    family_code: bundle.familyCode,
+    documents: bundle.documents.map((document) => ({
+      doc_code: document.docCode,
+      title: document.title,
+      section_key: document.sectionKey,
+      payload: document.payload,
+    })),
+  };
+}
+
+function buildDs01LiveDocumentArtifactPayload(
+  bundle: Ds01IntakeDraftBundle,
+  sourceFileName: string | null,
+  document: Ds01IntakeDraftBundle['documents'][number],
+): Record<string, unknown> {
+  return {
+    source: 'ds01_intake_tab_live_seed',
+    artifact_lane: 'document_draft',
+    source_file_name: sourceFileName,
+    source_provenance: bundle.sourceProvenance,
+    package_version: bundle.packageVersion,
+    family_code: bundle.familyCode,
+    package_title: bundle.packageTitle,
+    doc_code: document.docCode,
+    section_key: document.sectionKey,
+    knowledge_document_payload: document.payload,
+  };
+}
+
+async function queueAndCompleteLiveRun(
+  client: AgentControlPlaneRpcClient,
+  options: {
+    workflowId: string;
+    parentRunId?: string | null;
+    agentKey: string;
+    inputSummary: string;
+    outputSummary: string;
+    outputPayload: Record<string, unknown>;
+    markWorkflowStatus?: AgentWorkflowStatus | null;
+    resultSummary?: string | null;
+  },
+): Promise<
+  | { ok: true; runId: string }
+  | { ok: false; message: string }
+> {
+  const queueResponse = await client.rpc('queue_agent_run', {
+    p_workflow_id: options.workflowId,
+    p_agent_key: options.agentKey,
+    p_input_summary: options.inputSummary,
+    p_input_payload: options.outputPayload,
+    p_parent_run_id: options.parentRunId ?? null,
+    p_model_name: null,
+  });
+
+  if (queueResponse.error) {
+    return {
+      ok: false,
+      message: `queue_agent_run failed: ${normalizeAgentControlPlaneBackendError(queueResponse.error)}`,
+    };
+  }
+
+  const queuedRunId = normalizeRpcUuid(queueResponse.data);
+  if (queuedRunId === null) {
+    return {
+      ok: false,
+      message: 'RPC queue_agent_run ไม่ส่ง run id กลับมา',
+    };
+  }
+
+  const completeResponse = await client.rpc('complete_agent_run', {
+    p_run_id: queuedRunId,
+    p_run_status: 'succeeded',
+    p_output_summary: options.outputSummary,
+    p_output_payload: options.outputPayload,
+    p_error_summary: null,
+    p_mark_workflow_status: options.markWorkflowStatus ?? null,
+    p_result_summary: options.resultSummary ?? null,
+  });
+
+  if (completeResponse.error) {
+    return {
+      ok: false,
+      message: `complete_agent_run failed: ${normalizeAgentControlPlaneBackendError(completeResponse.error)}`,
+    };
+  }
+
+  const completedRunId = normalizeRpcUuid(completeResponse.data);
+  if (completedRunId === null) {
+    return {
+      ok: false,
+      message: 'RPC complete_agent_run ไม่ส่ง run id กลับมา',
+    };
+  }
+
+  return {
+    ok: true,
+    runId: completedRunId,
+  };
+}
+
+async function registerLiveArtifact(
+  client: AgentControlPlaneRpcClient,
+  options: {
+    workflowId: string;
+    runId: string;
+    artifactType: AgentArtifactType;
+    artifactTitle: string;
+    artifactPayload: Record<string, unknown>;
+  },
+): Promise<
+  | { ok: true; artifactId: string }
+  | { ok: false; message: string }
+> {
+  const registerResponse = await client.rpc('register_agent_artifact', {
+    p_workflow_id: options.workflowId,
+    p_run_id: options.runId,
+    p_artifact_type: options.artifactType,
+    p_artifact_title: options.artifactTitle,
+    p_artifact_payload: options.artifactPayload,
+    p_linked_entity_type: null,
+    p_linked_entity_id: null,
+    p_artifact_uri: null,
+    p_artifact_status: 'attached',
+  });
+
+  if (registerResponse.error) {
+    return {
+      ok: false,
+      message: `register_agent_artifact failed: ${normalizeAgentControlPlaneBackendError(registerResponse.error)}`,
+    };
+  }
+
+  const artifactId = normalizeRpcUuid(registerResponse.data);
+  if (artifactId === null) {
+    return {
+      ok: false,
+      message: 'RPC register_agent_artifact ไม่ส่ง artifact id กลับมา',
+    };
+  }
+
+  return {
+    ok: true,
+    artifactId,
   };
 }
 
@@ -1000,7 +1246,7 @@ export async function startAgentControlPlaneLiveWorkflow(
     input: AgentControlPlaneLiveStartInput;
   },
 ): Promise<AgentControlPlaneLiveActionResult> {
-  const client = options.client ?? getSupabaseClient();
+  const client = resolveAgentControlPlaneRpcClient(options.client);
   if (client === null) {
     return {
       ok: false,
@@ -1052,13 +1298,213 @@ export async function startAgentControlPlaneLiveWorkflow(
   };
 }
 
+export async function seedDs01IntakeLiveWorkflow(
+  options: {
+    client?: AgentControlPlaneRpcClient | null;
+    input: SeedDs01IntakeLiveWorkflowInput;
+  },
+): Promise<SeedDs01IntakeLiveWorkflowResult> {
+  const client = resolveAgentControlPlaneRpcClient(options.client);
+  if (client === null) {
+    return {
+      ok: false,
+      workflowId: null,
+      workflowCode: null,
+      artifactCount: 0,
+      packageArtifactId: null,
+      documentArtifactIds: [],
+      handoffId: null,
+      message: 'Supabase client ยังไม่พร้อมสำหรับ live DS-01 intake handoff',
+    };
+  }
+
+  const template = getWorkflowTemplateByType('prompt_package_intake');
+  const packageStep = template?.steps[0];
+  const documentStep = template?.steps[1];
+
+  if (!template || !packageStep || !documentStep) {
+    return {
+      ok: false,
+      workflowId: null,
+      workflowCode: null,
+      artifactCount: 0,
+      packageArtifactId: null,
+      documentArtifactIds: [],
+      handoffId: null,
+      message: 'prompt_package_intake template ยังไม่พร้อมสำหรับ DS-01 live handoff',
+    };
+  }
+
+  const bundle = options.input.bundle;
+  const sourceFileName = normalizeNullableText(options.input.sourceFileName);
+  const requestSummary = `DS-01 Intake · ${bundle.packageTitle}`;
+  const sourceProvenanceSummary = buildDs01SourceProvenanceSummary(bundle.sourceProvenance);
+  const workflowResult = await startAgentControlPlaneLiveWorkflow({
+    client,
+    input: {
+      workflowType: 'prompt_package_intake',
+      requestSummary,
+      requestPayload: buildDs01LiveWorkflowRequestPayload(bundle, sourceFileName),
+      siteCode: normalizeNullableText(options.input.siteCode) ?? 'BKK-HQ-01',
+      runtimeKey: normalizeNullableText(options.input.runtimeKey) ?? 'ds01-intake-live',
+    },
+  });
+
+  if (!workflowResult.ok || workflowResult.workflowId === null || workflowResult.workflowCode === null) {
+    return {
+      ok: false,
+      workflowId: workflowResult.workflowId,
+      workflowCode: workflowResult.workflowCode,
+      artifactCount: 0,
+      packageArtifactId: null,
+      documentArtifactIds: [],
+      handoffId: null,
+      message: workflowResult.message,
+    };
+  }
+
+  const packageAgentDisplayName = getAgentDefinitionByKey(packageStep.agentKey)?.displayName ?? packageStep.agentKey;
+  const documentAgentDisplayName = getAgentDefinitionByKey(documentStep.agentKey)?.displayName ?? documentStep.agentKey;
+  const resultSummary = [
+    'Imported from DS-01 Intake Workspace',
+    sourceProvenanceSummary.length > 0 ? `(${sourceProvenanceSummary.join(' | ')})` : null,
+    `with ${bundle.documents.length + 1} artifacts awaiting review`,
+  ].filter((part): part is string => Boolean(part)).join(' ');
+
+  const packageRunPayload = buildDs01LivePackageArtifactPayload(bundle, sourceFileName);
+  const packageRunResult = await queueAndCompleteLiveRun(client, {
+    workflowId: workflowResult.workflowId,
+    agentKey: packageStep.agentKey,
+    inputSummary: packageStep.objective,
+    outputSummary: packageStep.output,
+    outputPayload: packageRunPayload,
+  });
+
+  if (packageRunResult.ok === false) {
+    return {
+      ok: false,
+      workflowId: workflowResult.workflowId,
+      workflowCode: workflowResult.workflowCode,
+      artifactCount: 0,
+      packageArtifactId: null,
+      documentArtifactIds: [],
+      handoffId: null,
+      message: `Started live workflow ${workflowResult.workflowCode} but ${packageRunResult.message}`,
+    };
+  }
+
+  const packageArtifactResult = await registerLiveArtifact(client, {
+    workflowId: workflowResult.workflowId,
+    runId: packageRunResult.runId,
+    artifactType: 'knowledge_package_candidate',
+    artifactTitle: `${packageAgentDisplayName} · knowledge_package_candidate`,
+    artifactPayload: packageRunPayload,
+  });
+
+  if (packageArtifactResult.ok === false) {
+    return {
+      ok: false,
+      workflowId: workflowResult.workflowId,
+      workflowCode: workflowResult.workflowCode,
+      artifactCount: 0,
+      packageArtifactId: null,
+      documentArtifactIds: [],
+      handoffId: null,
+      message: `Started live workflow ${workflowResult.workflowCode} but ${packageArtifactResult.message}`,
+    };
+  }
+
+  const documentRunPayload = buildDs01LiveDocumentRunPayload(bundle, sourceFileName);
+  const documentRunResult = await queueAndCompleteLiveRun(client, {
+    workflowId: workflowResult.workflowId,
+    parentRunId: packageRunResult.runId,
+    agentKey: documentStep.agentKey,
+    inputSummary: `${documentStep.objective} (${bundle.documents.length} docs)`,
+    outputSummary: documentStep.output,
+    outputPayload: documentRunPayload,
+    markWorkflowStatus: 'awaiting_review',
+    resultSummary,
+  });
+
+  if (documentRunResult.ok === false) {
+    return {
+      ok: false,
+      workflowId: workflowResult.workflowId,
+      workflowCode: workflowResult.workflowCode,
+      artifactCount: 1,
+      packageArtifactId: packageArtifactResult.artifactId,
+      documentArtifactIds: [],
+      handoffId: null,
+      message: `Seeded package lane for ${workflowResult.workflowCode} but ${documentRunResult.message}`,
+    };
+  }
+
+  const documentArtifactIds: string[] = [];
+  for (const document of bundle.documents) {
+    const documentArtifactResult = await registerLiveArtifact(client, {
+      workflowId: workflowResult.workflowId,
+      runId: documentRunResult.runId,
+      artifactType: 'document_draft',
+      artifactTitle: `${documentAgentDisplayName} · ${document.docCode} document_draft`,
+      artifactPayload: buildDs01LiveDocumentArtifactPayload(bundle, sourceFileName, document),
+    });
+
+    if (documentArtifactResult.ok === false) {
+      return {
+        ok: false,
+        workflowId: workflowResult.workflowId,
+        workflowCode: workflowResult.workflowCode,
+        artifactCount: 1 + documentArtifactIds.length,
+        packageArtifactId: packageArtifactResult.artifactId,
+        documentArtifactIds,
+        handoffId: null,
+        message: `Seeded workflow ${workflowResult.workflowCode} partially but ${documentArtifactResult.message}`,
+      };
+    }
+
+    documentArtifactIds.push(documentArtifactResult.artifactId);
+  }
+
+  let handoffId: string | null = null;
+  let handoffWarning = '';
+  const handoffResponse = await client.rpc('resolve_agent_handoff', {
+    p_workflow_id: workflowResult.workflowId,
+    p_from_run_id: packageRunResult.runId,
+    p_to_agent_key: documentStep.agentKey,
+    p_handoff_reason: 'ส่งต่อ package shell ไป document drafting lane ของ DS-01 Intake Workspace',
+    p_handoff_payload: documentRunPayload,
+    p_handoff_status: 'accepted',
+    p_accepted_run_id: documentRunResult.runId,
+  });
+
+  if (handoffResponse.error) {
+    handoffWarning = ` handoff log skipped: ${normalizeAgentControlPlaneBackendError(handoffResponse.error)}`;
+  } else {
+    handoffId = normalizeRpcUuid(handoffResponse.data);
+    if (handoffId === null) {
+      handoffWarning = ' handoff log skipped: RPC resolve_agent_handoff ไม่ส่ง handoff id กลับมา';
+    }
+  }
+
+  return {
+    ok: true,
+    workflowId: workflowResult.workflowId,
+    workflowCode: workflowResult.workflowCode,
+    artifactCount: 1 + documentArtifactIds.length,
+    packageArtifactId: packageArtifactResult.artifactId,
+    documentArtifactIds,
+    handoffId,
+    message: `Seeded live DS-01 workflow ${workflowResult.workflowCode} with ${1 + documentArtifactIds.length} artifacts awaiting review${handoffWarning}`,
+  };
+}
+
 export async function advanceAgentControlPlaneLiveWorkflow(
   options: {
     client?: AgentControlPlaneRpcClient | null;
     workflow: AgentControlPlaneLiveWorkflowSummary;
   },
 ): Promise<AgentControlPlaneLiveAdvanceResult> {
-  const client = options.client ?? getSupabaseClient();
+  const client = resolveAgentControlPlaneRpcClient(options.client);
   if (client === null) {
     return {
       ok: false,
@@ -1231,7 +1677,7 @@ export async function reviewAgentControlPlaneLiveArtifact(
     input: AgentControlPlaneLiveReviewInput;
   },
 ): Promise<AgentControlPlaneLiveReviewResult> {
-  const client = options.client ?? getSupabaseClient();
+  const client = resolveAgentControlPlaneRpcClient(options.client);
   if (client === null) {
     return {
       ok: false,
@@ -1288,7 +1734,7 @@ export async function promoteAgentControlPlaneLiveArtifact(
     input: AgentControlPlaneLivePromotionInput;
   },
 ): Promise<AgentControlPlaneLivePromotionResult> {
-  const client = options.client ?? getSupabaseClient();
+  const client = resolveAgentControlPlaneRpcClient(options.client);
   if (client === null) {
     return {
       ok: false,

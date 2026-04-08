@@ -1,34 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  configData as initialConfigData,
-  expenseData as initialExpenseData,
-  inventoryData as initialInventoryData,
-  masterSauceData as initialMasterSauceData,
-  purchaseData as initialPurchaseData,
-  salesRecordData as initialSalesRecordData,
-} from '../../data/appConfig';
-import {
-  ingredientsData as initialIngredientsData,
-  menuData as initialMenuData,
-  recipeData as initialRecipeData,
-} from '../../data/catalogData';
+  clearPersistedAppCollections,
+  createSeedAppCollections,
+  loadAppCollectionsState,
+  syncAppCollectionsState,
+  type AppCollectionsStorageState,
+} from '../../data/appCollectionsStore';
 import type { AppDataPatch } from '../../utils/appDataCrud';
-import { normalizeLocalIngredient } from '../../utils/ingredientCatalog';
 import type { IngredientRow } from '../../types';
 
-const createInitialIngredientRows = () =>
-  initialIngredientsData.map((row) => normalizeLocalIngredient(row, initialRecipeData));
-
 export function useAppCollectionsState() {
-  const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>(createInitialIngredientRows);
-  const [inventoryRows, setInventoryRows] = useState(initialInventoryData);
-  const [purchaseRows, setPurchaseRows] = useState(initialPurchaseData);
-  const [menuRows, setMenuRows] = useState(initialMenuData);
-  const [recipeRows, setRecipeRows] = useState(initialRecipeData);
-  const [masterSauceRows, setMasterSauceRows] = useState(initialMasterSauceData);
-  const [salesRows, setSalesRows] = useState(initialSalesRecordData);
-  const [expenseRows, setExpenseRows] = useState(initialExpenseData);
-  const [configRows, setConfigRows] = useState(initialConfigData);
+  const seedCollectionsRef = useRef(createSeedAppCollections());
+  const initialLoadRef = useRef(loadAppCollectionsState(seedCollectionsRef.current));
+  const hasMountedRef = useRef(false);
+
+  const [persistenceState, setPersistenceState] = useState<AppCollectionsStorageState>({
+    source: initialLoadRef.current.source,
+    savedAt: initialLoadRef.current.savedAt,
+  });
+  const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>(initialLoadRef.current.collections.ingredientRows);
+  const [inventoryRows, setInventoryRows] = useState(initialLoadRef.current.collections.inventoryRows);
+  const [purchaseRows, setPurchaseRows] = useState(initialLoadRef.current.collections.purchaseRows);
+  const [menuRows, setMenuRows] = useState(initialLoadRef.current.collections.menuRows);
+  const [recipeRows, setRecipeRows] = useState(initialLoadRef.current.collections.recipeRows);
+  const [masterSauceRows, setMasterSauceRows] = useState(initialLoadRef.current.collections.masterSauceRows);
+  const [salesRows, setSalesRows] = useState(initialLoadRef.current.collections.salesRows);
+  const [expenseRows, setExpenseRows] = useState(initialLoadRef.current.collections.expenseRows);
+  const [configRows, setConfigRows] = useState(initialLoadRef.current.collections.configRows);
 
   const collections = {
     ingredientRows,
@@ -54,6 +52,46 @@ export function useAppCollectionsState() {
     if (patch.configRows) setConfigRows(patch.configRows);
   };
 
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
+    const nextPersistenceState = syncAppCollectionsState(collections, seedCollectionsRef.current);
+    setPersistenceState((currentState) => (
+      currentState.source === nextPersistenceState.source && currentState.savedAt === nextPersistenceState.savedAt
+        ? currentState
+        : nextPersistenceState
+    ));
+  }, [
+    ingredientRows,
+    inventoryRows,
+    purchaseRows,
+    menuRows,
+    recipeRows,
+    masterSauceRows,
+    salesRows,
+    expenseRows,
+    configRows,
+  ]);
+
+  const restoreSeedCollections = () => {
+    const seedCollections = createSeedAppCollections();
+    seedCollectionsRef.current = seedCollections;
+    clearPersistedAppCollections();
+    setIngredientRows(seedCollections.ingredientRows);
+    setInventoryRows(seedCollections.inventoryRows);
+    setPurchaseRows(seedCollections.purchaseRows);
+    setMenuRows(seedCollections.menuRows);
+    setRecipeRows(seedCollections.recipeRows);
+    setMasterSauceRows(seedCollections.masterSauceRows);
+    setSalesRows(seedCollections.salesRows);
+    setExpenseRows(seedCollections.expenseRows);
+    setConfigRows(seedCollections.configRows);
+    setPersistenceState({ source: 'seed', savedAt: null });
+  };
+
   return {
     collections,
     ingredientRows,
@@ -66,6 +104,8 @@ export function useAppCollectionsState() {
     salesRows,
     expenseRows,
     configRows,
+    persistenceState,
+    restoreSeedCollections,
     applyPatch,
   };
 }

@@ -16,6 +16,8 @@ export function useAppDataManager(activeTab: string) {
     salesRows,
     expenseRows,
     configRows,
+    persistenceState,
+    restoreSeedCollections,
     applyPatch,
   } = useAppCollectionsState();
 
@@ -63,6 +65,7 @@ export function useAppDataManager(activeTab: string) {
   };
 
   return {
+    collections,
     isModalOpen,
     deleteConfirmIdx,
     editRowIdx,
@@ -77,6 +80,9 @@ export function useAppDataManager(activeTab: string) {
     salesRows,
     expenseRows,
     configRows,
+    persistenceState,
+    restoreSeedCollections,
+    applyPatch,
     openCreateModal,
     openEditModal,
     closeModal,

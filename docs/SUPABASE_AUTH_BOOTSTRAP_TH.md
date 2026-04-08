@@ -173,9 +173,18 @@ npm run supabase:bootstrap-auth-users
 1. `SUPABASE_SECRET_KEY` หรือ `SUPABASE_SERVICE_ROLE_KEY`
 2. `SUPABASE_BOOTSTRAP_USER_PASSWORD`
 3. `SUPABASE_BOOTSTRAP_SITE_CODE` (optional, default `BKK-SILOM-01`)
-4. `SUPABASE_BOOTSTRAP_MARKET_SCOPE` (optional, default `th`)
+4. `SUPABASE_BOOTSTRAP_GOVERNANCE_SITE_CODE` หรือ `SUPABASE_SMOKE_GOVERNANCE_SITE_CODE` (optional, default `BKK-HQ-01`)
+5. `SUPABASE_BOOTSTRAP_MARKET_SCOPE` (optional, default `th`)
 
-script นี้จะ create หรือ update persona หลัก 5 แบบให้ตรงกับ payload templates ใน section 3 โดยใช้ email pattern ที่ผูกกับ site code ปัจจุบัน
+script นี้จะ create หรือ update pilot personas ครบตาม shared manifest กลางของ repo โดยใช้ email pattern ที่ผูกกับ branch site code ปัจจุบัน และแยก governance site code ได้ชัดเจน
+
+ถ้าต้องการ export packet ของ personas/claims ชุดเดียวกันออกมาเป็น JSON สำหรับแนบ provisioning หรือ sign-off packet ให้รัน
+
+```bash
+npm run supabase:print-auth-manifest
+```
+
+ถ้าต้องการเอาไปเขียนไฟล์ต่อทันที สามารถ redirect stdout ได้ เช่น `npm run supabase:print-auth-manifest > pilot-auth-manifest.json`
 
 บน Supabase UI รุ่นใหม่ key ที่หาเจอง่ายสุดมักอยู่ที่ `Settings > API Keys` ในส่วน `Secret keys` และใช้แทน `service_role` ได้สำหรับ script ฝั่ง server/local แบบนี้
 
@@ -185,7 +194,16 @@ script นี้จะ create หรือ update persona หลัก 5 แบ�
 npm run supabase:smoke-auth
 ```
 
-script นี้จะ sign in เป็นทั้ง 5 personas, ตรวจ `app_metadata`, เรียก helper RPC สำคัญ, และยืนยันว่า role/site/capability gates ยังตรงกับ contract ปัจจุบันโดยไม่ mutate release state
+script นี้จะ sign in เป็นทุก persona ที่อยู่ใน shared manifest กลางปัจจุบัน, ตรวจ `app_metadata`, เรียก helper RPC สำคัญ, และยืนยันว่า role/site/capability/review gates ยังตรงกับ contract ปัจจุบัน
+โดย smoke จะ reuse shared manifest กลางเดียวกับ bootstrap เพื่อให้ email pattern และ claims ไม่ drift กันระหว่าง provisioning กับ validation
+
+ถ้ามี `SUPABASE_SECRET_KEY` หรือ `SUPABASE_SERVICE_ROLE_KEY` อยู่ด้วย script จะ seed fixture ชั่วคราวสำหรับ `knowledge_packages`, `review_tasks`, `production_batches`, `operational_override_requests`, `training_verifications`, `station_certifications`, และ `dispatch_handover_events` แล้วตรวจ RLS row visibility ของ branch เทียบ governance เพิ่ม ก่อน cleanup fixture ทิ้งอัตโนมัติเมื่อจบ run
+
+ถ้าต้องการเก็บผล smoke เป็น JSON report สำหรับ sign-off packet ให้ใช้ `--report-file=...` หรือกำหนด `SUPABASE_AUTH_SMOKE_REPORT_PATH` ใน env เช่น
+
+```bash
+npm run supabase:smoke-auth -- --report-file artifacts/auth-smoke-summary.json
+```
 
 ถ้าต้องการทดสอบ control-plane แบบมี live rows จริงเพิ่มอีกขั้น สามารถรัน
 
@@ -351,18 +369,21 @@ manual check ขั้นต่ำ
 ถือว่า auth bootstrap ผ่านเมื่อครบทุกข้อ
 
 1. app ใช้ Supabase config จาก `.env` ได้จริง
-2. persona หลักอย่างน้อย 4 แบบถูก create พร้อม `app_metadata` ถูกต้อง
+2. personas ที่ rollout ต้องใช้จริงถูก create/update พร้อม `app_metadata` ถูกต้อง และอย่างน้อย critical smoke subset ผ่านครบ
 3. helper functions อ่าน claims ได้ตรงกับ payload ที่ seed
 4. release authority gates block/pass ถูก role
 5. market scope helper อ่านค่าได้จริง
 6. dispatch handover capability gate block/pass ถูก role และ site
 7. AIAgentControlTab sign in / sign out กับ Supabase session ทำงาน
 8. frontend claim parser ไม่ drift จาก claim contract ใน DB/docs
+9. auth manifest packet ที่ export จาก repo ตรงกับ users ที่ bootstrap จริง
+10. เมื่อมี admin key, live RLS rehearsal ของ knowledge/review/batch/override rows pass และ cleanup fixture สำเร็จ
+11. ถ้าใช้ report path, ได้ JSON summary สำหรับแนบ evidence packet กลับมาครบ
 
 ## 8. Residual Gaps หลังจบ runbook นี้
 
 1. runbook นี้ยังไม่สร้าง custom access token hook ให้โดยตรง เพราะขึ้นกับการตั้งค่า Supabase project จริงนอก repo
-2. การ provision user และ update `app_metadata` ยังต้องใช้ dashboard หรือ admin script ภายนอก
+2. การ provision user และ update `app_metadata` จาก repo ทำได้แล้ว แต่ยังต้องมี admin key ของ Supabase project จริงและ environment variables ที่ถูกต้อง
 3. live RLS rehearsal สำหรับ rollback, phase-2, และ phase-2b ต้องทำต่อแยกจาก bootstrap pack นี้
 4. automated end-to-end auth test กับ Supabase จริงยังไม่มีใน repo ตอนนี้
 
@@ -374,3 +395,4 @@ manual check ขั้นต่ำ
 4. [src/data/accessControl.ts](src/data/accessControl.ts)
 5. [src/components/tabs/AIAgentControlTab.auth.test.tsx](src/components/tabs/AIAgentControlTab.auth.test.tsx)
 6. [.env.example](.env.example)
+7. [scripts/lib/pilotAuthPersonas.mjs](scripts/lib/pilotAuthPersonas.mjs)

@@ -2,10 +2,11 @@
  * @license SPDX-License-Identifier: Apache-2.0
  * โคตรไทย 2 — Master PDI · ERP
  */
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { AppContent } from './components/layout/AppContent';
 import { AppHeader } from './components/layout/AppHeader';
 import { AppSidebar } from './components/layout/AppSidebar';
+import { AppCollectionsPreviewModal } from './components/ui/AppCollectionsPreviewModal';
 import { SupplierSyncNotice } from './components/ui/SupplierSyncNotice';
 import { useAppController } from './hooks/useAppController';
 import { LazyAppRecordModal } from './utils/lazyUi';
@@ -36,30 +37,60 @@ function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
 }
 
 export default function App() {
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const {
     activeTab,
     sidebarProps,
     headerProps,
     supplierSyncNoticeProps,
     appContentProps,
+    snapshotPreviewModalProps,
     modalProps,
   } = useAppController();
 
+  useEffect(() => {
+    setIsMobileSidebarOpen(false);
+  }, [activeTab]);
+
+  const handleSelectTab = (tabId: string) => {
+    sidebarProps.onSelectTab(tabId);
+    setIsMobileSidebarOpen(false);
+  };
+
   // ── LAYOUT ──────────────────────────────────────────────────
   return (
-    <div className="flex h-screen bg-[#F8F9F5] overflow-hidden">
+    <div className="min-h-screen bg-[#F8F9F5] lg:flex lg:h-screen lg:overflow-hidden">
 
-      <AppSidebar {...sidebarProps} />
+      {isMobileSidebarOpen ? (
+        <button
+          type="button"
+          aria-label="ปิดเมนูนำทาง"
+          onClick={() => setIsMobileSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-stone-950/35 backdrop-blur-[2px] lg:hidden"
+        />
+      ) : null}
+
+      <AppSidebar
+        {...sidebarProps}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        isMobileOpen={isMobileSidebarOpen}
+        onRequestClose={() => setIsMobileSidebarOpen(false)}
+      />
 
       {/* Main */}
-      <main className="flex-1 flex flex-col h-screen relative overflow-hidden">
+      <main className="relative flex min-h-screen min-w-0 flex-1 flex-col overflow-hidden lg:h-screen">
         {/* Ambient blur */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-green-100/30 rounded-full blur-[120px] -z-10 -mr-40 -mt-40 pointer-events-none"/>
 
-        <AppHeader {...headerProps} />
+        <AppHeader
+          {...headerProps}
+          isMobileSidebarOpen={isMobileSidebarOpen}
+          onToggleSidebar={() => setIsMobileSidebarOpen((currentState) => !currentState)}
+        />
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-10 py-8 custom-scrollbar">
+        <div className="custom-scrollbar flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-10 lg:py-8">
           <SupplierSyncNotice {...supplierSyncNoticeProps} />
           <AppContent {...appContentProps} />
         </div>
@@ -71,6 +102,8 @@ export default function App() {
           <LazyAppRecordModal {...modalProps} />
         </Suspense>
       ) : null}
+
+      <AppCollectionsPreviewModal {...snapshotPreviewModalProps} />
     </div>
   );
 }

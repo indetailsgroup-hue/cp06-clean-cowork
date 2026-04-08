@@ -20,6 +20,11 @@ import {
   normalizeAppAccessClaims,
 } from '../../data/accessControl';
 import {
+  clearPendingAgentControlPlaneWorkflowJump,
+  loadPendingAgentControlPlaneWorkflowJump,
+  type AgentControlPlaneWorkflowJump,
+} from '../../data/agentControlPlaneNavigation';
+import {
   type AgentControlPlaneLiveWorkflowSummary,
   advanceAgentControlPlaneLiveWorkflow,
   createEmptyAgentControlPlaneLiveSnapshot,
@@ -228,6 +233,12 @@ function createLiveWorkflowAnchorId(workflowCode: string): string {
   return `live-workflow-${normalizedWorkflowCode || 'unknown'}`;
 }
 
+function createLocalWorkflowAnchorId(workflowCode: string): string {
+  const normalizedWorkflowCode = workflowCode.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  return `local-workflow-${normalizedWorkflowCode || 'unknown'}`;
+}
+
 function getBackendRefreshMessageBadgeLabel(tone: BackendRefreshMessage['tone']): string {
   return tone === 'success'
     ? 'refresh_ok'
@@ -308,8 +319,8 @@ export function AIAgentControlTab() {
   const [showSmokeValidationWorkflows, setShowSmokeValidationWorkflows] = useState(true);
   const [backendRefreshedAt, setBackendRefreshedAt] = useState<string | null>(null);
   const [backendRefreshMessage, setBackendRefreshMessage] = useState<BackendRefreshMessage | null>(null);
-  const [pendingWorkflowJumpCode, setPendingWorkflowJumpCode] = useState<string | null>(null);
-  const [highlightedWorkflowCode, setHighlightedWorkflowCode] = useState<string | null>(null);
+  const [pendingWorkflowJump, setPendingWorkflowJump] = useState<AgentControlPlaneWorkflowJump | null>(() => loadPendingAgentControlPlaneWorkflowJump());
+  const [highlightedWorkflowJump, setHighlightedWorkflowJump] = useState<AgentControlPlaneWorkflowJump | null>(null);
 
   const selectedWorkflow = getWorkflowTemplateByType(selectedWorkflowType) ?? AGENT_WORKFLOW_TEMPLATES[0];
   const stats = getAgentRegistryStats();
@@ -507,7 +518,7 @@ export function AIAgentControlTab() {
       setShowSmokeValidationWorkflows(true);
     }
 
-    setPendingWorkflowJumpCode(workflowCode);
+    setPendingWorkflowJump({ scope: 'live', workflowCode });
   };
 
   const buildLivePromotionPayloadDefaults = (
@@ -914,16 +925,22 @@ export function AIAgentControlTab() {
         : 'neutral';
 
   useEffect(() => {
-    if (!pendingWorkflowJumpCode) {
+    if (!pendingWorkflowJump) {
       return;
     }
 
-    const targetWorkflow = visibleLiveWorkflows.find((workflow) => workflow.workflowCode === pendingWorkflowJumpCode);
+    const targetWorkflow = pendingWorkflowJump.scope === 'live'
+      ? visibleLiveWorkflows.find((workflow) => workflow.workflowCode === pendingWorkflowJump.workflowCode)
+      : simulatedWorkflows.find((workflow) => workflow.workflowCode === pendingWorkflowJump.workflowCode);
     if (!targetWorkflow) {
       return;
     }
 
-    const targetElement = document.getElementById(createLiveWorkflowAnchorId(targetWorkflow.workflowCode));
+    const targetElement = document.getElementById(
+      pendingWorkflowJump.scope === 'live'
+        ? createLiveWorkflowAnchorId(targetWorkflow.workflowCode)
+        : createLocalWorkflowAnchorId(targetWorkflow.workflowCode),
+    );
     if (!targetElement) {
       return;
     }
@@ -935,39 +952,48 @@ export function AIAgentControlTab() {
       targetElement.focus();
     }
 
-    setHighlightedWorkflowCode(targetWorkflow.workflowCode);
-    setPendingWorkflowJumpCode(null);
-  }, [pendingWorkflowJumpCode, visibleLiveWorkflows]);
+    setHighlightedWorkflowJump(pendingWorkflowJump);
+    setPendingWorkflowJump(null);
+    clearPendingAgentControlPlaneWorkflowJump();
+  }, [pendingWorkflowJump, simulatedWorkflows, visibleLiveWorkflows]);
 
   useEffect(() => {
-    if (!highlightedWorkflowCode) {
+    if (!highlightedWorkflowJump) {
       return;
     }
 
     const timeoutId = window.setTimeout(() => {
-      setHighlightedWorkflowCode((currentWorkflowCode) => (currentWorkflowCode === highlightedWorkflowCode ? null : currentWorkflowCode));
+      setHighlightedWorkflowJump((currentJump) => {
+        if (!currentJump) {
+          return null;
+        }
+
+        return currentJump.scope === highlightedWorkflowJump.scope && currentJump.workflowCode === highlightedWorkflowJump.workflowCode
+          ? null
+          : currentJump;
+      });
     }, 1800);
 
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [highlightedWorkflowCode]);
+  }, [highlightedWorkflowJump]);
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
+      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
             <div className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-700">
               AI Agents & Control Plane
             </div>
-            <h2 className="mt-4 text-3xl font-black text-stone-900">ศูนย์กลางการ route งานระหว่าง AI agents</h2>
+            <h2 className="mt-4 text-2xl font-black text-stone-900 sm:text-3xl">ศูนย์กลางการ route งานระหว่าง AI agents</h2>
             <p className="mt-3 text-sm leading-relaxed text-stone-600">
               หน้านี้สรุปว่าในระบบของเรา agent แต่ละตัวทำงานอะไร, handoff กันอย่างไร, และ control-plane
               RPC ชุดไหนที่รองรับ orchestration ระดับระบบจริง โดยยังไม่ชนกับ package/review/release truth เดิม
             </p>
           </div>
-          <div className="grid min-w-[280px] flex-1 gap-3 sm:grid-cols-2 xl:max-w-md">
+          <div className="grid w-full gap-3 sm:grid-cols-2 xl:max-w-md">
             <div className="rounded-[1.5rem] border border-stone-200 bg-stone-50 p-4">
               <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">Agents</div>
               <div className="mt-2 text-3xl font-black text-stone-900">{stats.agentCount}</div>
@@ -993,7 +1019,7 @@ export function AIAgentControlTab() {
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <section className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
+        <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">Workflow Templates</div>
@@ -1081,7 +1107,7 @@ export function AIAgentControlTab() {
           </div>
         </section>
 
-        <section className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
+        <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div className="rounded-[1.5rem] border border-stone-200 bg-stone-50 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="max-w-md">
@@ -1439,7 +1465,7 @@ export function AIAgentControlTab() {
                     const isAdvancingThisWorkflow = advancingWorkflowId === workflow.id;
                     const workflowMessage = liveWorkflowMessages[workflow.id];
                     const isSmokeWorkflow = isSmokeValidationWorkflow(workflow);
-                    const isHighlightedWorkflow = highlightedWorkflowCode === workflow.workflowCode;
+                    const isHighlightedWorkflow = highlightedWorkflowJump?.scope === 'live' && highlightedWorkflowJump.workflowCode === workflow.workflowCode;
 
                     return (
                     <div
@@ -1955,7 +1981,7 @@ export function AIAgentControlTab() {
         </section>
       </div>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
+      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
             <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">Local Workflow Simulator</div>
@@ -2002,9 +2028,20 @@ export function AIAgentControlTab() {
               const artifacts = getWorkflowArtifacts(controlPlaneState, workflow.id);
               const businessEntities = getWorkflowBusinessEntities(controlPlaneState, workflow.id);
               const canAdvanceWorkflow = canOperateSelectedProfile && workflow.workflowStatus !== 'completed';
+              const isHighlightedWorkflow = highlightedWorkflowJump?.scope === 'local' && highlightedWorkflowJump.workflowCode === workflow.workflowCode;
 
               return (
-                <article key={workflow.id} className="rounded-[1.75rem] border border-stone-200 bg-stone-50 p-5">
+                <article
+                  key={workflow.id}
+                  id={createLocalWorkflowAnchorId(workflow.workflowCode)}
+                  tabIndex={-1}
+                  className={[
+                    'rounded-[1.75rem] border bg-stone-50 p-5 outline-none transition',
+                    isHighlightedWorkflow
+                      ? 'border-emerald-300 ring-2 ring-emerald-200'
+                      : 'border-stone-200',
+                  ].join(' ')}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-400">{workflow.workflowCode}</div>
@@ -2092,6 +2129,7 @@ export function AIAgentControlTab() {
                         const eligiblePromotionTargets = getPromotionTargetsForArtifactType(artifact.artifactType);
                         const canApproveArtifact = canOperateSelectedProfile && artifact.artifactStatus === 'attached';
                         const canPromoteArtifact = canOperateSelectedProfile && artifact.artifactStatus === 'approved';
+                        const artifactPayloadKeys = Object.keys(artifact.artifactPayload);
 
                         return (
                           <div key={artifact.id} className="rounded-2xl border border-stone-200 bg-white px-4 py-3">
@@ -2104,6 +2142,27 @@ export function AIAgentControlTab() {
                             </div>
                             <div className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-stone-400">{artifact.artifactType}</div>
                             <p className="mt-2 text-sm text-stone-600">{artifact.payloadSummary}</p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {artifactPayloadKeys.length > 0 ? artifactPayloadKeys.map((payloadKey) => (
+                                <span key={payloadKey} className="rounded-full bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-600">
+                                  {payloadKey}
+                                </span>
+                              )) : (
+                                <span className="rounded-full bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-500">
+                                  empty payload
+                                </span>
+                              )}
+                            </div>
+                            {artifactPayloadKeys.length > 0 ? (
+                              <details className="mt-3 rounded-2xl border border-stone-200 bg-stone-50 px-3 py-3">
+                                <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">
+                                  Artifact Payload
+                                </summary>
+                                <pre className="mt-3 overflow-x-auto rounded-xl bg-stone-900 p-3 text-xs leading-relaxed text-stone-100">
+                                  {JSON.stringify(artifact.artifactPayload, null, 2)}
+                                </pre>
+                              </details>
+                            ) : null}
                             {artifact.linkedEntityType !== null && artifact.linkedEntityId !== null ? (
                               <div className="mt-3 rounded-2xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
                                 Promoted to: {artifact.linkedEntityType} ({artifact.linkedEntityId})
@@ -2182,7 +2241,7 @@ export function AIAgentControlTab() {
         )}
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
+      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">Agent Registry</div>
@@ -2236,7 +2295,7 @@ export function AIAgentControlTab() {
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
+      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
         <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">RPC Registry</div>
         <h3 className="mt-2 text-2xl font-black text-stone-900">control-plane entry points ที่เขียนโค้ดต่อได้ทันที</h3>
 

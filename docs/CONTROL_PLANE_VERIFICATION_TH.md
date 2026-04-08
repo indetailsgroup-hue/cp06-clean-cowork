@@ -20,6 +20,7 @@
   รัน `lint -> test:control-plane -> preflight:e2e -> e2e:control-plane -> cleanup`
 - `npm run verify:control-plane:full`
   รัน `lint -> test:control-plane -> preflight:smoke -> smoke-control-plane -> preflight:e2e -> e2e:control-plane -> cleanup`
+  ถ้าเติม `-- --report-file artifacts/control-plane-verification-summary.json` จะเขียน JSON summary สำหรับแนบ rollout packet ได้ทันที
 
 ## Env ที่ต้องมี
 
@@ -46,6 +47,14 @@ optional แต่มีประโยชน์:
 5. `npm run supabase:cleanup-control-plane-smoke -- --apply`
 
 ถ้าต้องการคำสั่งเดียว ใช้ `npm run verify:control-plane:full`
+
+ถ้าต้องการ evidence file สำหรับ sign-off packet ให้ใช้:
+
+```bash
+npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json
+```
+
+ถ้าต้องการรวม auth bootstrap, auth smoke summary, และ packet rebuild เข้ารอบเดียวกัน ให้เรียก `npm run pilot:verify-readiness` จาก README/provisioning checklist แทน โดย script นั้นจะใช้ report file นี้ต่อเป็น evidence input ของ rollout packet อัตโนมัติ
 
 ## ลำดับแนะนำสำหรับ GitHub Actions
 

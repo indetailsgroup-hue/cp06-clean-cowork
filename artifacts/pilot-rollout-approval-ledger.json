@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-04-07T18:06:17.377Z",
+  "branchSiteCode": "BKK-SILOM-01",
+  "governanceSiteCode": "BKK-HQ-01",
+  "marketScope": "th",
+  "approvals": [
+    {
+      "role": "operations",
+      "status": "approved",
+      "approvedBy": "daphdecor@gmail.com",
+      "approvedAt": "2026-04-08T08:31:18.489Z",
+      "notes": null
+    },
+    {
+      "role": "food_science",
+      "status": "approved",
+      "approvedBy": "thai3d@live.com",
+      "approvedAt": "2026-04-08T08:31:18.489Z",
+      "notes": null
+    },
+    {
+      "role": "qa_release",
+      "status": "approved",
+      "approvedBy": "suparatyanvinitchai@gmail.com",
+      "approvedAt": "2026-04-08T08:31:18.489Z",
+      "notes": null
+    },
+    {
+      "role": "branch_manager@BKK-SILOM-01",
+      "status": "approved",
+      "approvedBy": "khotrthaikhaomaan@gmail.com",
+      "approvedAt": "2026-04-08T08:31:18.489Z",
+      "notes": null
+    }
+  ],
+  "optionalApprovals": [
+    {
+      "role": "executive_owner",
+      "status": "pending",
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "ใช้เฉพาะ escalation หรือ high-risk path"
+    }
+  ],
+  "notes": [
+    "Update status to approved only after sign-off is confirmed by the named role owner.",
+    "Keep this ledger with the rollout packet so go/no-go readiness can be evaluated from one artifact set."
+  ]
+}

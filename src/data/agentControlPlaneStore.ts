@@ -12,6 +12,7 @@ import {
   type AgentWorkflowStatus,
   type AgentWorkflowTemplateType,
 } from './agentOrchestration';
+import { buildDs01SourceProvenanceSummary, type Ds01IntakeDraftBundle } from './ds01Intake';
 
 export const AGENT_CONTROL_PLANE_STORAGE_KEY = 'thai-curry-agent-control-plane';
 
@@ -60,6 +61,7 @@ export interface AgentControlPlaneArtifactRecord {
   artifactStatus: AgentArtifactStatus;
   title: string;
   payloadSummary: string;
+  artifactPayload: Record<string, unknown>;
   createdBy: string;
   createdAt: string;
   approvedBy: string | null;
@@ -95,6 +97,19 @@ type StartWorkflowSimulationArgs = {
   workflowType: AgentWorkflowTemplateType;
   requestedBy: string;
   siteCode: string | null;
+};
+
+type SeedDs01IntakeWorkflowArgs = {
+  bundle: Ds01IntakeDraftBundle;
+  requestedBy: string;
+  siteCode: string | null;
+  sourceFileName?: string | null;
+};
+
+export type SeedDs01IntakeWorkflowResult = {
+  state: AgentControlPlaneState;
+  workflow: AgentControlPlaneWorkflowRecord;
+  artifactCount: number;
 };
 
 function createRecordId(prefix: string): string {
@@ -140,7 +155,14 @@ function normalizeState(value: unknown): AgentControlPlaneState {
     workflows: isArray(value.workflows) ? value.workflows as AgentControlPlaneWorkflowRecord[] : [],
     runs: isArray(value.runs) ? value.runs as AgentControlPlaneRunRecord[] : [],
     handoffs: isArray(value.handoffs) ? value.handoffs as AgentControlPlaneHandoffRecord[] : [],
-    artifacts: isArray(value.artifacts) ? value.artifacts as AgentControlPlaneArtifactRecord[] : [],
+    artifacts: isArray(value.artifacts)
+      ? value.artifacts
+        .filter(isObjectRecord)
+        .map((artifact) => ({
+          ...artifact,
+          artifactPayload: isObjectRecord(artifact.artifactPayload) ? artifact.artifactPayload : {},
+        })) as AgentControlPlaneArtifactRecord[]
+      : [],
     businessEntities: isArray(value.businessEntities) ? value.businessEntities as AgentControlPlaneBusinessEntityRecord[] : [],
   };
 }
@@ -181,6 +203,49 @@ function getBusinessEntityDefaultStatus(target: AgentArtifactPromotionTarget): s
     case 'dispatch_handover_event_record':
       return 'prepared';
   }
+}
+
+function buildDs01LocalPackageArtifactPayload(
+  bundle: Ds01IntakeDraftBundle,
+  sourceFileName: string | null,
+): Record<string, unknown> {
+  return {
+    source: 'ds01_intake_tab_local_seed',
+    artifact_lane: 'knowledge_package_candidate',
+    source_file_name: sourceFileName,
+    source_provenance: bundle.sourceProvenance,
+    package_shell: {
+      family_code: bundle.familyCode,
+      package_version: bundle.packageVersion,
+      package_title: bundle.packageTitle,
+      domain_type: bundle.domainType,
+      projection_scope: bundle.projectionScope,
+      package_status: bundle.packageStatus,
+      runtime_target_after_review: bundle.runtimeTarget,
+    },
+    knowledge_package_payload: bundle.knowledgePackagePayload,
+    source_highlights: bundle.sourceHighlights,
+    risky_claims: bundle.riskyClaims,
+  };
+}
+
+function buildDs01LocalDocumentArtifactPayload(
+  bundle: Ds01IntakeDraftBundle,
+  sourceFileName: string | null,
+  document: Ds01IntakeDraftBundle['documents'][number],
+): Record<string, unknown> {
+  return {
+    source: 'ds01_intake_tab_local_seed',
+    artifact_lane: 'document_draft',
+    source_file_name: sourceFileName,
+    source_provenance: bundle.sourceProvenance,
+    package_version: bundle.packageVersion,
+    family_code: bundle.familyCode,
+    package_title: bundle.packageTitle,
+    doc_code: document.docCode,
+    section_key: document.sectionKey,
+    knowledge_document_payload: document.payload,
+  };
 }
 
 export function loadAgentControlPlaneState(): AgentControlPlaneState {
@@ -242,6 +307,129 @@ export function startWorkflowSimulation(
   };
 }
 
+export function seedDs01IntakeWorkflow(
+  state: AgentControlPlaneState,
+  { bundle, requestedBy, siteCode, sourceFileName = null }: SeedDs01IntakeWorkflowArgs,
+): SeedDs01IntakeWorkflowResult {
+  const template = getWorkflowTemplateByType('prompt_package_intake');
+  const packageStep = template?.steps[0];
+  const documentStep = template?.steps[1];
+  const now = new Date().toISOString();
+  const sourceProvenanceSummary = buildDs01SourceProvenanceSummary(bundle.sourceProvenance);
+  const workflowRecord: AgentControlPlaneWorkflowRecord = {
+    id: createRecordId('workflow'),
+    workflowCode: createWorkflowCode(),
+    workflowType: 'prompt_package_intake',
+    workflowStatus: 'awaiting_review',
+    title: `DS-01 Intake · ${bundle.packageTitle}`,
+    requestedBy,
+    siteCode,
+    createdAt: now,
+    startedAt: now,
+    completedAt: null,
+    resultSummary: [
+      'Imported from DS-01 Intake Workspace',
+      sourceProvenanceSummary.length > 0 ? `(${sourceProvenanceSummary.join(' | ')})` : null,
+      `with ${bundle.documents.length + 1} artifacts awaiting review`,
+    ].filter((part): part is string => Boolean(part)).join(' '),
+  };
+
+  const packageRunRecord: AgentControlPlaneRunRecord = {
+    id: createRecordId('run'),
+    workflowId: workflowRecord.id,
+    agentKey: packageStep?.agentKey ?? 'knowledge_curator',
+    runSequence: 1,
+    runStatus: 'succeeded',
+    triggeredBy: requestedBy,
+    objective: packageStep?.objective ?? 'เปิด package shell จาก DS-01 Intake Workspace',
+    outputSummary: packageStep?.output ?? 'knowledge_package_candidate',
+    startedAt: now,
+    finishedAt: now,
+  };
+
+  const documentRunRecord: AgentControlPlaneRunRecord = {
+    id: createRecordId('run'),
+    workflowId: workflowRecord.id,
+    agentKey: documentStep?.agentKey ?? 'knowledge_curator',
+    runSequence: 2,
+    runStatus: 'succeeded',
+    triggeredBy: requestedBy,
+    objective: `${documentStep?.objective ?? 'เขียน draft document ชุดแรก'} (${bundle.documents.length} docs)`,
+    outputSummary: documentStep?.output ?? 'document_draft',
+    startedAt: now,
+    finishedAt: now,
+  };
+
+  const packageArtifact: AgentControlPlaneArtifactRecord = {
+    id: createRecordId('artifact'),
+    workflowId: workflowRecord.id,
+    runId: packageRunRecord.id,
+    artifactType: 'knowledge_package_candidate',
+    artifactStatus: 'attached',
+    title: 'Knowledge Curator · knowledge_package_candidate',
+    payloadSummary: [
+      bundle.packageVersion,
+      bundle.domainType,
+      ...sourceProvenanceSummary,
+    ].filter((part): part is string => Boolean(part)).join(' | '),
+    artifactPayload: buildDs01LocalPackageArtifactPayload(bundle, sourceFileName),
+    createdBy: requestedBy,
+    createdAt: now,
+    approvedBy: null,
+    approvedAt: null,
+    promotedAt: null,
+    promotionTarget: null,
+    linkedEntityType: null,
+    linkedEntityId: null,
+  };
+
+  const documentArtifacts: AgentControlPlaneArtifactRecord[] = bundle.documents.map((document) => ({
+    id: createRecordId('artifact'),
+    workflowId: workflowRecord.id,
+    runId: documentRunRecord.id,
+    artifactType: 'document_draft',
+    artifactStatus: 'attached',
+    title: `Knowledge Curator · ${document.docCode} document_draft`,
+    payloadSummary: [
+      document.title,
+      `${document.bullets.length} sections`,
+      document.sectionKey,
+      ...sourceProvenanceSummary,
+    ].join(' | '),
+    artifactPayload: buildDs01LocalDocumentArtifactPayload(bundle, sourceFileName, document),
+    createdBy: requestedBy,
+    createdAt: now,
+    approvedBy: null,
+    approvedAt: null,
+    promotedAt: null,
+    promotionTarget: null,
+    linkedEntityType: null,
+    linkedEntityId: null,
+  }));
+
+  const handoffRecord: AgentControlPlaneHandoffRecord = {
+    id: createRecordId('handoff'),
+    workflowId: workflowRecord.id,
+    fromRunId: packageRunRecord.id,
+    toAgentKey: documentRunRecord.agentKey,
+    handoffStatus: 'accepted',
+    handoffReason: 'ส่งต่อ package shell ไป document drafting lane ของ DS-01 Intake Workspace',
+    createdAt: now,
+  };
+
+  return {
+    state: {
+      workflows: [workflowRecord, ...state.workflows],
+      runs: [packageRunRecord, documentRunRecord, ...state.runs],
+      handoffs: [handoffRecord, ...state.handoffs],
+      artifacts: [packageArtifact, ...documentArtifacts, ...state.artifacts],
+      businessEntities: state.businessEntities,
+    },
+    workflow: workflowRecord,
+    artifactCount: 1 + documentArtifacts.length,
+  };
+}
+
 export function simulateNextWorkflowStep(
   state: AgentControlPlaneState,
   workflowId: string,
@@ -294,6 +482,7 @@ export function simulateNextWorkflowStep(
     artifactStatus: 'attached',
     title: `${getAgentDefinitionByKey(nextStep.agentKey)?.displayName ?? nextStep.agentKey} · ${nextStep.output}`,
     payloadSummary: nextStep.objective,
+    artifactPayload: {},
     createdBy: triggeredBy,
     createdAt: now,
     approvedBy: null,

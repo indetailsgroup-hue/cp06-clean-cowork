@@ -614,6 +614,20 @@ runtime ที่ได้จะยังคงหน้าตาเดิมข
 - 3 เอกสาร upstream = `modules`
 - playbook ฝั่ง assembler = `branchMenus`
 
+### 11.1 Intake Pattern สำหรับ DS-01 รายสูตร / รายเมนู
+
+ถ้ามีเอกสารเชิงลึกแบบ DS-01 ต่อสูตรหรือเมนูเดี่ยวเข้ามา เช่น dossier ของ Dongpo Pork, Mango Sticky Rice, หรือ seasonal special ให้ถือว่าเป็น `draft governed knowledge` ก่อน ไม่ใช่ runtime manual โดยตรง
+
+กติกา intake ขั้นต่ำ:
+
+1. เปิด `package_families` ในโดเมน `menu_family`, `protein_line`, หรือโดเมนสินค้าใกล้เคียง แทนการยัดเข้า `CP_DATABASE` หรือ `ProductionManualBundle` ตรง ๆ
+2. แตกเอกสารเป็น `PK01` (product/formulation), `PK02` (process/thermal/CCP candidate), และ `PK03` (packaging/label/shelf-life/context)
+3. ตั้ง projection intent เริ่มต้นเป็น `reference_only`
+4. ถ้ามี claim เรื่อง pH, a_w, F0, shelf life, ROP/vacuum safety, thermal lethality, หรือ phytochemical/clinical effect ให้ลง `scientific_claims` เป็น draft claim พร้อม evidence gap แทนการ promote เป็น runtime truth
+5. ห้ามคัดลอกตัวเลขหรือ wording จาก DS-01 draft ลง local fallback data, AI SOP reference text, หรือ release projection โดยไม่ผ่าน review/release
+
+template และภาษามาตรฐานสำหรับ intake path นี้อยู่ที่ [docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md](docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md)
+
 ## 12. กติกาสำหรับ Local Override และ Manual Popup
 
 ระบบปัจจุบันมี local override สำหรับ production manual อยู่แล้ว จึงควรวางความสัมพันธ์ดังนี้:
