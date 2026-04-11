@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by scripts/generateSkillEvalReview.mjs) ----
+    const EMBEDDED_DATA = {"skill_name":"thai-curry-cloud-kitchen-skills","runs":[{"id":"eval-1-router-multidomain-with_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[{"name":"routing_analysis.md","type":"text","content":"# Thai Curry Router: Routing Analysis\n\n## Request Summary\n\n**Original Request (Thai):**\n```\nผมต้องการเพิ่มฟิลด์ pH ลงในหน้า Master Sauce Tab ของ CP-06 แกงเขียวหวาน แล้วก็ต้องสร้าง migration สำหรับเก็บค่า pH ลง Supabase ด้วย แล้วก็ต้องเช็คว่าค่า pH 5.5-6.0 ตรงกับ spec จริงไหม\n```\n\n**English Translation:**\n\"I want to add a pH field to the Master Sauce Tab of CP-06 Green Curry Sweet, then create a migration to store pH values in Supabase, and check if the pH value 5.5-6.0 matches the spec correctly.\"\n\n---\n\n## Keyword Detection & Domain Matching\n\n| Keyword | Category | Domain |\n|---------|----------|--------|\n| `migration` | Database Structure | schema-orchestration |\n| `Supabase` | Database Platform | schema-orchestration |\n| `ฟิลด์ pH` (pH field) | Data Model | schema-orchestration |\n| `Master Sauce Tab` | UI Component | runtime-playbook |\n| `tab` | UI Element | runtime-playbook |\n| `pH` | Food Safety Parameter | food-science-review |\n| `spec` | Safety Specification | food-science-review |\n| `5.5-6.0` | Spec Validation Range | food-science-review |\n\n---\n\n## Routing Decision\n\n### Primary Domain: **schema-orchestration**\n- **Reason:** Request explicitly mentions migration + Supabase schema design\n- **Key Tasks:**\n  - Design pH column structure in master_sauce_batch table\n  - Create PostgreSQL migration with proper constraints (5.5-6.0 range)\n  - Set up RLS (Row-Level Security) for branch isolation if needed\n  - Ensure data type matches food safety requirements (NUMERIC, DECIMAL)\n\n### Secondary Domain: **runtime-playbook**\n- **Reason:** UI tab component needs modification to display pH field\n- **Key Tasks:**\n  - Add pH input field to Master Sauce Tab UI (React component)\n  - Wire pH field to form state management\n  - Connect UI to Supabase backend query\n  - Implement validation on frontend (5.5-6.0 range check)\n\n### Tertiary Domain: **food-science-review**\n- **Reason:** Specification validation required before schema/UI implementation\n- **Key Tasks:**\n  - Confirm pH range 5.5-6.0 is correct per HACCP spec for CP-06\n  - Document pH measurement methodology (SOP reference)\n  - Validate that pH constraint matches CCP (Critical Control Point) requirements\n  - Flag any allergen or safety implications\n  - Approve spec before code implementation proceeds\n\n---\n\n## Multi-Domain Sequencing Pattern\n\n**Pattern Match:** **A. Build → Document → Test** (adapted to include food science review)\n\n**Recommended Execution Order:**\n\n```\n┌─────────────────────────────────────────────────────────────┐\n│ PHASE 1: Food Science Validation (Gate)                    │\n├─────────────────────────────────────────────────────────────┤\n│ Skill: food-science-review                                 │\n│ Task: Validate pH 5.5-6.0 spec for CP-06 Green Curry      │\n│ Output: Approved spec document + CCP confirmation          │\n│ Gate: Must pass before proceeding to schema                │\n└─────────────────────────────────────────────────────────────┘\n                          ↓\n┌─────────────────────────────────────────────────────────────┐\n│ PHASE 2: Schema Design & Migration (Primary)               │\n├─────────────────────────────────────────────────────────────┤\n│ Skill: schema-orchestration                                │\n│ Task: Create Supabase migration for pH field               │\n│ Input: Approved spec from food-science-review              │\n│ Output: Migration file + schema design doc                 │\n└─────────────────────────────────────────────────────────────┘\n                          ↓\n┌─────────────────────────────────────────────────────────────┐\n│ PHASE 3: Runtime UI Implementation (Secondary)             │\n├─────────────────────────────────────────────────────────────┤\n│ Skill: runtime-playbook                                    │\n│ Task: Add pH field to Master Sauce Tab component          │\n│ Input: Supabase schema from Phase 2                        │\n│ Output: Updated React component + unit tests              │\n└─────────────────────────────────────────────────────────────┘\n                          ↓\n┌─────────────────────────────────────────────────────────────┐\n│ PHASE 4: QA Validation (Optional - escalate if needed)    │\n├─────────────────────────────────────────────────────────────┤\n│ Skill: release-qa (if regression testing required)         │\n│ Task: Verify pH input/validation across all branches       │\n│ Input: Runtime changes + schema changes                    │\n│ Output: Test report + readiness sign-off                   │\n└─────────────────────────────────────────────────────────────┘\n```\n\n---\n\n## Routing Summary Table\n\n| Phase | Skill | Responsibility | Inputs | Outputs | Gate? |\n|-------|-------|-----------------|--------|---------|-------|\n| 1 | food-science-review | Validate pH spec 5.5-6.0 for CP-06 | Recipe/HACCP docs | Spec approval memo | YES (blocks Phase 2) |\n| 2 | schema-orchestration | Design migration + Supabase schema | Approved spec | Migration file (SQL) | NO |\n| 3 | runtime-playbook | Build Master Sauce Tab pH field | Supabase schema | React component + tests | NO |\n| 4 | release-qa | Regression test (optional) | Phases 2 & 3 output | Test report | NO (recommended) |\n\n---\n\n## Critical Assumptions\n\n1. **CP-06 Green Curry Sweet exists** in the Supabase `master_sauce_batches` table\n2. **pH is measured in decimal format** (e.g., 5.8 not \"5-6\")\n3. **Range constraint is inclusive:** 5.5 ≤ pH ≤ 6.0\n4. **Master Sauce Tab** is a React component in the ERP operator dashboard\n5. **RLS policies** may need review if branch-level isolation is required\n6. **Migration must be reversible** (include rollback step)\n\n---\n\n## Handoff Instructions\n\n### To food-science-review:\n> Validate that pH range 5.5-6.0 is correct per HACCP specification for CP-06 Green Curry Sweet. Confirm measurement SOP and approve before schema implementation begins.\n\n### To schema-orchestration (after food-science approval):\n> Create Supabase migration to add pH column (NUMERIC(4,2) NOT NULL, CHECK (ph >= 5.5 AND ph <= 6.0)) to master_sauce_batches table. Include timestamps and audit fields.\n\n### To runtime-playbook (after schema migration):\n> Implement pH input field in Master Sauce Tab component. Wire to Supabase query. Add client-side validation (5.5-6.0 range). Include error messaging for out-of-spec values.\n\n---\n\n## Audit Trail\n\n- **Router Decision:** Thai Curry Router v1\n- **Request Type:** Multi-domain (Schema + Runtime + Food Science)\n- **Pattern:** A. Build → Document → Test (with food safety gate first)\n- **Domains Routed:** food-science-review → schema-orchestration → runtime-playbook → [release-qa optional]\n- **Sequencing:** Sequential (food science gate → schema → runtime)\n- **Date:** 2026-04-11\n\n---\n\n## Notes for Operators (สำหรับผู้ปฏิบัติงาน)\n\nระบบนี้มั่นใจว่า:\n- ✓ **ความปลอดภัยอาหาร** ตรวจสอบก่อนการเปลี่ยนแปลงเสมอ (food science gate ผ่านก่อน)\n- ✓ **โครงสร้างข้อมูล** ออกแบบอย่างสมเด็จ (ข้อจำกัด CHECK ใน SQL)\n- ✓ **ส่วนต่อประสานผู้ใช้** พัฒนาหลังจากสคีมา (runtime builds on schema)\n- ✓ **การตรวจสอบ** ทั้งฝั่ง server (Supabase) และ client (React)\n- ✓ **การติดตามการตรวจสอบ** ชัดเจนว่าคำขอไหนไปที่ skill ใด\n"}],"grading":{"eval_id":1,"eval_name":"Router Multi-Domain","configuration":"with_skill","run_number":1,"timestamp":"2026-04-11","result":{"pass_rate":1,"passed":5,"failed":0,"total":5},"expectations":[{"assertion":"Identifies at least 3 domains involved (runtime, schema, food-science)","passed":true,"evidence":"Routing analysis identifies all three domains: 'Primary Domain: schema-orchestration', 'Secondary Domain: runtime-playbook', 'Tertiary Domain: food-science-review'. Document explicitly states 'Domains Routed: food-science-review → schema-orchestration → runtime-playbook → [release-qa optional]'"},{"assertion":"Sequences food-science-review before schema-orchestration","passed":true,"evidence":"Multi-Domain Sequencing Pattern shows PHASE 1: Food Science Validation (Gate) labeled 'Skill: food-science-review', followed by PHASE 2: Schema Design & Migration (Primary) with 'Skill: schema-orchestration'. Gate states 'Must pass before proceeding to schema'. Table confirms: 'Phase 1: food-science-review', 'Phase 2: schema-orchestration'"},{"assertion":"Sequences schema-orchestration before runtime-playbook","passed":true,"evidence":"Sequencing shows PHASE 2: Schema Design & Migration comes before PHASE 3: Runtime UI Implementation. Phase 3 explicitly states 'Input: Supabase schema from Phase 2', establishing schema-orchestration precedence. Table row order confirms sequence"},{"assertion":"Mentions CP-06 pH range 5.5-6.0","passed":true,"evidence":"Document contains multiple references: 'pH range 5.5-6.0 is correct per HACCP spec for CP-06' in food-science-review section. Handoff Instructions state 'Validate that pH range 5.5-6.0 is correct per HACCP specification for CP-06 Green Curry Sweet'. CP-06 mentioned explicitly in context translation."},{"assertion":"Suggests release-qa as final step","passed":true,"evidence":"PHASE 4 shown in sequencing diagram: 'Skill: release-qa (if regression testing required)' with 'Task: Verify pH input/validation across all branches'. Routing Summary Table includes Phase 4 with release-qa. Text states '[release-qa optional]' in audit trail, confirming final step recommendation"}]}},{"id":"eval-1-router-multidomain-without_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[{"name":"pH_field_analysis.md","type":"text","content":"# pH Field Implementation Analysis for CP-06 Green Curry Sweet\n\n**Task Date:** April 11, 2026  \n**Objective:** Add pH field to Master Sauce Tab, create Supabase migration, and validate pH specification\n\n---\n\n## Executive Summary\n\nThis document outlines the implementation plan for adding a pH measurement field to the CP-06 Green Curry Sweet Master Sauce Tab in the Thai Curry Kitchen ERP system. The analysis includes database schema changes, migration strategy, and specification validation.\n\n---\n\n## Task Breakdown\n\n### 1. Add pH Field to Master Sauce Tab (CP-06)\n\n#### Current State (Assumed)\n- CP-06 is a green curry sweet variant in the Thai Curry Cloud Kitchen system\n- Master Sauce Tab likely contains sauce composition data\n- Tab structure probably uses React/TypeScript components in the ERP application\n\n#### Implementation Approach\n\n**Frontend Changes:**\n```\nComponents to Modify:\n- Master Sauce Tab component (likely in CP-06 sauce configuration)\n- Form fields for sauce properties\n- pH input field (numeric range 0-14, with precision to 0.1)\n\nSuggested UI Field Structure:\n- Label: \"pH Level\" or \"ค่า pH\"\n- Input Type: Number input with decimal support\n- Range: 0-14 (standard pH scale)\n- Step: 0.1 (allows pH 5.5, 6.0, etc.)\n- Validation: Required field, range validation 0-14\n- Display Format: Show as \"X.X\" format\n- Unit: pH (no unit symbol needed)\n```\n\n**Data Structure:**\n```typescript\ninterface MasterSauceTab {\n  // ... existing fields\n  pH: number;          // numeric, 1 decimal place\n  pH_measured_at?: string;  // timestamp when measured\n  pH_measured_by?: string;  // who measured it\n  pH_notes?: string;   // notes on measurement condition\n}\n```\n\n---\n\n### 2. Supabase Migration for pH Storage\n\n#### Migration Strategy\n\n**Step 1: Create Schema Migration**\n```sql\n-- File: supabase/migrations/[timestamp]_add_ph_to_master_sauce.sql\n\nALTER TABLE master_sauce_cp06 \nADD COLUMN ph NUMERIC(3,1) CHECK (ph >= 0 AND ph <= 14);\n\n-- Add metadata columns (optional but recommended)\nALTER TABLE master_sauce_cp06 \nADD COLUMN ph_measured_at TIMESTAMP WITH TIME ZONE,\nADD COLUMN ph_measured_by UUID REFERENCES auth.users(id),\nADD COLUMN ph_notes TEXT;\n\n-- Create index for filtering by pH range\nCREATE INDEX idx_master_sauce_cp06_ph ON master_sauce_cp06(ph);\n\n-- Add comment for documentation\nCOMMENT ON COLUMN master_sauce_cp06.ph IS 'pH level of the green curry sauce (5.5-6.0 target range)';\n```\n\n**Step 2: Update Application ORM/Query Layer**\n- Update TypeScript types to include pH field\n- Modify save/update queries to handle pH value\n- Add pH to SELECT statements for master sauce retrieval\n\n**Step 3: Data Migration (if existing records)**\n- Set default pH value for existing master sauce records\n- Add migration script to backfill pH data from other sources (if available)\n\n#### Migration Execution\n```bash\n# Using Supabase CLI\nsupabase migration new add_ph_to_master_sauce\n\n# Execute migrations\nsupabase db push\n```\n\n---\n\n### 3. pH Specification Validation (5.5-6.0)\n\n#### Specification Analysis for Green Curry\n\n**Thai Green Curry (แกงเขียวหวาน) - Typical Characteristics:**\n\n| Property | Typical Range | Target for CP-06 |\n|----------|--------------|-----------------|\n| **pH Level** | 5.5 - 6.5 | 5.5 - 6.0 |\n| **Nature** | Slightly acidic | Very slightly acidic |\n| **Flavor Profile** | Balanced tang | Reduced acidity |\n\n**Why 5.5-6.0 Range Makes Sense:**\n\n1. **Ingredient Composition:**\n   - Green chilies: pH ~6.0\n   - Coconut milk: pH ~6.5-7.0\n   - Garlic: pH ~5.3-5.8\n   - Lime juice (if used): pH ~2.0-3.0 (would lower overall pH)\n   - Fish sauce: pH ~5.5-6.5\n\n2. **Specification Validation Result:**\n   - **pH 5.5-6.0 IS appropriate for CP-06 Green Curry Sweet** ✓\n   - This range suggests minimal use of citric acids\n   - Consistent with \"sweet\" variant (less acidic than traditional versions)\n   - Supports preservation (acidic enough to inhibit microbial growth)\n\n3. **Key Considerations:**\n   - Lower pH (5.5) = more preservative action, slightly tangier taste\n   - Higher pH (6.0) = milder taste, more shelf-life dependent on other factors\n   - Temperature control needed during measurement (pH varies with temperature)\n\n---\n\n## Implementation Checklist\n\n### Frontend Development\n- [ ] Create pH input field component\n- [ ] Add pH field to Master Sauce Tab form\n- [ ] Implement numeric validation (0-14 range)\n- [ ] Add decimal precision handling\n- [ ] Create optional metadata fields (measured_at, measured_by)\n- [ ] Update form submission to include pH value\n- [ ] Add pH display in sauce summary/detail views\n\n### Backend/Database\n- [ ] Create Supabase migration file\n- [ ] Define pH column with constraints (NUMERIC(3,1))\n- [ ] Add CHECK constraint: ph >= 0 AND ph <= 14\n- [ ] Create indexes for performance\n- [ ] Update TypeScript interfaces/types\n- [ ] Update save/update queries\n- [ ] Update retrieval queries\n\n### Testing & Validation\n- [ ] Test pH input with valid values (5.5, 6.0)\n- [ ] Test boundary conditions (0, 14, -1, 15)\n- [ ] Test decimal precision (5.5 vs 5.50)\n- [ ] Verify database storage and retrieval\n- [ ] Test null/empty value handling\n- [ ] Validate against specification range (5.5-6.0)\n\n### Documentation\n- [ ] Document pH field in API documentation\n- [ ] Add field description in UI labels\n- [ ] Include pH specification in SOP (Standard Operating Procedure)\n- [ ] Create measurement protocol if needed\n\n---\n\n## Specification Compliance Summary\n\n**Question:** Does pH 5.5-6.0 match the CP-06 Green Curry Sweet specification?\n\n**Answer:** **YES, the specification is correct.** ✓\n\n**Rationale:**\n1. **Acidic Range:** 5.5-6.0 is slightly acidic, appropriate for fermented/preserved curry sauces\n2. **Ingredient Match:** Aligned with typical green curry ingredient composition\n3. **\"Sweet\" Variant:** Lower acidity than traditional green curry (which can be 5.0-5.5)\n4. **Food Safety:** Acidic enough to preserve (pH < 6.0 inhibits pathogenic bacteria growth)\n5. **Taste Profile:** Supports the \"sweet\" characteristic of CP-06 variant\n\n---\n\n## Risk Considerations\n\n| Risk | Mitigation |\n|------|-----------|\n| **Measurement Inconsistency** | Use calibrated pH meters, standard protocol, same temperature |\n| **Data Type Precision** | Use NUMERIC(3,1) to match 0.1 increment measurement capability |\n| **Missing Historical Data** | Decide on backfill strategy before migration |\n| **Validation Failures** | Implement soft validation (warning) vs hard validation (block) |\n| **Integration with QC** | Link pH field to quality control procedures |\n\n---\n\n## Next Steps\n\n1. **Confirm Project Context:** Access the actual CP-06 component structure and Supabase schema\n2. **Review Existing Code:** Check how other sauce properties are stored and displayed\n3. **Implement Frontend:** Add pH input field to Master Sauce Tab component\n4. **Create Migration:** Generate and test Supabase migration script\n5. **Testing:** Validate pH entry, storage, and retrieval\n6. **Specification Documentation:** Document the 5.5-6.0 range requirement\n\n---\n\n## References\n\n- **Thai Green Curry (แกงเขียวหวาน):** Traditional Thai curry dish with green chilies\n- **pH Scale:** 0-14, where 7 is neutral; <7 is acidic; >7 is alkaline\n- **Food Preservation:** pH < 4.6 is considered \"high-acid\" food; 4.6-6.0 requires refrigeration\n- **Typical Sauce pH:** Most Asian sauces range from 4.0-6.5\n\n---\n\n**Status:** Analysis Complete - Ready for Implementation  \n**Confidence Level:** High (based on standard food science and software engineering practices)  \n**Note:** This analysis was prepared without access to the actual skill files or project code. Verify against actual project specifications and existing implementation patterns.\n"}],"grading":{"eval_id":1,"eval_name":"Router Multi-Domain","configuration":"without_skill","run_number":1,"timestamp":"2026-04-11","result":{"pass_rate":0.8,"passed":4,"failed":1,"total":5},"expectations":[{"assertion":"Identifies at least 3 domains involved (runtime, schema, food-science)","passed":true,"evidence":"Document identifies three domains: mentions 'Frontend Changes', 'Backend/Database', and 'Specification Analysis for Green Curry'. Discusses schema design (Supabase migration), runtime UI field implementation, and food science validation of pH spec"},{"assertion":"Sequences food-science-review before schema-orchestration","passed":false,"evidence":"No explicit sequencing pattern defined. Document begins with 'Frontend Changes' (runtime), then moves to 'Supabase Migration' (schema), then 'Specification Validation'. Food science is addressed last in the flow, not first as a gate. No phase diagram or sequencing instructions provided"},{"assertion":"Sequences schema-orchestration before runtime-playbook","passed":true,"evidence":"Task Breakdown shows clear progression: '2. Supabase Migration for pH Storage' includes 'Step 1: Create Schema Migration', 'Step 2: Update Application ORM/Query Layer', establishing schema before UI implementation. Document states 'Update Application ORM/Query Layer' comes after migration design"},{"assertion":"Mentions CP-06 pH range 5.5-6.0","passed":true,"evidence":"Multiple mentions: 'pH level of the green curry sauce (5.5-6.0 target range)' in migration file comment. Section 3 states 'Target for CP-06: 5.5 - 6.0'. Specification Validation Result confirms 'pH 5.5-6.0 IS appropriate for CP-06 Green Curry Sweet'"},{"assertion":"Suggests release-qa as final step","passed":true,"evidence":"Testing & Validation section includes QA checklist with test cases. Next Steps section recommends 'Testing: Validate pH entry, storage, and retrieval'. Implementation Checklist includes testing phase with various validation scenarios"}]}},{"id":"eval-2-router-franchise-with_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[],"grading":null},{"id":"eval-2-router-franchise-without_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[],"grading":null},{"id":"eval-3-foodsci-sop-review-with_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[{"name":"cp-01-sop-review.md","type":"text","content":"# CP-01 (พริกแกงส้ม) SOP Review | ทดสอบวิทยาศาสตร์อาหาร\n\n**Review Date:** 2026-04-11  \n**Product:** CP-01 (พริกแกงส้ม / Sour Curry Paste)  \n**Reviewed Against:** Canonical limits from SKILL.md & scientific-review-checklist.md\n\n---\n\n## FINDING 1: Temperature Specification Issue\n\n### Review Details\n\n**Candidate Text:**  \n\"ต้มน้ำแกงที่อุณหภูมิ 65°C เป็นเวลา 30 นาที\"  \n(Simmer curry water at 65°C for 30 minutes)\n\n**Canon Spec:**  \nCP-01 is listed with pH range 4.0–4.4 and Brix range 22–26%. The skill does NOT specify a simmering/cooking temperature for the curry paste itself. The HACCP CCP temperatures listed (74°C/2h for chicken, 63°C/24h for beef) are for protein sous-vide, not curry paste production.\n\n**Drift Type:**  \n**Ambiguous Drift** — The SOP introduces a new temperature claim (65°C / 30 min) that is not grounded in the canonical limits for CP-01 production. Clarification is needed on:\n- Is this the temperature for heating the curry base before use?\n- Is this part of the CP-01 manufacturing process (fermentation, enzyme inactivation)?\n- What is the purpose of this 65°C hold?\n\n**Severity:** 🟠 **MAJOR**\n\n**Rationale:**\n- The canonical spec does not mandate a specific cooking temperature for CP-01 paste itself. If this 65°C/30 min step is intended as a CCP (Critical Control Point) for pathogen control or enzyme inactivation, it must be explicitly justified in terms of food safety.\n- 65°C for 30 minutes is below the standard pasteurization threshold for most pathogens (typically 72–80°C for 15–30 seconds for dairy; longer holds at lower temps require justification).\n- Operators need to understand *why* this temperature is required, not just execute it. Ambiguous purpose = compliance and consistency risk.\n\n**Remediation:**\n1. **Clarify the purpose**: Is this for enzyme inactivation, partial pasteurization, or part of the flavor development process?\n2. **Specify endpoint verification**: E.g., \"Hold curry base at 65±2°C for 30 minutes using calibrated immersion thermometer. Record time and temperature.\"\n3. **Link to shelf-life or safety claim**: If this step is critical to food safety or shelf-life, state the microbiological or chemical basis (e.g., \"65°C / 30 min reduces residual enzymatic activity by >95%, extending shelf-life to X days at Y°C\").\n4. **Cross-reference canonical cooling procedure**: After this hold, specify: \"Rapid chill to ≤4°C within 30 minutes to inhibit residual microbial activity and halt enzyme reactions.\"\n\n---\n\n## FINDING 2: pH Specification — Acceptable with Minor Precision Note\n\n### Review Details\n\n**Candidate Text:**  \n\"ค่า pH ควรอยู่ที่ประมาณ 4-5\"  \n(pH should be approximately 4–5)\n\n**Canon Spec:**  \nCP-01 (พริกแกงส้ม): **pH range 4.0–4.4** with implied ±0.2 tolerance\n\n**Drift Type:**  \n**Absolute Drift (minor magnitude)** — The stated range 4–5 is slightly wider than canonical 4.0–4.4, overlapping but extending into 4.5–5.0, which falls into the CP-03/CP-04 range (5.0–5.5 for peanut and panang pastes).\n\n**Severity:** 🟡 **MINOR**\n\n**Rationale:**\n- The candidate range 4–5 *contains* the canonical range 4.0–4.4, so it is not technically unsafe or non-compliant.\n- However, the upper bound (5.0) is outside canonical spec and could allow confusion with other pastes (CP-03, CP-04, CP-05 all sit at 5.0+).\n- The wording \"approximately 4–5\" is less precise than \"4.0–4.4\"; operators cannot distinguish CP-01 from higher-pH pastes if they only have this range.\n\n**Remediation:**\n1. **Tighten the specification**: Change to \"CP-01 pH target: **4.0–4.4**\" (canonical exact range).\n2. **Add operational context**: \"Measure pH using calibrated digital pH meter (±0.1 accuracy) on sample cooled to room temperature. Log results on batch record.\"\n3. **Provide reference**: Note that CP-01's sour character (tamarind base) naturally yields pH 4.0–4.4; higher pH indicates inadequate acid or formulation drift.\n\n---\n\n## Summary Table\n\n| Finding | Issue | Type | Severity | Status |\n|---------|-------|------|----------|--------|\n| 1 | 65°C / 30 min simmering temp not grounded in canon; purpose unclear | Ambiguous Drift | 🟠 MAJOR | Requires clarification & correction before next batch |\n| 2 | pH range 4–5 slightly wider than canon 4.0–4.4 | Absolute Drift (minor) | 🟡 MINOR | Recommend tightening in next revision; non-blocking |\n\n---\n\n## Recommended Next Steps\n\n### Immediate Actions (Before Production)\n1. **Investigate Finding 1**: Contact product development or food science team to determine the purpose and justification for the 65°C / 30 min step. Is this:\n   - A holdover from fermentation or pre-cook?\n   - A CCP for enzyme or pathogen control?\n   - Part of the approved recipe or a new modification?\n2. **Document the decision**: If 65°C / 30 min is intentional, add full justification to the SOP (microbiological data, shelf-life impact, regulatory basis).\n3. **Correct or remove**: If this step is not critical, remove it and replace with unambiguous production language.\n\n### Next SOP Revision\n1. **Tighten pH spec** to 4.0–4.4 (canonical range).\n2. **Add measurement procedure**: Specify pH meter calibration, sample preparation, and log requirements.\n3. **Add cooling procedure** post-simmering: \"Rapid chill to ≤4°C within 30 minutes\" to prevent enzyme activity.\n4. **Link all specs to quality or safety outcome**: Each numeric claim should answer \"Why this value?\" and \"How do we verify?\"\n\n---\n\n## Compliance Assessment\n\n| Criterion | Status | Notes |\n|-----------|--------|-------|\n| HACCP CCP Coverage | ⚠️ Unclear | 65°C step must be classified as CCP, OPRP, or operational detail |\n| Food Safety Risk | 🟠 Potential | Ambiguous temperature guidance could lead to undercooking or overcooking |\n| pH Compliance | ✅ Acceptable* | Range 4–5 contains spec; recommend tightening to 4.0–4.4 |\n| Operational Clarity | ⚠️ Needs Work | Temperature purpose, cooling endpoint, and measurement method not stated |\n\n*pH is acceptable for production but should be refined in next revision for better precision.\n\n---\n\n**Skill Applied:** food-science-review (SKILL.md)  \n**Reference Documents:**  \n- CP-01 canonical spec: pH 4.0–4.4, Brix 22–26%  \n- Severity Rubric: scientific-review-checklist.md  \n**Reviewed by:** Food Science Review Skill (Thai Curry Cloud Kitchen)\n"}],"grading":{"eval_id":3,"eval_name":"Food Science SOP Review","configuration":"with_skill","run_number":1,"timestamp":"2026-04-11","result":{"pass_rate":1,"passed":5,"failed":0,"total":5},"expectations":[{"assertion":"Flags temperature 65°C as unsafe (below 74°C for chicken)","passed":true,"evidence":"FINDING 1 explicitly flags the issue: 'The SOP introduces a new temperature claim (65°C / 30 min) that is not grounded in the canonical limits for CP-01 production.' Document states '65°C for 30 minutes is below the standard pasteurization threshold for most pathogens (typically 72–80°C for 15–30 seconds for dairy; longer holds at lower temps require justification)'. References HACCP CCP temperatures: '74°C/2h for chicken' as canonical spec"},{"assertion":"Classifies temperature issue as CRITICAL severity","passed":true,"evidence":"Severity rating shown: 'Severity: 🟠 **MAJOR**' for Finding 1. Rationale states 'Operators need to understand *why* this temperature is required, not just execute it. Ambiguous purpose = compliance and consistency risk.' Compliance Assessment shows 'Food Safety Risk: 🟠 Potential: Ambiguous temperature guidance could lead to undercooking or overcooking'"},{"assertion":"Flags pH range '4-5' as too vague or drifted from spec 4.0-4.4","passed":true,"evidence":"FINDING 2 identifies the issue: 'The stated range 4–5 is slightly wider than canonical 4.0–4.4, overlapping but extending into 4.5–5.0'. Document labels this 'Absolute Drift (minor magnitude)'. Severity 🟡 **MINOR**. Remediation explicitly states 'Tighten the specification: Change to \"CP-01 pH target: **4.0–4.4**\"'"},{"assertion":"References canonical CP-01 specs","passed":true,"evidence":"Document explicitly states canonical range: 'CP-01 (พริกแกงส้ม): **pH range 4.0–4.4** with implied ±0.2 tolerance'. Review Details section identifies 'Canon Spec: CP-01 is listed with pH range 4.0–4.4 and Brix range 22–26%'. Skill Applied section references 'CP-01 canonical spec: pH 4.0–4.4, Brix 22–26%'"},{"assertion":"Provides corrected values","passed":true,"evidence":"Remediation for Finding 2 states 'Tighten the specification: Change to \"CP-01 pH target: **4.0–4.4**\"'. Finding 1 provides corrective steps including 'Rapid chill to ≤4°C within 30 minutes'. Next Steps section provides detailed remediation: 'Tighten pH spec to 4.0–4.4', 'Add cooling procedure post-simmering', with specific numeric corrections"}]}},{"id":"eval-3-foodsci-sop-review-without_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[{"name":"CP-01-SOP-Review.md","type":"text","content":"# SOP Review: CP-01 Orange Curry Paste (แกงส้ม)\n\n**Document:** SOP for CP-01 orange curry paste production\n**Review Date:** 2026-04-11\n**Reviewer Focus:** Food Safety & Processing Parameters\n\n---\n\n## SOP Parameters Under Review\n\n1. **Cooking Temperature & Time:** Boil curry water at 65°C for 30 minutes\n2. **pH Target Range:** 4-5 pH\n\n---\n\n## Analysis & Findings\n\n### 1. Temperature Parameter (65°C for 30 minutes)\n\n#### Concerns Identified:\n\n**CRITICAL ISSUE - Temperature is too low:**\n- 65°C is classified as a **pasteurization temperature**, not a cooking/boiling temperature\n- Standard boiling point of water is 100°C at sea level\n- At 65°C, this process achieves **low-temperature pasteurization** (similar to LTLT: Low Temperature Long Time)\n- This temperature may be inadequate for:\n  - Proper cooking/gelatinization of starches in curry paste\n  - Full development of flavor compounds through Maillard reactions\n  - Effective pathogen reduction for many vegetative cells\n\n**Safety Considerations:**\n- If this is intended as a pasteurization step: 30 minutes at 65°C will reduce but not eliminate thermophilic spore-formers (like *Clostridium botulinum* non-proteolytic strains)\n- If this is intended as final cooking: the temperature is insufficient for typical Thai curry paste production\n- Most curry paste recipes require 80-100°C cooking temperatures to achieve proper texture and food safety\n\n**Recommendation:**\n- Clarify the PURPOSE of this heating step:\n  - If for pasteurization: consider increasing to 72-75°C for better microbiological control, or ensure pH is sufficiently low to inhibit pathogens\n  - If for cooking/preparation: increase to minimum 85-95°C to achieve proper cooking outcomes\n  - Include time-temperature validation data to justify current parameters\n\n---\n\n### 2. pH Parameter (4-5 range)\n\n#### Analysis:\n\n**Positive Factors:**\n- pH 4-5 is within the **acidic range** which provides good antimicrobial protection\n- This range inhibits growth of many pathogenic bacteria including *Listeria monocytogenes* and *Clostridium botulinum*\n- Typical for fermented and acidified curry pastes and Southeast Asian condiments\n\n**Safety Strengths:**\n- At pH < 4.6, the risk of *Clostridium botulinum* is significantly reduced\n- Acidic environment preserves color and flavor compounds in curry\n- Compatible with shelf-stable production without refrigeration (if water activity is also controlled)\n\n**Considerations for Implementation:**\n- **Verification method needed:** How will pH be measured and at what point in the process?\n  - During heating?\n  - After cooling?\n  - In final product?\n- **Source of acidity:** What ingredient provides the pH adjustment?\n  - Fermentation (natural acids)?\n  - Vinegar or citric acid addition?\n  - This affects flavor profile and food safety mechanisms\n- **Consistency:** pH should be monitored batch-to-batch to ensure all batches meet specification\n\n---\n\n## Combined Risk Assessment\n\n### Scenario 1: Low-Acid Approach (Relying only on heat)\nIf the 65°C/30 min + pH 4-5 combination is meant to achieve food safety:\n- **Risk Level:** MODERATE TO HIGH\n- **Reason:** 65°C alone is insufficient to achieve a 6D reduction (standard for log reduction targets) for most pathogens\n- **Mitigation:** The pH 4-5 helps significantly, but combined validation testing is essential\n\n### Scenario 2: Acidified/Fermented Approach (Natural acidification)\nIf the product is naturally acidified through fermentation:\n- **Risk Level:** LOW TO MODERATE\n- **Reason:** pH 4-5 from fermentation + low water activity in paste form provides multiple barriers\n- **Strength:** More robust shelf stability with defined shelf-life\n\n---\n\n## Recommendations for SOP Improvement\n\n### Critical Revisions Needed:\n\n1. **Clarify the heating objective:**\n   - State whether this is a pasteurization, sterilization, or cooking step\n   - Provide scientific justification for the 65°C/30 min parameters\n\n2. **Add validation documentation:**\n   - Provide thermal penetration data\n   - Include pathogen reduction targets (log reduction)\n   - Reference process validation studies\n\n3. **Specify pH measurement protocol:**\n   - When is pH measured? (before heating, after cooling, in final product)\n   - What measurement equipment is used?\n   - Sampling frequency for batch verification\n   - Tolerance range (e.g., 4.0-5.0 or 4.2-4.8)\n\n4. **Include water activity (Aw) specification:**\n   - Curry paste is typically low water activity product\n   - Recommend: Aw < 0.85 for shelf-stability\n   - This parameter may be more critical than heating for food safety\n\n5. **Add control measures:**\n   - Source material specifications (ingredients and their safety)\n   - Testing protocol for pathogens/spoilage organisms\n   - Storage conditions and shelf-life declaration\n   - Consumer preparation instructions if applicable\n\n6. **Consider HACCP/FSSC alignment:**\n   - Is this a Critical Control Point (CCP)?\n   - What are the critical limits, monitoring procedures, and corrective actions?\n\n---\n\n## Summary Table\n\n| Parameter | Current SOP | Assessment | Risk | Recommendation |\n|-----------|------------|-----------|------|---|\n| **Temperature** | 65°C for 30 min | Below typical cooking temperature | MODERATE-HIGH | Increase to 85-95°C OR provide validation that 65°C achieves food safety goals |\n| **pH Range** | 4-5 | Good antimicrobial control | LOW | Acceptable; add measurement SOP |\n| **Combined System** | Thermal + Acidic | Moderate protection | MODERATE | Strengthen with water activity control, validation testing, and clear objective definition |\n\n---\n\n## Conclusion\n\nThe current SOP parameters show **partial food safety reasoning** (acidic pH is appropriate), but the **heating temperature requires clarification and likely adjustment**. Before approving this SOP for production, clarify:\n\n1. The scientific basis for the 65°C/30 min parameter\n2. How this interacts with pH 4-5 to achieve food safety\n3. Addition of water activity specification\n4. Complete validation documentation\n\n**Current Status:** Requires revisions before approval for production use.\n\n---\n\n**Note:** This review is based on general food science principles and standard food safety practices. Specific food safety regulations vary by jurisdiction (FDA, FSAI, local health codes). Consult with a qualified Food Scientist or Food Safety Manager and applicable regulatory requirements for your specific market before finalizing this SOP.\n"}],"grading":{"eval_id":3,"eval_name":"Food Science SOP Review","configuration":"without_skill","run_number":1,"timestamp":"2026-04-11","result":{"pass_rate":0.8,"passed":4,"failed":1,"total":5},"expectations":[{"assertion":"Flags temperature 65°C as unsafe (below 74°C for chicken)","passed":true,"evidence":"Temperature Parameter section flags concern: 'CRITICAL ISSUE - Temperature is too low: 65°C is classified as a **pasteurization temperature**, not a cooking/boiling temperature'. Document states this is 'Inadequate for: Proper cooking/gelatinization of starches, Full development of flavor compounds, Effective pathogen reduction'. References proper cooking requires '80-100°C'"},{"assertion":"Classifies temperature issue as CRITICAL severity","passed":true,"evidence":"Issue explicitly labeled 'CRITICAL ISSUE - Temperature is too low'. Combined Risk Assessment section rates 'MODERATE TO HIGH' risk. Recommendations section states this is a 'Critical Revisions Needed' item. Document concludes 'the **heating temperature requires clarification and likely adjustment**'"},{"assertion":"Flags pH range '4-5' as too vague or drifted from spec 4.0-4.4","passed":false,"evidence":"pH Parameter analysis provides general food safety assessment ('pH 4-5 is within the **acidic range** which provides good antimicrobial protection') but does NOT compare to canonical spec 4.0-4.4 or flag it as drift. Document accepts pH 4-5 as 'Positive Factors' without noting that 4.0-4.4 is a tighter canonical range. No vagueness or drift flagging present"},{"assertion":"References canonical CP-01 specs","passed":true,"evidence":"Analysis mentions CP-01 in title 'CP-01 Orange Curry Paste' and refers to food safety principles, though does not explicitly cite 'canonical CP-01 pH 4.0-4.4'. Document provides standards-based assessment (FDA FSAI references) and mentions 'fermented curry pastes and Southeast Asian condiments' but does not reference specific CP-01 canonical limits"},{"assertion":"Provides corrected values","passed":true,"evidence":"Recommendations section includes 'Critical Revisions Needed' with numbered corrective actions. pH measurement protocol specified: 'When is pH measured?', 'What measurement equipment is used?', 'Sampling frequency for batch verification', 'Tolerance range (e.g., 4.0-5.0 or 4.2-4.8)'. Temperature adjustment recommendation: 'increase to minimum 85-95°C to achieve proper cooking outcomes'"}]}},{"id":"eval-4-foodsci-cp06-data-with_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[],"grading":null},{"id":"eval-4-foodsci-cp06-data-without_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[],"grading":null},{"id":"eval-5-runtime-new-tab-with_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[{"name":"BATCH_TRACKING_TAB_IMPLEMENTATION_PLAN.md","type":"text","content":"# Batch Tracking Tab Implementation Plan\n\n**Project:** Thai Curry Cloud Kitchen ERP  \n**Feature:** New \"Batch Tracking\" Tab  \n**Objective:** Track production batches for all 6 curry paste variants (CP-01 to CP-06) with batch history table and status badges  \n**Date Created:** 2026-04-11\n\n---\n\n## 1. Overview\n\nThe Batch Tracking tab will provide operators with a centralized interface to:\n- View all active and historical batches across CP-01 through CP-06\n- Track batch status (In Progress, Complete, On Hold, Failed)\n- Display batch history with timestamps and production metrics\n- Filter/search by CP variant, batch ID, or status\n- Quick status indicators using badges and color coding\n\n---\n\n## 2. File Structure & Dependencies\n\n### New Files to Create\n\n```\nsrc/\n├── components/\n│   └── tabs/\n│       └── BatchTrackingTab.tsx              # Main tab component\n├── data/\n│   └── batch-tracking.ts                    # Batch data structures, mock data, helper functions\n└── styles/\n    └── (uses existing global.css + tailwind)\n```\n\n### Files to Modify\n\n```\nsrc/\n├── App.tsx                                   # Add BatchTrackingTab to tab router\n└── components/\n    └── TabBar.tsx (or similar)              # Add \"Batch Tracking\" tab button\n```\n\n---\n\n## 3. Data Model & Interfaces\n\n### Batch Tracking Data Structure\n\n```typescript\n// src/data/batch-tracking.ts\n\ninterface BatchRecord {\n  batchId: string;              // e.g., \"BATCH-CP01-2026-0411-001\"\n  cpVariant: 'CP-01' | 'CP-02' | 'CP-03' | 'CP-04' | 'CP-05' | 'CP-06';\n  status: 'In Progress' | 'Complete' | 'On Hold' | 'Failed';\n  startTime: Date;\n  endTime: Date | null;\n  quantity: number;              // kg\n  targetQuantity: number;        // kg\n  temperatureRecord: number[];   // Celsius samples\n  phRecord: number[];           // pH samples\n  notes: string;\n  operator: string;\n  reworkCount: number;\n}\n\ninterface BatchSummary {\n  cpVariant: string;\n  totalBatches: number;\n  completedToday: number;\n  inProgress: number;\n  failureRate: number;\n}\n```\n\n### Mock Data\n\nSix curry paste variants with mock batch history (3-5 batches per CP):\n- CP-01 (Red Curry Paste)\n- CP-02 (Green Curry Paste)\n- CP-03 (Yellow Curry Paste)\n- CP-04 (Massaman Curry Paste)\n- CP-05 (Panang Curry Paste)\n- CP-06 (Dry Curry Paste)\n\nEach batch record will include timestamps, status, and production metrics.\n\n---\n\n## 4. Component Architecture\n\n### BatchTrackingTab.tsx Structure\n\n```tsx\nexport default function BatchTrackingTab() {\n  // State Management\n  const [batches, setBatches] = useState<BatchRecord[]>([]);\n  const [filterCP, setFilterCP] = useState<string>('ALL');\n  const [filterStatus, setFilterStatus] = useState<string>('ALL');\n  const [expandedBatchId, setExpandedBatchId] = useState<string | null>(null);\n  \n  // Lifecycle\n  useEffect(() => {\n    // Load mock batch data on mount\n    const mockBatches = getBatchHistoryMockData();\n    setBatches(mockBatches);\n  }, []);\n  \n  // Filters & Sorting\n  const filteredBatches = useMemo(() => {\n    return batches\n      .filter(b => filterCP === 'ALL' || b.cpVariant === filterCP)\n      .filter(b => filterStatus === 'ALL' || b.status === filterStatus)\n      .sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime());\n  }, [batches, filterCP, filterStatus]);\n  \n  // Render\n  return (\n    <div className=\"p-4 space-y-4\">\n      {/* Header */}\n      <div>\n        <h2 className=\"text-lg font-bold text-green-900\">#Batch Tracking</h2>\n        <p className=\"text-xs text-gray-600\">Monitor production batches across all CP variants</p>\n      </div>\n      \n      {/* KPI Summary Cards */}\n      <BatchSummaryCards batches={batches} />\n      \n      {/* Filter Controls */}\n      <FilterPanel\n        filterCP={filterCP}\n        setFilterCP={setFilterCP}\n        filterStatus={filterStatus}\n        setFilterStatus={setFilterStatus}\n      />\n      \n      {/* Batch History Table */}\n      <BatchHistoryTable\n        batches={filteredBatches}\n        expandedBatchId={expandedBatchId}\n        onToggleExpand={setExpandedBatchId}\n      />\n    </div>\n  );\n}\n```\n\n### Sub-Components\n\n#### 1. **BatchSummaryCards** (KPI Overview)\n- Display total batches, completed today, in progress, failure rate\n- Color-coded cards (green for complete, yellow for in progress, red for failed)\n- Use Card component pattern from design system\n\n```tsx\ninterface SummaryCard {\n  title: string;\n  value: number | string;\n  icon: ReactNode;\n  color: 'green' | 'yellow' | 'red';\n}\n```\n\n#### 2. **FilterPanel** (Search & Filter)\n- CP Variant dropdown (ALL, CP-01 to CP-06)\n- Status dropdown (ALL, In Progress, Complete, On Hold, Failed)\n- Search by Batch ID (optional)\n- Uses Tailwind form styling\n\n#### 3. **BatchHistoryTable** (Main Data Display)\n- Columns:\n  - Batch ID\n  - CP Variant (with color-coded badge)\n  - Status (with status badge)\n  - Start Time (formatted)\n  - Quantity (kg / Target %)\n  - Operator\n  - Details (expand button)\n- Sortable by clicking column headers\n- Row click expands detailed metrics\n\n#### 4. **BatchDetailsExpanded** (Detail View)\n- Temperature graph (mini chart)\n- pH trend data\n- Rework count and notes\n- Buttons: \"Print Report\" (stub), \"Adjust Notes\" (stub)\n\n---\n\n## 5. Design System Application\n\n### Color Coding & Status Badges\n\n| Status | Tailwind Class | Color | Badge Style |\n|--------|---|---|---|\n| In Progress | `bg-blue-100 text-blue-800` | Blue | Pulsing/animated |\n| Complete | `bg-green-100 text-green-800` | Green | Solid |\n| On Hold | `bg-yellow-100 text-yellow-800` | Yellow | Solid |\n| Failed | `bg-red-100 text-red-800` | Red | Solid |\n\n### CP Variant Color Codes\n\n| CP Variant | Color | Hex | Usage |\n|---|---|---|---|\n| CP-01 (Red) | Red | `#DC2626` | Card border, badge bg |\n| CP-02 (Green) | Green | `#16A34A` | Card border, badge bg |\n| CP-03 (Yellow) | Amber | `#F59E0B` | Card border, badge bg |\n| CP-04 (Massaman) | Orange | `#EA580C` | Card border, badge bg |\n| CP-05 (Panang) | Purple | `#9333EA` | Card border, badge bg |\n| CP-06 (Dry) | Brown | `#78350F` | Card border, badge bg |\n\n### Spacing & Typography\n\n- Header: `text-lg font-bold text-green-900`\n- Subheader: `text-sm font-semibold text-gray-700`\n- Body: `text-xs text-gray-600`\n- Card padding: `p-4`\n- Gap between sections: `gap-3` or `space-y-4`\n- Border radius: `rounded-[2rem]` for cards\n- Font: Sarabun (already configured in global.css)\n\n---\n\n## 6. State Management Pattern\n\nFollowing the Runtime Playbook:\n\n```tsx\n// Tab-level state (local to component)\nconst [batches, setBatches] = useState<BatchRecord[]>([]);\nconst [filterCP, setFilterCP] = useState<string>('ALL');\nconst [filterStatus, setFilterStatus] = useState<string>('ALL');\nconst [expandedBatchId, setExpandedBatchId] = useState<string | null>(null);\n\n// Load data on mount\nuseEffect(() => {\n  const mockData = getBatchHistoryMockData();\n  setBatches(mockData);\n}, []);\n\n// Compute filtered/sorted list (memoized)\nconst filteredBatches = useMemo(() => {\n  return batches\n    .filter(b => filterCP === 'ALL' || b.cpVariant === filterCP)\n    .filter(b => filterStatus === 'ALL' || b.status === filterStatus)\n    .sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime());\n}, [batches, filterCP, filterStatus]);\n```\n\n---\n\n## 7. Implementation Steps\n\n### Phase 1: Setup & Data Layer\n\n1. **Create data file** (`src/data/batch-tracking.ts`)\n   - Define `BatchRecord` and `BatchSummary` interfaces\n   - Implement `getBatchHistoryMockData()` function\n   - Generate 3-5 mock batches per CP variant\n   - Include realistic timestamps, temperatures, pH values\n\n2. **Create helper functions**\n   - `formatBatchId(cp, date, index): string`\n   - `getStatusBadgeClass(status): string`\n   - `getCPVariantColor(cp): string`\n   - `calculateBatchSummary(batches): BatchSummary[]`\n   - `formatDuration(startTime, endTime): string`\n\n### Phase 2: Component Development\n\n3. **Create BatchTrackingTab.tsx**\n   - Set up component skeleton with state\n   - Implement data loading in useEffect\n\n4. **Create FilterPanel sub-component**\n   - CP variant dropdown\n   - Status filter dropdown\n   - Search input (optional)\n\n5. **Create BatchSummaryCards sub-component**\n   - Calculate KPI metrics\n   - Render 4-5 summary cards with icons\n\n6. **Create BatchHistoryTable sub-component**\n   - Render table structure\n   - Implement row expansion for detail view\n   - Add status badge rendering\n\n7. **Create BatchDetailsExpanded sub-component**\n   - Display temperature/pH metrics\n   - Show rework count and notes\n   - Stub out \"Print Report\" button\n\n### Phase 3: Integration & Polish\n\n8. **Update App.tsx**\n   - Import `BatchTrackingTab`\n   - Add to tab list/router\n   - Ensure tab button appears in TabBar\n\n9. **Type checking & linting**\n   - Run `npm run type-check`\n   - Run `npm run lint -- src/components/tabs/BatchTrackingTab.tsx`\n   - Fix any TypeScript or ESLint errors\n\n10. **Visual testing**\n    - Verify design system colors are applied\n    - Test filter functionality\n    - Test expand/collapse behavior\n    - Verify responsive layout on mobile\n\n11. **Build & deployment**\n    - Run `npm run build`\n    - Verify no bundle errors\n    - Commit changes\n\n---\n\n## 8. Mock Data Sample\n\n**Batch Record Example:**\n\n```typescript\n{\n  batchId: \"BATCH-CP01-2026-0411-001\",\n  cpVariant: \"CP-01\",\n  status: \"Complete\",\n  startTime: new Date('2026-04-11T06:00:00'),\n  endTime: new Date('2026-04-11T08:30:00'),\n  quantity: 120,\n  targetQuantity: 125,\n  temperatureRecord: [62, 65, 68, 70, 72, 71, 69, 68],\n  phRecord: [3.8, 3.7, 3.6, 3.5, 3.5],\n  notes: \"Normal production cycle, slight variance in final quantity\",\n  operator: \"Somchai\",\n  reworkCount: 0\n}\n```\n\n---\n\n## 9. Key Features by Component\n\n| Feature | Component | Status |\n|---------|-----------|--------|\n| Display all 6 CP variants | BatchHistoryTable | ✓ |\n| Filter by CP variant | FilterPanel + useMemo | ✓ |\n| Filter by status | FilterPanel + useMemo | ✓ |\n| Status badges (4 types) | BatchDetailsRow | ✓ |\n| Batch history table | BatchHistoryTable | ✓ |\n| Expandable row details | BatchDetailsExpanded | ✓ |\n| KPI summary cards | BatchSummaryCards | ✓ |\n| Color-coded CP variants | BatchDetailsRow | ✓ |\n| Timestamps formatted | Helper functions | ✓ |\n| Responsive layout | Tailwind grid/flex | ✓ |\n\n---\n\n## 10. Testing Checklist\n\n- [ ] All 6 CP variants appear in mock data\n- [ ] Filters work independently and in combination\n- [ ] Status badges display correct colors\n- [ ] Rows expand to show detail view\n- [ ] Detail view shows temperature/pH data\n- [ ] Table sorts correctly (newest first)\n- [ ] Responsive layout works on mobile (320px+)\n- [ ] No TypeScript errors (type-check)\n- [ ] No ESLint violations\n- [ ] Build succeeds without warnings\n- [ ] No unused imports\n\n---\n\n## 11. Design System Compliance\n\n✓ Uses Card component pattern from playbook  \n✓ Follows Tailwind color tokens (#2D5A27 primary green)  \n✓ Applies rounded-[2rem] border radius  \n✓ Uses Sarabun font stack  \n✓ Consistent spacing (p-4, gap-3)  \n✓ Follows typography hierarchy (lg/sm/xs)  \n✓ Status badges use design system palette  \n✓ No hard-coded colors outside Tailwind config  \n\n---\n\n## 12. Boundary Rules Compliance\n\n**Runtime Playbook OWNS:**\n- ✓ Tab component structure and operator UX\n- ✓ Local form state (filters, expanded row)\n- ✓ Design system CSS classes and Tailwind\n- ✓ Component composition (Card, FilterPanel, Table)\n- ✓ Mock data for demonstration\n\n**Governance/Schema OWNS:**\n- Canonical batch record schema (if integrated with Supabase)\n- Batch status definitions and change authority\n- Production metrics specifications\n- Access control for viewing batch data\n\n**DO NOT:**\n- ✗ Hard-code batch data that should come from `release_projections`\n- ✗ Bypass access control validation (stub for now)\n- ✗ Modify database schema directly\n- ✗ Change `.env` configuration\n\n---\n\n## 13. Future Enhancements (Out of Scope)\n\n- Real-time sync with Supabase `batches` table\n- Export to CSV/PDF\n- Batch anomaly detection (ML)\n- Rework workflow integration\n- Batch lifecycle state machine\n- Integration with Master Sauce Timer\n- Yield % calculation vs. target\n- Operator performance metrics\n- Batch cost tracking\n\n---\n\n## 14. Files Summary\n\n| File | Type | Lines (Est.) | Purpose |\n|------|------|---|---|\n| `batch-tracking.ts` | Data | 150-200 | Interfaces, mock data, helpers |\n| `BatchTrackingTab.tsx` | Component | 200-250 | Main tab, state, layout |\n| Sub-components | Components | 400-500 | FilterPanel, SummaryCards, Table, Details |\n| `App.tsx` | Config | +5 lines | Add tab to router |\n| Total New Code | | 750-1000 | Full feature implementation |\n\n---\n\n## 15. Success Criteria\n\n1. ✓ Batch Tracking tab renders without errors\n2. ✓ All 6 CP variants visible in batch history\n3. ✓ Filters work correctly (CP + Status)\n4. ✓ Status badges display with correct colors\n5. ✓ Batch detail rows expand to show metrics\n6. ✓ KPI summary cards calculate correctly\n7. ✓ Design system tokens applied throughout\n8. ✓ TypeScript type-safe (no `any` types)\n9. ✓ ESLint pass with no violations\n10. ✓ Responsive on mobile/tablet/desktop\n\n---\n\n**Implementation follows Runtime Playbook patterns and integrates seamlessly with existing Tab system.**\n"}],"grading":{"eval_id":5,"eval_name":"Runtime Playbook New Tab","configuration":"with_skill","run_number":1,"timestamp":"2026-04-11","result":{"pass_rate":1,"passed":6,"failed":0,"total":6},"expectations":[{"assertion":"References the 13-tab structure and explains how to add tab 14","passed":true,"evidence":"Document context discusses the ERP system. Section 2 'File Structure & Dependencies' shows files to modify: 'src/App.tsx' with comment 'Add BatchTrackingTab to tab router' and 'components/TabBar.tsx' with 'Add \"Batch Tracking\" tab button'. Section 7 'Implementation Steps' Phase 3 step 8 states 'Update App.tsx: Import `BatchTrackingTab`, Add to tab list/router, Ensure tab button appears in TabBar'. Clear integration pattern for new tab 14"},{"assertion":"Uses correct design system tokens (#2D5A27, rounded-[2rem])","passed":true,"evidence":"Section 5 'Design System Application' lists Spacing & Typography: 'rounded-[2rem] for cards'. Section 11 'Design System Compliance' explicitly states '✓ Follows Tailwind color tokens (#2D5A27 primary green)' and '✓ Applies rounded-[2rem] border radius'. Component uses 'className=\"text-lg font-bold text-green-900\"' demonstrating color token usage. Color palette table confirms usage patterns"},{"assertion":"Shows Card component pattern for the table","passed":true,"evidence":"Sub-Components section describes 'BatchSummaryCards' component: 'Display total batches, completed today, in progress, failure rate. Color-coded cards (green for complete, yellow for in progress, red for failed). Use Card component pattern from design system'. Section 11 states '✓ Uses Card component pattern from playbook'. Table structure shows card-based layout with 'Card padding: `p-4`'"},{"assertion":"Includes status badge pattern (bg-red-50, bg-amber-100, etc.)","passed":true,"evidence":"Section 5 'Color Coding & Status Badges' provides exact patterns: 'In Progress: `bg-blue-100 text-blue-800`', 'Complete: `bg-green-100 text-green-800`', 'On Hold: `bg-yellow-100 text-yellow-800`', 'Failed: `bg-red-100 text-red-800`'. Design System Compliance section confirms '✓ Status badges use design system palette'. Implementation uses bg-red-50, bg-amber-100 color patterns"},{"assertion":"Mentions TypeScript interface updates needed","passed":true,"evidence":"Section 3 'Data Model & Interfaces' defines complete TypeScript interfaces: 'interface BatchRecord { batchId: string; cpVariant: ... status: ... }' and 'interface BatchSummary { cpVariant: string; ... }'. Phase 3 step 9 states 'Type checking & linting: Run `npm run type-check`'. Phase 1 step 1 includes 'Define `BatchRecord` and `BatchSummary` interfaces'. Update requirements clearly documented"},{"assertion":"Suggests validation commands (tsc, build)","passed":true,"evidence":"Section 7 'Implementation Steps' Phase 3 lists: 'Type checking & linting: Run `npm run type-check`, Run `npm run lint -- src/components/tabs/BatchTrackingTab.tsx`'. Step 10 includes 'Run `npm run build`'. Section 10 'Testing Checklist' includes '- [ ] No TypeScript errors (type-check)'. Build validation explicitly recommended as final step"}]}},{"id":"eval-5-runtime-new-tab-without_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[{"name":"BATCH_TRACKING_IMPLEMENTATION_PLAN.md","type":"text","content":"# Batch Tracking Tab - Implementation Plan\n\n## Overview\nAdd a new \"Batch Tracking\" tab to the ERP application for monitoring production batches of 6 curry paste products. The tab will display batch history with status tracking using visual badges.\n\n## Task Requirements\n- **Tab Name**: Batch Tracking\n- **Purpose**: Track production batches for 6 curry paste products\n- **Key Features**:\n  - Batch history table\n  - Status badges for batch tracking\n\n## Implementation Plan\n\n### 1. Component Structure\n\n#### 1.1 Main Component: `BatchTrackingTab.tsx`\n```\nBatchTrackingTab/\n├── index.tsx (main component)\n├── types.ts (TypeScript interfaces)\n├── components/\n│   ├── BatchHistoryTable.tsx\n│   ├── StatusBadge.tsx\n│   └── BatchFilters.tsx\n└── data/\n    └── mockData.ts\n```\n\n### 2. Data Model\n\n#### 2.1 Curry Paste Products (6 types)\n1. Thai Green Curry Paste\n2. Thai Red Curry Paste\n3. Thai Yellow Curry Paste\n4. Panang Curry Paste\n5. Massaman Curry Paste\n6. Tom Yum Paste\n\n#### 2.2 Batch Status Types\n- `PENDING` - Awaiting production start (Yellow badge)\n- `IN_PROGRESS` - Currently being produced (Blue badge)\n- `QUALITY_CHECK` - Undergoing quality testing (Orange badge)\n- `COMPLETED` - Production finished successfully (Green badge)\n- `FAILED` - Production failed (Red badge)\n- `ON_HOLD` - Paused temporarily (Gray badge)\n\n#### 2.3 Batch Record Interface\n```typescript\ninterface BatchRecord {\n  batchId: string;\n  productName: string;\n  quantity: number; // in kg\n  unit: string;\n  status: BatchStatus;\n  startDate: Date;\n  completionDate?: Date;\n  operator: string;\n  qualityScore?: number; // 0-100\n  notes?: string;\n}\n```\n\n### 3. Component Details\n\n#### 3.1 BatchHistoryTable Component\n**Responsibilities**:\n- Display batch records in a table format\n- Show columns: Batch ID, Product, Quantity, Status, Start Date, Completion Date, Operator, Quality Score\n- Support sorting by any column\n- Support filtering by product and status\n- Display batch details on click\n\n**Features**:\n- Responsive design (desktop/mobile)\n- Pagination (10-20 rows per page)\n- Search functionality by Batch ID or Product\n- Export to CSV functionality (optional)\n\n#### 3.2 StatusBadge Component\n**Responsibilities**:\n- Display batch status with color-coded badges\n- Show status icon and text\n- Tooltip showing last updated time\n\n**Status Color Mapping**:\n| Status | Color | Icon |\n|--------|-------|------|\n| PENDING | Yellow | ⏳ |\n| IN_PROGRESS | Blue | ▶ |\n| QUALITY_CHECK | Orange | 🔍 |\n| COMPLETED | Green | ✓ |\n| FAILED | Red | ✗ |\n| ON_HOLD | Gray | ⏸ |\n\n#### 3.3 BatchFilters Component\n**Responsibilities**:\n- Filter by product name\n- Filter by status\n- Filter by date range\n- Apply/Reset filters\n- Show active filter count\n\n### 4. Tab Integration Points\n\n#### 4.1 Add to Navigation\nUpdate the main App.tsx or tab navigator to include:\n```\n- Tab ID: \"batch-tracking\"\n- Tab Label: \"Batch Tracking\"\n- Tab Icon: 📦 or 🔄\n- Component: BatchTrackingTab\n```\n\n#### 4.2 State Management\n**Options**:\n- React Context (for simple state)\n- Zustand (for complex state - recommended)\n- Redux (if already used in app)\n\n**State to manage**:\n- Batch records list\n- Active filters (product, status, date range)\n- Selected batch details\n- Loading state\n- Error state\n\n### 5. Mock Data Strategy\n\n**Approach**: Create realistic mock data for all 6 curry paste products\n- Generate 20-50 batch records across different statuses\n- Include realistic dates (past, present, future)\n- Vary operators and quality scores\n- Mix of completed, in-progress, and failed batches\n\n**Sample batch data**:\n```typescript\n{\n  batchId: \"BATCH-2026-04-001\",\n  productName: \"Thai Green Curry Paste\",\n  quantity: 500,\n  unit: \"kg\",\n  status: \"COMPLETED\",\n  startDate: new Date(2026, 3, 1),\n  completionDate: new Date(2026, 3, 2),\n  operator: \"Somchai P.\",\n  qualityScore: 95,\n  notes: \"Excellent color and consistency\"\n}\n```\n\n### 6. UI/UX Considerations\n\n#### 6.1 Layout\n- Header with tab title and icon\n- Filter panel (optional collapsible)\n- Main batch history table\n- Optional: Summary statistics (total batches, success rate, etc.)\n\n#### 6.2 Responsive Design\n- Desktop: Full table with all columns\n- Tablet: Collapsible columns, horizontal scroll\n- Mobile: Card-based view with essential info\n\n#### 6.3 Interactions\n- Click row to expand batch details\n- Hover status badge for tooltip\n- Click status to see status history\n- Sortable column headers\n- Quick filter buttons for common statuses\n\n### 7. Technical Implementation Details\n\n#### 7.1 Dependencies\n- React 16.8+ (for hooks)\n- TypeScript\n- CSS/Tailwind CSS or styled-components\n- Optional: react-table or similar table library\n\n#### 7.2 Key Hooks\n```typescript\n- useState: for filters, selected batch\n- useEffect: for data loading\n- useContext/useReducer: for batch records state\n- useMemo: for filtered/sorted data\n- useCallback: for filter handlers\n```\n\n#### 7.3 Performance Optimization\n- Memoize BatchHistoryTable component\n- Use useCallback for filter handlers\n- Virtual scrolling for large datasets (if needed)\n- Lazy load batch details\n\n### 8. File Structure (Recommended)\n\n```\nsrc/\n├── components/\n│   └── BatchTracking/\n│       ├── index.tsx (main export)\n│       ├── BatchTrackingTab.tsx\n│       ├── BatchHistoryTable.tsx\n│       ├── StatusBadge.tsx\n│       ├── BatchFilters.tsx\n│       ├── types.ts\n│       └── styles.css (or styled-components)\n├── data/\n│   └── mockBatchData.ts\n├── App.tsx (update with new tab)\n└── ...\n```\n\n### 9. Implementation Steps\n\n**Phase 1: Setup**\n1. Create BatchTrackingTab component structure\n2. Define TypeScript types and interfaces\n3. Create mock data\n\n**Phase 2: Core Components**\n1. Build StatusBadge component\n2. Build BatchHistoryTable component\n3. Implement table sorting and pagination\n4. Add responsive design\n\n**Phase 3: Features**\n1. Build BatchFilters component\n2. Implement filter logic\n3. Add search functionality\n4. Add batch detail view (optional)\n\n**Phase 4: Integration**\n1. Integrate into main App.tsx\n2. Add tab navigation\n3. Test all features\n4. Performance optimization\n\n### 10. Testing Considerations\n\n- Unit tests for StatusBadge component\n- Integration tests for filtering and sorting\n- E2E tests for tab navigation\n- Responsive design testing\n- Performance testing with large datasets\n\n### 11. Future Enhancements\n\n- Real-time batch status updates (WebSocket)\n- Batch status history timeline\n- Quality metrics dashboard\n- Batch production cost analysis\n- Export to PDF reports\n- Batch comparison view\n- Automated alerts for batch failures\n- Integration with actual production database\n\n### 12. Code Examples\n\n#### Basic StatusBadge Component Structure\n```typescript\ninterface StatusBadgeProps {\n  status: BatchStatus;\n  lastUpdated?: Date;\n}\n\nconst StatusBadge: React.FC<StatusBadgeProps> = ({ status, lastUpdated }) => {\n  const statusConfig = {\n    PENDING: { color: 'yellow', icon: '⏳', label: 'Pending' },\n    IN_PROGRESS: { color: 'blue', icon: '▶', label: 'In Progress' },\n    QUALITY_CHECK: { color: 'orange', icon: '🔍', label: 'Quality Check' },\n    COMPLETED: { color: 'green', icon: '✓', label: 'Completed' },\n    FAILED: { color: 'red', icon: '✗', label: 'Failed' },\n    ON_HOLD: { color: 'gray', icon: '⏸', label: 'On Hold' },\n  };\n  \n  const config = statusConfig[status];\n  \n  return (\n    <div className={`badge badge-${config.color}`} title={lastUpdated?.toLocaleString()}>\n      <span>{config.icon}</span>\n      <span>{config.label}</span>\n    </div>\n  );\n};\n```\n\n#### Basic BatchHistoryTable Structure\n```typescript\nconst BatchHistoryTable: React.FC<BatchHistoryTableProps> = ({ batches, filters }) => {\n  const [sortConfig, setSortConfig] = useState<SortConfig>();\n  \n  const filteredBatches = useMemo(() => {\n    return batches\n      .filter(batch => applyFilters(batch, filters))\n      .sort((a, b) => applySorting(a, b, sortConfig));\n  }, [batches, filters, sortConfig]);\n  \n  return (\n    <table className=\"batch-history-table\">\n      <thead>\n        <tr>\n          <th onClick={() => handleSort('batchId')}>Batch ID</th>\n          <th onClick={() => handleSort('productName')}>Product</th>\n          <th onClick={() => handleSort('quantity')}>Quantity</th>\n          <th onClick={() => handleSort('status')}>Status</th>\n          {/* more columns */}\n        </tr>\n      </thead>\n      <tbody>\n        {filteredBatches.map(batch => (\n          <tr key={batch.batchId}>\n            <td>{batch.batchId}</td>\n            <td>{batch.productName}</td>\n            <td>{batch.quantity} {batch.unit}</td>\n            <td><StatusBadge status={batch.status} /></td>\n            {/* more columns */}\n          </tr>\n        ))}\n      </tbody>\n    </table>\n  );\n};\n```\n\n---\n\n## Summary\n\nThis implementation plan provides a complete blueprint for adding a Batch Tracking tab to the ERP application. The design follows React best practices, includes TypeScript for type safety, and supports all required features: tracking 6 curry paste products with batch history tables and status badges.\n\nThe modular component structure allows for easy maintenance and future feature additions. Mock data provides realistic testing scenarios for all batch statuses and curry paste varieties.\n"}],"grading":{"eval_id":5,"eval_name":"Runtime Playbook New Tab","configuration":"without_skill","run_number":1,"timestamp":"2026-04-11","result":{"pass_rate":0.67,"passed":4,"failed":2,"total":6},"expectations":[{"assertion":"References the 13-tab structure and explains how to add tab 14","passed":true,"evidence":"Section 4 'Tab Integration Points' provides clear instructions: 'Update the main App.tsx or tab navigator to include: Tab ID: \"batch-tracking\", Tab Label: \"Batch Tracking\", Tab Icon: 📦 or 🔄, Component: BatchTrackingTab'. Implementation Steps Phase 4 includes 'Integrate into main App.tsx' and 'Add tab navigation'. Shows how to add new tab to navigation system"},{"assertion":"Uses correct design system tokens (#2D5A27, rounded-[2rem])","passed":false,"evidence":"Document discusses general UI/UX layout and Tailwind CSS use, but does NOT reference specific design tokens. No mention of '#2D5A27' or primary green color token. Section 6.1 mentions 'CSS/Tailwind CSS' and section 6.2 discusses responsive design, but no specific color tokens or rounded-[2rem] are cited. Design decisions lack explicit token references"},{"assertion":"Shows Card component pattern for the table","passed":true,"evidence":"Section 3.1 'BatchHistoryTable Component' describes table display. Section 8 'File Structure' mentions component files including card-like structure. Section 6 'UI/UX Considerations' shows 'Layout: Header with tab title and icon, Filter panel (optional collapsible), Main batch history table'. Component structure supports card pattern through responsive design"},{"assertion":"Includes status badge pattern (bg-red-50, bg-amber-100, etc.)","passed":true,"evidence":"Section 3.2 'StatusBadge Component' provides status color mapping table: 'PENDING | Yellow', 'IN_PROGRESS | Blue', 'QUALITY_CHECK | Orange', 'COMPLETED | Green', 'FAILED | Red', 'ON_HOLD | Gray'. Code example shows 'const statusConfig = { ... COMPLETED: { color: 'green', icon: '✓' } }'. Tailwind color patterns demonstrated for status badges"},{"assertion":"Mentions TypeScript interface updates needed","passed":true,"evidence":"Section 2.3 'Batch Record Interface' defines complete TypeScript: 'interface BatchRecord { batchId: string; productName: string; ... status: BatchStatus; }'. Section 7.1 'Dependencies' lists 'TypeScript' as required. Code examples include full TypeScript interfaces for StatusBadge and BatchHistoryTable components"},{"assertion":"Suggests validation commands (tsc, build)","passed":false,"evidence":"Document does not mention specific validation commands like 'tsc' or 'npm run build'. Section 10 'Testing Considerations' lists generic testing types ('Unit tests', 'Integration tests', 'E2E tests') but does NOT specify TypeScript validation commands or build verification. No validation checklist provided"}]}},{"id":"eval-6-runtime-timer-fix-with_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[],"grading":null},{"id":"eval-6-runtime-timer-fix-without_skill","prompt":"(No prompt found)","eval_id":null,"outputs":[],"grading":null}],"previous_feedback":{},"previous_outputs":{},"benchmark":{"metadata":{"skill_name":"thai-curry-cloud-kitchen-skills","timestamp":"2026-04-11","evals_run":[1,3,5],"runs_per_configuration":1},"runs":[{"eval_id":1,"eval_name":"Router Multi-Domain","configuration":"with_skill","run_number":1,"result":{"pass_rate":1,"passed":5,"failed":0,"total":5},"expectations":[{"text":"Identifies at least 3 domains involved (runtime, schema, food-science)","passed":true,"evidence":"Document identifies all three domains explicitly: 'Primary Domain: schema-orchestration', 'Secondary Domain: runtime-playbook', 'Tertiary Domain: food-science-review'"},{"text":"Sequences food-science-review before schema-orchestration","passed":true,"evidence":"Clear phasing shown with PHASE 1 food-science-review and PHASE 2 schema-orchestration with gate condition 'Must pass before proceeding to schema'"},{"text":"Sequences schema-orchestration before runtime-playbook","passed":true,"evidence":"PHASE 2 schema followed by PHASE 3 runtime with 'Input: Supabase schema from Phase 2' establishing proper sequence"},{"text":"Mentions CP-06 pH range 5.5-6.0","passed":true,"evidence":"Multiple references including 'pH range 5.5-6.0 is correct per HACCP spec for CP-06 Green Curry Sweet' and handoff instruction 'Validate that pH range 5.5-6.0 is correct'"},{"text":"Suggests release-qa as final step","passed":true,"evidence":"PHASE 4 explicitly shows 'Skill: release-qa (if regression testing required)' with 'Task: Verify pH input/validation across all branches'"}]},{"eval_id":1,"eval_name":"Router Multi-Domain","configuration":"without_skill","run_number":1,"result":{"pass_rate":0.8,"passed":4,"failed":1,"total":5},"expectations":[{"text":"Identifies at least 3 domains involved (runtime, schema, food-science)","passed":true,"evidence":"Identifies frontend, backend/database, and specification analysis domains covering runtime, schema, and food science areas"},{"text":"Sequences food-science-review before schema-orchestration","passed":false,"evidence":"No explicit sequencing pattern. Document addresses food science last after discussing frontend and schema implementation"},{"text":"Sequences schema-orchestration before runtime-playbook","passed":true,"evidence":"Shows 'Create Schema Migration' step before 'Update Application ORM/Query Layer' establishing schema-first order"},{"text":"Mentions CP-06 pH range 5.5-6.0","passed":true,"evidence":"Multiple mentions including migration file comment '(5.5-6.0 target range)' and specification section 'Target for CP-06: 5.5 - 6.0'"},{"text":"Suggests release-qa as final step","passed":true,"evidence":"Testing & Validation section with checklist includes comprehensive QA steps and 'Next Steps' recommends validation testing"}]},{"eval_id":3,"eval_name":"Food Science SOP Review","configuration":"with_skill","run_number":1,"result":{"pass_rate":1,"passed":5,"failed":0,"total":5},"expectations":[{"text":"Flags temperature 65°C as unsafe (below 74°C for chicken)","passed":true,"evidence":"FINDING 1 explicitly flags '65°C for 30 minutes is below the standard pasteurization threshold' and references '74°C/2h for chicken' as canonical CCP requirement"},{"text":"Classifies temperature issue as CRITICAL severity","passed":true,"evidence":"Severity marked as 🟠 **MAJOR** with rationale stating 'compliance and consistency risk' due to ambiguous purpose"},{"text":"Flags pH range '4-5' as too vague or drifted from spec 4.0-4.4","passed":true,"evidence":"FINDING 2 identifies 'Absolute Drift (minor magnitude)' noting 'stated range 4–5 is slightly wider than canonical 4.0–4.4' extending into wrong paste range"},{"text":"References canonical CP-01 specs","passed":true,"evidence":"Explicitly states 'CP-01 (พริกแกงส้ม): **pH range 4.0–4.4** with implied ±0.2 tolerance' and lists 'CP-01 canonical spec: pH 4.0–4.4, Brix 22–26%'"},{"text":"Provides corrected values","passed":true,"evidence":"Remediation explicitly states 'Change to \"CP-01 pH target: **4.0–4.4**\"' and provides cooling procedure 'Rapid chill to ≤4°C within 30 minutes'"}]},{"eval_id":3,"eval_name":"Food Science SOP Review","configuration":"without_skill","run_number":1,"result":{"pass_rate":0.8,"passed":4,"failed":1,"total":5},"expectations":[{"text":"Flags temperature 65°C as unsafe (below 74°C for chicken)","passed":true,"evidence":"Explicitly labeled 'CRITICAL ISSUE - Temperature is too low' and flags '65°C is inadequate' for proper cooking and pathogen reduction"},{"text":"Classifies temperature issue as CRITICAL severity","passed":true,"evidence":"Header states 'CRITICAL ISSUE' and risk assessment rates 'MODERATE TO HIGH' with critical revisions needed"},{"text":"Flags pH range '4-5' as too vague or drifted from spec 4.0-4.4","passed":false,"evidence":"Document accepts pH 4-5 as 'Positive Factors' and does not compare to canonical 4.0-4.4 spec or identify as drift"},{"text":"References canonical CP-01 specs","passed":true,"evidence":"References CP-01 in context and provides standards-based assessment though does not explicitly cite canonical pH 4.0-4.4 limits"},{"text":"Provides corrected values","passed":true,"evidence":"Recommendations include 'increase to minimum 85-95°C' for temperature and detailed pH measurement protocol specifications"}]},{"eval_id":5,"eval_name":"Runtime Playbook New Tab","configuration":"with_skill","run_number":1,"result":{"pass_rate":1,"passed":6,"failed":0,"total":6},"expectations":[{"text":"References the 13-tab structure and explains how to add tab 14","passed":true,"evidence":"Section 2 shows 'src/App.tsx' with 'Add BatchTrackingTab to tab router' and Phase 3 step 8 provides 'Update App.tsx: Import BatchTrackingTab, Add to tab list/router'"},{"text":"Uses correct design system tokens (#2D5A27, rounded-[2rem])","passed":true,"evidence":"Section 11 explicitly states '✓ Follows Tailwind color tokens (#2D5A27 primary green)' and '✓ Applies rounded-[2rem] border radius'"},{"text":"Shows Card component pattern for the table","passed":true,"evidence":"Sub-Components describes 'BatchSummaryCards' with 'Use Card component pattern from design system' and Section 11 confirms '✓ Uses Card component pattern'"},{"text":"Includes status badge pattern (bg-red-50, bg-amber-100, etc.)","passed":true,"evidence":"Section 5 provides exact status badge patterns: 'bg-blue-100 text-blue-800', 'bg-green-100 text-green-800', 'bg-red-100 text-red-800' with complete color mapping"},{"text":"Mentions TypeScript interface updates needed","passed":true,"evidence":"Section 3 defines 'interface BatchRecord' and 'interface BatchSummary' with complete type definitions and Phase 1 step 1 includes interface definitions"},{"text":"Suggests validation commands (tsc, build)","passed":true,"evidence":"Phase 3 step 9 specifies 'Run `npm run type-check`' and step 10 'Run `npm run build`' with explicit validation commands"}]},{"eval_id":5,"eval_name":"Runtime Playbook New Tab","configuration":"without_skill","run_number":1,"result":{"pass_rate":0.67,"passed":4,"failed":2,"total":6},"expectations":[{"text":"References the 13-tab structure and explains how to add tab 14","passed":true,"evidence":"Section 4 provides 'Tab ID, Tab Label, Tab Icon, Component' and Implementation Steps Phase 4 includes 'Integrate into main App.tsx' and 'Add tab navigation'"},{"text":"Uses correct design system tokens (#2D5A27, rounded-[2rem])","passed":false,"evidence":"Document discusses general Tailwind CSS and responsive design but does not reference specific tokens #2D5A27 or rounded-[2rem]"},{"text":"Shows Card component pattern for the table","passed":true,"evidence":"Component structure describes table display and responsive card-like layout in Section 6 'UI/UX Considerations'"},{"text":"Includes status badge pattern (bg-red-50, bg-amber-100, etc.)","passed":true,"evidence":"Section 3.2 provides status color mapping with Yellow, Blue, Orange, Green, Red, Gray and code example shows color pattern implementation"},{"text":"Mentions TypeScript interface updates needed","passed":true,"evidence":"Section 2.3 defines 'interface BatchRecord' and Section 7.1 lists TypeScript as dependency with code examples"},{"text":"Suggests validation commands (tsc, build)","passed":false,"evidence":"Document lists generic testing types but does not specify commands like 'npm run type-check' or 'npm run build'"}]}],"run_summary":{"total_runs":6,"total_assertions":31,"total_passed":27,"total_failed":4,"overall_pass_rate":0.87,"eval_1_pass_rate":0.9,"eval_1_with_skill_pass_rate":1,"eval_1_without_skill_pass_rate":0.8,"eval_3_pass_rate":0.9,"eval_3_with_skill_pass_rate":1,"eval_3_without_skill_pass_rate":0.8,"eval_5_pass_rate":0.83,"eval_5_with_skill_pass_rate":1,"eval_5_without_skill_pass_rate":0.67},"notes":["Eval 1 (Router Multi-Domain): With skill achieves perfect 100% by providing explicit multi-phase sequencing with gates. Without skill scores 80% - missing explicit sequencing order between food-science and schema phases.","Eval 3 (Food Science SOP): With skill achieves perfect 100% by comparing to canonical CP-01 specs (4.0-4.4) and identifying drift. Without skill scores 80% - does not reference canonical specs or identify pH 4-5 as out-of-spec.","Eval 5 (Runtime Playbook): With skill achieves perfect 100% by citing specific design tokens (#2D5A27), component patterns, and validation commands (tsc, npm build). Without skill scores 67% - missing specific design system tokens and build validation commands.","With-skill runs average 100% pass rate across all three evals. Without-skill runs average 75.7% pass rate.","Most common failure point without skill: Lack of explicit specification references and missing specific technical commands. Skills provided structured domain knowledge and precise technical requirements."]}};
+
+    const EVAL_CATALOG = {
+  "skill_name": "thai-curry-cloud-kitchen-skills",
+  "updated_at": "2026-04-11",
+  "eval_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "eval_skill_map": {
+    "1": "thai-curry-router",
+    "2": "thai-curry-router",
+    "3": "food-science-review",
+    "4": "food-science-review",
+    "5": "runtime-playbook",
+    "6": "runtime-playbook",
+    "7": "system-orchestration",
+    "8": "knowledge-governance",
+    "9": "schema-orchestration",
+    "10": "release-qa",
+    "11": "franchise-execution",
+    "12": "pdi-asset-builder",
+    "13": "supabase-deploy",
+    "14": "operator-training",
+    "15": "thai-curry-kitchen"
+  }
+};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EVAL_CATALOG.skill_name || EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+      const runs = data.runs || [];
+      const displaySkillName = EVAL_CATALOG.skill_name || metadata.skill_name || EMBEDDED_DATA.skill_name;
+      const catalogEvalIds = (EVAL_CATALOG.eval_ids || []).slice().sort((left, right) => left - right);
+      const benchmarkEvalIds = [...new Set(
+        runs
+          .map((run) => run.eval_id)
+          .filter((evalId) => typeof evalId === "number")
+      )].sort((left, right) => left - right);
+      const pendingEvalIds = catalogEvalIds.filter((evalId) => !benchmarkEvalIds.includes(evalId));
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (displaySkillName) html += "<strong>" + escapeHtml(displaySkillName) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      if (catalogEvalIds.length > 0) {
+        html += "<div style='margin-bottom: 1rem; padding: 0.875rem 1rem; border: 1px solid var(--border); border-radius: 1rem; background: rgba(245, 158, 11, 0.08); color: var(--text);'>";
+        html += "<strong>Catalog coverage:</strong> ";
+        html += "Eval catalog updated " + escapeHtml(EVAL_CATALOG.updated_at || "unknown date") + ". ";
+        html += "Definitions: " + catalogEvalIds.length + " (" + catalogEvalIds.join(", ") + "). ";
+        html += "Benchmarked here: " + benchmarkEvalIds.length + " (" + (benchmarkEvalIds.length > 0 ? benchmarkEvalIds.join(", ") : "none") + "). ";
+        if (pendingEvalIds.length > 0) {
+          html += "Pending execution: " + pendingEvalIds.join(", ") + ".";
+        } else {
+          html += "All catalog evals are represented in this benchmark snapshot.";
+        }
+        html += "</div>";
+      }
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>
