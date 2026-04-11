@@ -6,6 +6,10 @@ const importDashboardTab = () => import('../components/tabs/DashboardTab');
 const importAIAgentControlTab = () => import('../components/tabs/AIAgentControlTab');
 const importDS01IntakeTab = () => import('../components/tabs/DS01IntakeTab');
 const importAISopTab = () => import('../components/tabs/AISopTab');
+const importSupplierComplianceTab = () => import('../components/tabs/SupplierComplianceTab');
+const importDigitalLabelsTab = () => import('../components/tabs/DigitalLabelsTab');
+const importEnvironmentalChecksTab = () => import('../components/tabs/EnvironmentalChecksTab');
+const importCAPADashboardTab = () => import('../components/tabs/CAPADashboardTab');
 const importLabAnalysisTab = () => import('../components/tabs/LabAnalysisTab');
 const importMasterSauceTab = () => import('../components/tabs/MasterSauceTab');
 const importReportsTab = () => import('../components/tabs/ReportsTab');
@@ -15,6 +19,10 @@ type DashboardTabComponent = typeof import('../components/tabs/DashboardTab').Da
 type AIAgentControlTabComponent = typeof import('../components/tabs/AIAgentControlTab').AIAgentControlTab;
 type DS01IntakeTabComponent = typeof import('../components/tabs/DS01IntakeTab').DS01IntakeTab;
 type AISopTabComponent = typeof import('../components/tabs/AISopTab').AISopTab;
+type SupplierComplianceTabComponent = typeof import('../components/tabs/SupplierComplianceTab').SupplierComplianceTab;
+type DigitalLabelsTabComponent = typeof import('../components/tabs/DigitalLabelsTab').DigitalLabelsTab;
+type EnvironmentalChecksTabComponent = typeof import('../components/tabs/EnvironmentalChecksTab').EnvironmentalChecksTab;
+type CAPADashboardTabComponent = typeof import('../components/tabs/CAPADashboardTab').CAPADashboardTab;
 type LabAnalysisTabComponent = typeof import('../components/tabs/LabAnalysisTab').LabAnalysisTab;
 type MasterSauceTabComponent = typeof import('../components/tabs/MasterSauceTab').MasterSauceTab;
 type ReportsTabComponent = typeof import('../components/tabs/ReportsTab').ReportsTab;
@@ -44,6 +52,10 @@ const specialTabLoaders: Record<string, () => Promise<unknown>> = {
   ai_agents: importAIAgentControlTab,
   ds01_intake: importDS01IntakeTab,
   ai_sop: importAISopTab,
+  supplier_compliance: importSupplierComplianceTab,
+  digital_labels: importDigitalLabelsTab,
+  environmental_checks: importEnvironmentalChecksTab,
+  capa_dashboard: importCAPADashboardTab,
   lab_analysis: importLabAnalysisTab,
   master_sauce: importMasterSauceTab,
   reports: importReportsTab,
@@ -73,6 +85,26 @@ export const LazyAISopTab = lazyComponent<AISopTabComponent>(async () => {
   const module = await importAISopTab();
   return { default: module.AISopTab };
 }) as LazyExoticComponent<AISopTabComponent>;
+
+export const LazySupplierComplianceTab = lazyComponent<SupplierComplianceTabComponent>(async () => {
+  const module = await importSupplierComplianceTab();
+  return { default: module.SupplierComplianceTab };
+}) as LazyExoticComponent<SupplierComplianceTabComponent>;
+
+export const LazyDigitalLabelsTab = lazyComponent<DigitalLabelsTabComponent>(async () => {
+  const module = await importDigitalLabelsTab();
+  return { default: module.DigitalLabelsTab };
+}) as LazyExoticComponent<DigitalLabelsTabComponent>;
+
+export const LazyEnvironmentalChecksTab = lazyComponent<EnvironmentalChecksTabComponent>(async () => {
+  const module = await importEnvironmentalChecksTab();
+  return { default: module.EnvironmentalChecksTab };
+}) as LazyExoticComponent<EnvironmentalChecksTabComponent>;
+
+export const LazyCAPADashboardTab = lazyComponent<CAPADashboardTabComponent>(async () => {
+  const module = await importCAPADashboardTab();
+  return { default: module.CAPADashboardTab };
+}) as LazyExoticComponent<CAPADashboardTabComponent>;
 
 export const LazyLabAnalysisTab = lazyComponent<LabAnalysisTabComponent>(async () => {
   const module = await importLabAnalysisTab();

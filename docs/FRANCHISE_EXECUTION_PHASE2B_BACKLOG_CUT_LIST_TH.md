@@ -46,10 +46,10 @@ defer ได้ถ้า:
 | --- | --- | --- | --- | --- |
 | `phytochem_specs` แบบ relational catalog เต็ม | รอบแรกยังใช้ `quality_specs` + `marker_results_json` bridge ได้ | ใช้ COA JSON + central review | recurring cross-vendor queries และหลาย ingredient family จริง | Food Science Reviewer + Schema Orchestrator |
 | `sensory_panel_sessions`, `sensory_scores`, `objective_sensory_measurements` | เป็น calibration/optimization มากกว่า go-live blocker | manual sensory QA log ภายนอกระบบ | assessor roster, session SOP, instrument path ที่นิ่ง | Franchise Execution Designer + Food Science Reviewer |
-| `environmental_checks` | ยังใช้ manual hygiene checklist และ QA routine ได้ก่อน | external checklist + issue tracking | sanitation checklist taxonomy และ escalation owner | Franchise Execution Designer |
-| `capa_cases`, `capa_evidence` | pilot ใช้ incident workflow/manual issue log bridge ได้ | QA incident log และ release gating เดิม | trigger taxonomy และ HQ case owner | Franchise Execution Designer + Knowledge Curator |
+| CAPA owner / SLA orchestration | current main มี shared cross-trigger queue, owner prefill จาก `employee_code`, due-at suggestion/attention heuristics, และ manual owner reassignment + due-date retiming แล้ว แต่ยังไม่มี owner roster automation, SLA timers, หรือ escalation policy engine | `capa_dashboard` + environmental linked-case workspace + manual HQ review | HQ owner roster, SLA policy, escalation contract | Franchise Execution Designer + Knowledge Curator |
+| CAPA analytics / aging dashboard | current main มี due-at attention cards/badges ระดับ lightweight แล้ว แต่ pilot ยังไม่ต้องมี aging report, workload balancing, หรือ severity heatmap เต็มรูปแบบ | `capa_dashboard` + QA incident review | HQ reporting contract และ severity model | Franchise Execution Designer + Knowledge Curator |
 | write path สำหรับ `training_modules` | phase-2 เดิมมี `training_verifications` กับ `station_certifications` พอสำหรับ operator gate รอบแรก | freeze training catalog ชั่วคราวแล้วใช้ verification path เดิม | training taxonomy ที่ freeze แล้วและ release packaging path ชัด | Franchise Execution Designer + Schema Orchestrator |
-| `digital_labels` runtime path | TH-only pilot ยังตรึง label authority นอก runtime app ได้ | approved static labels + manual review | content owner TH, approved template, runtime consumption path | Knowledge Curator + Runtime Playbook Builder |
+| consumer-facing digital label rendering | current main มี governance/runtime preview บน `digital_labels` แล้ว แต่ branch/customer presentation layer เต็มรูปแบบยัง defer ได้ | approved runtime labels + manual review | content owner TH, approved template, consumer/runtime consumption path | Knowledge Curator + Runtime Playbook Builder |
 | `geographical_origins`, `lot_origin_claims` | pilot นี้ยังไม่ขาย promise ด้าน origin governance ผ่านระบบ | manual commercial/review path | vendor onboarding discipline และ verified origin evidence | Franchise Execution Designer + Food Science Reviewer |
 
 ## 4. Not In Pilot
@@ -71,9 +71,9 @@ defer ได้ถ้า:
 
 ### 5.2 อนุญาตให้ defer ได้ใน Week 1
 
-1. sensory/environmental/CAPA full lifecycle
+1. sensory + CAPA automation/analytics full lifecycle
 2. training module authoring path
-3. digital label runtime path
+3. consumer-facing digital label rendering
 4. origin claims runtime path
 
 ### 5.3 ห้ามดึงเข้ามาเงียบ ๆ ระหว่าง pilot

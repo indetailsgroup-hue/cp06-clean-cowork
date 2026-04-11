@@ -11,8 +11,12 @@ import {
   ChefHat,
   BrainCircuit,
   Bot,
+  ClipboardCheck,
   Package,
+  QrCode,
   ScrollText,
+  ShieldCheck,
+  TriangleAlert,
   UtensilsCrossed,
 } from 'lucide-react';
 import type { AppNavItem } from '../types';
@@ -23,6 +27,10 @@ export const menuItems: AppNavItem[] = [
   { id: 'ai_agents', icon: Bot, label: 'AI Agents & Control Plane' },
   { id: 'ds01_intake', icon: ScrollText, label: 'DS-01 Intake Workspace' },
   { id: 'ai_sop', icon: BrainCircuit, label: 'SOP & AI Assistant' },
+  { id: 'supplier_compliance', icon: ShieldCheck, label: 'Supplier Compliance & COA' },
+  { id: 'digital_labels', icon: QrCode, label: 'Digital Labels & QR' },
+  { id: 'environmental_checks', icon: ClipboardCheck, label: 'Environmental Checks' },
+  { id: 'capa_dashboard', icon: TriangleAlert, label: 'Cross-trigger CAPA Queue' },
   { id: 'lab_analysis', icon: FlaskConical, label: 'Lab Analysis (Yield)' },
   { id: 'ingredients', icon: Carrot, label: 'ฐานข้อมูลวัตถุดิบ' },
   { id: 'inventory', icon: Package, label: 'สต๊อกคงเหลือ & ปรับปรุง' },
