@@ -23,6 +23,8 @@ source of truth ยังเหมือนเดิม:
 3. runtime truth อยู่ที่ `release_projections.release_status = active`
 4. observed execution truth อยู่ที่ batch/evidence/override/training/handover tables
 
+ถ้าทีมใช้ Obsidian + Claude เป็น `external brain` ให้ถือว่า layer นี้อยู่ก่อน knowledge/review/release flow และมีสถานะเป็น research-memory กับ draft-authoring workspace เท่านั้น ไม่ใช่ runtime authority โดยตรง ดูแนวทางใช้งานที่ [docs/OBSIDIAN_EXTERNAL_BRAIN_INTEGRATION_TH.md](docs/OBSIDIAN_EXTERNAL_BRAIN_INTEGRATION_TH.md)
+
 ## 2. Agent Set ที่แนะนำ
 
 | Agent | หน้าที่หลัก | ใช้เมื่อ | ไม่ควรทำ |
@@ -44,6 +46,86 @@ workspace agent files ถูกวางไว้ที่:
 5. [.github/agents/runtime-playbook.agent.md](.github/agents/runtime-playbook.agent.md)
 6. [.github/agents/franchise-execution.agent.md](.github/agents/franchise-execution.agent.md)
 7. [.github/agents/release-qa.agent.md](.github/agents/release-qa.agent.md)
+
+## 2.1 Workspace Skill Set ที่ใช้อย่างเป็นทางการ
+
+นอกจาก custom agents ตอนนี้ workspace นี้มี `workspace skills` แบบ on-demand อยู่ใน `.github/skills/` เพื่อให้ agent หรือผู้ใช้เรียก workflow แบบเฉพาะโดเมนพร้อม reference bundle ได้โดยตรง
+
+skill layer นี้มีหน้าที่ต่างจาก custom agents:
+
+1. custom agents ใช้สำหรับแยกบทบาท, context isolation, และ subagent routing
+2. workspace skills ใช้สำหรับ workflow ที่เรียกซ้ำได้, progressive loading, และ bundle ของ reference/checklist ตามโดเมน
+
+| Skill | หน้าที่หลัก | ใช้เมื่อ | Resources |
+| --- | --- | --- | --- |
+| `thai-curry-router` | route งานไป skill หรือ domain ที่ถูกต้อง | user request ยังไม่ชัดว่าเป็น governance, schema, runtime, food science, franchise execution, หรือ review | domain map |
+| `system-orchestration` | ประสานงานข้ามหลายโดเมน | งานแตะหลาย layer พร้อมกัน และต้องจัดลำดับการทำงาน | routing checklist |
+| `knowledge-governance` | ดูแล source-of-truth, blueprint, prompt contract, lifecycle | เปลี่ยน docs authority, package semantics, DS-01 boundary | source-of-truth map |
+| `schema-orchestration` | ดูแล schema, migrations, RLS, RPCs, auth claims | เปลี่ยน Supabase schema หรือ authorization semantics | schema checklist |
+| `runtime-playbook` | ดูแล runtime tabs, operator-facing references, release-backed bundles | เปลี่ยน React runtime surface หรือ runtime reference layer | runtime surfaces |
+| `franchise-execution` | ดูแลงาน site execution control | เปลี่ยน override, training, station auth, dispatch, vendor, COA, CAPA | execution control map |
+| `food-science-review` | ตรวจ scientific drift และ food-safety wording | review SOP, HACCP, temp limits, pH, a_w, shelf-life, CP/CB wording | scientific review checklist |
+| `release-qa` | findings-first review และ release readiness | review regressions, validation gaps, missing tests, policy drift | review checklist |
+
+workspace skill files ถูกวางไว้ที่:
+
+1. [.github/skills/thai-curry-router/SKILL.md](.github/skills/thai-curry-router/SKILL.md)
+2. [.github/skills/system-orchestration/SKILL.md](.github/skills/system-orchestration/SKILL.md)
+3. [.github/skills/knowledge-governance/SKILL.md](.github/skills/knowledge-governance/SKILL.md)
+4. [.github/skills/schema-orchestration/SKILL.md](.github/skills/schema-orchestration/SKILL.md)
+5. [.github/skills/runtime-playbook/SKILL.md](.github/skills/runtime-playbook/SKILL.md)
+6. [.github/skills/franchise-execution/SKILL.md](.github/skills/franchise-execution/SKILL.md)
+7. [.github/skills/food-science-review/SKILL.md](.github/skills/food-science-review/SKILL.md)
+8. [.github/skills/release-qa/SKILL.md](.github/skills/release-qa/SKILL.md)
+
+reference bundle ที่โหลดต่อจาก skill layer ถูกวางไว้ใต้ `references/` ของแต่ละ skill เช่น:
+
+1. [.github/skills/thai-curry-router/references/domain-map.md](.github/skills/thai-curry-router/references/domain-map.md)
+2. [.github/skills/system-orchestration/references/routing-checklist.md](.github/skills/system-orchestration/references/routing-checklist.md)
+3. [.github/skills/knowledge-governance/references/source-of-truth-map.md](.github/skills/knowledge-governance/references/source-of-truth-map.md)
+4. [.github/skills/schema-orchestration/references/schema-checklist.md](.github/skills/schema-orchestration/references/schema-checklist.md)
+5. [.github/skills/runtime-playbook/references/runtime-surfaces.md](.github/skills/runtime-playbook/references/runtime-surfaces.md)
+6. [.github/skills/franchise-execution/references/execution-control-map.md](.github/skills/franchise-execution/references/execution-control-map.md)
+7. [.github/skills/food-science-review/references/scientific-review-checklist.md](.github/skills/food-science-review/references/scientific-review-checklist.md)
+8. [.github/skills/release-qa/references/review-checklist.md](.github/skills/release-qa/references/review-checklist.md)
+
+ดังนั้น operating model ใน workspace นี้ไม่ใช่มีแค่ agent routing อีกต่อไป แต่เป็น `instructions + custom agents + workspace skills + canonical docs` ทำงานร่วมกันเป็นชั้น
+
+## 2.2 Product Core And Delivery Skills
+
+นอกเหนือจาก specialist skills ข้างบน ตอนนี้ workspace นี้มี skill เพิ่มอีก 4 ตัวที่ทำหน้าที่เป็น product-core หรือ delivery-layer โดยไม่ไปแทน specialist domains:
+
+| Skill | หน้าที่หลัก | ใช้เมื่อ | Resources |
+| --- | --- | --- | --- |
+| `thai-curry-kitchen` | map runtime product core ของ ERP และ PDI เช่น Master Sauce, AI SOP, Lab Analysis, navigation, guide assets, formulas, และ 300s timer | งานกว้างที่แตะ core product surfaces หลายจุดพร้อมกัน และต้องการ file map ที่อิงของจริงใน repo | core surface map, runtime validation |
+| `pdi-asset-builder` | สร้างหรือแก้ standalone PDI HTML assets | งาน `master-sop-card`, `lab-quality-report`, `haccp-smart-label`, หรือ asset HTML ที่ฝังใน workflow | PDI templates |
+| `supabase-deploy` | deploy, verify, rollback ของ Supabase migrations, functions, และ environments | งาน staging/production rollout, rollback, post-deploy verification | deploy checklist |
+| `operator-training` | training modules, SOP quizzes, station certification flows, onboarding packs | งานฝึกอบรม operator, certification, และ progress tracking | training modules |
+
+workspace skill files สำหรับ product/delivery layer ถูกวางไว้ที่:
+
+1. [.github/skills/thai-curry-kitchen/SKILL.md](.github/skills/thai-curry-kitchen/SKILL.md)
+2. [.github/skills/pdi-asset-builder/SKILL.md](.github/skills/pdi-asset-builder/SKILL.md)
+3. [.github/skills/supabase-deploy/SKILL.md](.github/skills/supabase-deploy/SKILL.md)
+4. [.github/skills/operator-training/SKILL.md](.github/skills/operator-training/SKILL.md)
+
+ชั้นนี้มีบทบาทดังนี้:
+
+1. `thai-curry-kitchen` เป็น product-core skill สำหรับ map ผิวหน้า ERP/PDI จริงใน repo ก่อนตัดสินใจลง runtime, PDI, food science, หรือ schema แบบลึก
+2. `pdi-asset-builder` แยกจาก `runtime-playbook` เพราะ asset HTML แบบ standalone มี pattern และ deployment boundary ของตัวเอง
+3. `supabase-deploy` แยกจาก `schema-orchestration` เพราะ schema design กับ deployment/rollback เป็นคนละงาน
+4. `operator-training` แยกจาก `franchise-execution` เพราะ training content, quiz, และ onboarding pack ไม่ใช่ execution control data layer โดยตรง
+
+## 2.3 External Brain Layer
+
+ถ้าทีมต้องการลด prompt bottleneck สำหรับงานวิจัยยาว ๆ สามารถเพิ่ม `Obsidian vault + Claude` เป็นชั้นช่วยคิดก่อนเข้า workspace agents ได้ โดยมีหลักดังนี้:
+
+1. Obsidian ใช้เก็บ atomic notes, cluster notes, prompt library, validation checklists, และ canvas orchestration
+2. Claude ใช้สังเคราะห์ cluster ที่เกี่ยวข้อง, ตรวจ conflict, และสร้าง draft package หรือ checklist draft
+3. output จากชั้นนี้ต้องเข้าระบบในสถานะ draft ก่อนเสมอ เช่น `knowledge-drafts` หรือ package intake draft
+4. source-of-truth ไม่เปลี่ยน: runtime ยังอ่านเฉพาะ active projection และ release gates ยังต้องอยู่กับมนุษย์
+
+template การตั้ง vault และ frontmatter ขั้นต่ำอยู่ที่ [docs/OBSIDIAN_VAULT_TEMPLATE_TH.md](docs/OBSIDIAN_VAULT_TEMPLATE_TH.md)
 
 ## 3. การ map agent เข้ากับ architecture ปัจจุบัน
 
@@ -80,13 +162,24 @@ workspace agent files ถูกวางไว้ที่:
 
 ใช้ pattern นี้จะไม่มั่ว role:
 
-1. `System Orchestrator` รับโจทย์กว้าง
-2. ส่งให้ `Knowledge Curator` ถ้าเป็นเรื่อง policy / docs / prompt contract
-3. ส่งให้ `Food Science Reviewer` ถ้าต้องตรวจ fact correctness ก่อนแก้
-4. ส่งให้ `Schema Orchestrator` ถ้าแตะ DB / RLS / RPC
-5. ส่งให้ `Runtime Playbook Builder` ถ้าแตะ frontend หรือ operator-facing reference
-6. ส่งให้ `Franchise Execution Designer` ถ้าเป็น branch execution controls
-7. ปิดท้ายด้วย `Release QA Reviewer` เมื่อ task นั้นมีความเสี่ยงพอจะต้อง review
+1. ถ้า user request ยังไม่ชัดว่าเข้ากับโดเมนไหน ให้เริ่มจาก `thai-curry-router`
+2. ถ้างานกว้างหรือแตะหลาย layer ให้ `System Orchestrator` จัดลำดับงาน
+3. ส่งให้ `Knowledge Curator` ถ้าเป็นเรื่อง policy / docs / prompt contract
+4. ส่งให้ `Food Science Reviewer` ถ้าต้องตรวจ fact correctness ก่อนแก้
+5. ส่งให้ `Schema Orchestrator` ถ้าแตะ DB / RLS / RPC
+6. ส่งให้ `Runtime Playbook Builder` ถ้าแตะ frontend หรือ operator-facing reference
+7. ส่งให้ `Franchise Execution Designer` ถ้าเป็น branch execution controls
+8. ปิดท้ายด้วย `Release QA Reviewer` เมื่อ task นั้นมีความเสี่ยงพอจะต้อง review
+
+ในทางปฏิบัติ agent layer กับ skill layer ควรจับคู่กันแบบนี้:
+
+1. custom agent ใช้เป็นตัวรับบทบาทหลักหรือ subagent เฉพาะทาง
+2. skill ใช้เป็น workflow bundle และ reference pack ของ domain เดียวกัน
+3. ถ้างานเล็กและ domain ชัด อาจเรียก skill ตรงได้โดยไม่ต้องแยก subagent
+4. ถ้างานใหญ่และต้องแยก context ค่อยใช้ agent route แล้วให้แต่ละช่วงอาศัย skill/reference ของโดเมนนั้น
+5. ถ้างานเป็น core ERP/PDI change ที่ยังไม่ชัดว่าจะลง runtime-playbook หรือ pdi-asset-builder หรือ even food-science-review ให้เริ่มจาก `thai-curry-kitchen` เพื่อหา surface map ก่อน
+6. ถ้างานเป็น rollout หรือ rollback ของ Supabase จริง ให้ใช้ `supabase-deploy` แทนการยัดเรื่อง deployment เข้า `schema-orchestration`
+7. ถ้างานเป็น training pack หรือ station certification content ให้ใช้ `operator-training` ควบคู่กับ `franchise-execution` เมื่อจำเป็น
 
 ## 5. ตัวอย่างการใช้งานจริงกับงานของเรา
 
@@ -127,4 +220,7 @@ workspace agent files ถูกวางไว้ที่:
 
 1. [.github/copilot-instructions.md](.github/copilot-instructions.md)
 2. custom agents 7 ตัวใน `.github/agents/`
-3. เอกสาร operating model ฉบับนี้สำหรับใช้อ้างอิงร่วมกัน
+3. specialist workspace skills 8 ชุดใน `.github/skills/`
+4. product/delivery skills 4 ชุดใน `.github/skills/`
+5. reference bundles ใต้ `references/` ของแต่ละ skill สำหรับ progressive loading
+6. เอกสาร operating model ฉบับนี้สำหรับใช้อ้างอิงร่วมกัน

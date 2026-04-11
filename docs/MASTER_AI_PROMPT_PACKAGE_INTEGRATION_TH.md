@@ -67,6 +67,7 @@ package นี้ควรถูกใช้เป็น `authoring + reasoning 
 2. ถ้า AI สร้าง SOP หรือ DOCX ให้ validate against package นี้ก่อน แล้วค่อยผ่าน review/release flow ปกติ
 3. ถ้าจะ normalize `ขมิ้น` vs `ขมิ้นชัน`, `8–12 เดือน` vs `≥ 9 เดือน`, หรือ danger-zone wording ทั่วทั้ง repo ให้ทำเป็น curated fact-alignment pass รอบแยก
 4. ถ้าจะใช้ package นี้สร้างเอกสาร DS-01 รายสูตร / รายเมนู ให้ใช้เป็น `authoring contract` คู่กับ [docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md](docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md) และบันทึกผลเป็น draft knowledge ก่อน ไม่ใช่ runtime truth
+5. ถ้าจะใช้ Obsidian + Claude เป็น external-brain workflow ให้ถือว่า prompt package นี้เป็น canonical constraint set สำหรับ note synthesis, prompt library, และ draft export เช่นกัน แต่ผลลัพธ์ยังต้องเข้า review/release flow ตามเดิม ดูเพิ่มที่ [docs/OBSIDIAN_EXTERNAL_BRAIN_INTEGRATION_TH.md](docs/OBSIDIAN_EXTERNAL_BRAIN_INTEGRATION_TH.md)
 
 ### 6.1 กฎพิเศษสำหรับ DS-01 รายเมนู
 

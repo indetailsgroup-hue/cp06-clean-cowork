@@ -8,6 +8,16 @@
 2. ยังไม่ควรถูก copy เข้า `release_projections`, local fallback bundle, หรือ operator-facing AI/reference surface
 3. ใช้เพื่อสาธิตรูปแบบการแตก package, document, section, และ claim ตาม [docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md](docs/DS01_MENU_DOSSIER_TEMPLATE_TH.md)
 
+## Obsidian Import Flow
+
+ถ้าต้องการนำ Obsidian export เข้ามาเป็น draft package folder ในโฟลเดอร์นี้ ให้ใช้:
+
+1. [scripts/exportObsidianDraftPackage.mjs](scripts/exportObsidianDraftPackage.mjs) เพื่อสร้าง export JSON จาก vault
+2. [scripts/importObsidianDraftToKnowledgeDrafts.mjs](scripts/importObsidianDraftToKnowledgeDrafts.mjs) เพื่อแปลง JSON นั้นมาเป็น `PACKAGE_OVERVIEW_TH.md`, note inventory, claim candidates, checklist candidates, `PK01`/`PK02`/`PK03` scaffolds, DS-01 intake note, และ import manifest
+3. แนวทางเต็มอยู่ที่ [docs/OBSIDIAN_DRAFT_IMPORT_TH.md](docs/OBSIDIAN_DRAFT_IMPORT_TH.md)
+
+artifact ที่ importer สร้างในโฟลเดอร์นี้ยังคงเป็น draft governed knowledge และต้องผ่าน review ปกติก่อนเสมอ
+
 ## รายการตัวอย่างปัจจุบัน
 
 1. [docs/knowledge-drafts/DS01_MANGO_STICKY_RICE_INTAKE_NOTE_TH.md](docs/knowledge-drafts/DS01_MANGO_STICKY_RICE_INTAKE_NOTE_TH.md)
