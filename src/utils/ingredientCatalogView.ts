@@ -4,11 +4,12 @@ export type IngredientCatalogFilters = {
   storage: string;
   main: string;
   sub: string;
+  specific: string;
 };
 
 export function deriveIngredientCatalogOptions(
   ingredientRows: IngredientRow[],
-  filters: Pick<IngredientCatalogFilters, 'storage' | 'main'>,
+  filters: Pick<IngredientCatalogFilters, 'storage' | 'main' | 'sub'>,
 ) {
   const ingredientStorageOptions = Array.from(new Set(ingredientRows.map((row) => row.storage || '-')));
   const ingredientMainOptions = Array.from(new Set(
@@ -24,11 +25,21 @@ export function deriveIngredientCatalogOptions(
       )
       .map((row) => row.subCategory || '-'),
   ));
+  const ingredientSpecificOptions = Array.from(new Set(
+    ingredientRows
+      .filter((row) =>
+        (filters.storage === 'ทั้งหมด' || (row.storage || '-') === filters.storage) &&
+        (filters.main === 'ทั้งหมด' || (row.mainCategory || '-') === filters.main) &&
+        (filters.sub === 'ทั้งหมด' || (row.subCategory || '-') === filters.sub),
+      )
+      .map((row) => row.specificType || '-'),
+  ));
 
   return {
     ingredientStorageOptions,
     ingredientMainOptions,
     ingredientSubOptions,
+    ingredientSpecificOptions,
   };
 }
 

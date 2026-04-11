@@ -2,13 +2,14 @@ import type { IngredientRow, TableDataResult } from '../../types';
 
 export function buildIngredientTable(ingredientRows: IngredientRow[]): TableDataResult {
   return {
-    columns: ['รหัส', 'ชื่อวัตถุดิบ', 'Storage', 'หมวดหลัก', 'หมวดย่อย', 'GPC', 'Yield มาตรฐาน', 'Yield ปรับจริง', 'Refine', 'หมวดหมู่', 'หน่วยซื้อ', 'หน่วยใช้', 'อัตราแปลง', 'ต้นทุน AP/หน่วย', 'COGS EP/หน่วย', 'Ledger', 'แหล่งข้อมูล'],
+    columns: ['รหัส', 'ชื่อวัตถุดิบ', 'Storage', 'หมวดหลัก', 'หมวดย่อย L1', 'ประเภทเฉพาะ L2', 'GPC', 'Yield มาตรฐาน', 'Yield ปรับจริง', 'Refine', 'วงจรสินค้า', 'หน่วยซื้อ', 'หน่วยใช้', 'อัตราแปลง', 'ต้นทุน AP/หน่วย', 'COGS EP/หน่วย', 'Ledger', 'แหล่งข้อมูล'],
     rawData: ingredientRows.map((d) => ({
       id: d.id,
       name: d.name,
-      category: d.category,
+      lifecycleStage: d.lifecycleStage || d.category,
       mainCategory: d.mainCategory || '-',
       subCategory: d.subCategory || '-',
+      specificType: d.specificType || '-',
       storage: d.storage || '-',
       gpcBrickCode: d.gpcBrickCode || '-',
       defaultYieldPct: d.defaultYieldPct || 0,
@@ -29,11 +30,12 @@ export function buildIngredientTable(ingredientRows: IngredientRow[]): TableData
       d.storage || '-',
       d.mainCategory || '-',
       d.subCategory || '-',
+      d.specificType || '-',
       d.gpcBrickCode || '-',
       `${Number(d.defaultYieldPct || 0).toFixed(2)}`,
       `${Number(d.refinedYieldPct || 0).toFixed(2)}`,
       `x${d.refinementCount || 1}`,
-      d.category,
+      d.lifecycleStage || d.category,
       d.buyUnit,
       d.useUnit,
       `1:${d.ratio}`,

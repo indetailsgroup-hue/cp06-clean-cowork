@@ -81,16 +81,111 @@ export interface SalesPoint {
 }
 
 export interface SupplierSyncAudit {
-  makroFound: number;
+  sourceCount: number;
+  sourceLabels: string[];
+  totalFound: number;
+  pulled: number;
+  pulledUnique: number;
+  sources: SupplierSyncAuditSourceSummary[];
+}
+
+export interface SupplierSyncAuditSourceSummary {
+  key: string;
+  label: string;
+  found: number;
   pulled: number;
   pulledUnique: number;
 }
 
-export interface TaxonomyFrameworkRow {
-  storage: string;
-  main: string;
-  subs: string[];
+export interface SupplierSyncSourceRequestConfig {
+  method?: 'GET' | 'POST';
+  headers?: Record<string, string>;
+  query?: Record<string, string | number | boolean>;
+  body?: Record<string, unknown>;
+}
+
+export interface SupplierSyncSourceFilterConfig {
+  includeCategoryKeywords?: string[];
+  excludeCategoryKeywords?: string[];
+  includeTitleKeywords?: string[];
+  excludeTitleKeywords?: string[];
+  maxItems?: number;
+}
+
+export interface SupplierSyncSourceConfig {
+  key: string;
+  label: string;
+  endpoint: string;
+  adapter: 'typesense_product_search_v1';
+  active?: boolean;
+  request?: SupplierSyncSourceRequestConfig;
+  filters?: SupplierSyncSourceFilterConfig;
+}
+
+export type IngredientLifecycleCode =
+  | 'ingredients_ready_to_cook'
+  | 'work_in_progress'
+  | 'finished_goods'
+  | 'non_food_mro';
+
+export type StorageConditionCode = 'fresh' | 'room_temp' | 'chilled' | 'frozen';
+
+export interface IngredientTaxonomyDefinition {
+  lifecycleCode: IngredientLifecycleCode;
+  lifecycleLabel: string;
+  mainCategoryCode: string;
+  mainCategoryLabel: string;
+  subCategoryCode: string;
+  subCategoryLabel: string;
+  specificTypeCode: string;
+  specificTypeLabel: string;
+  storageConditionCode: StorageConditionCode;
+  storageConditionLabel: string;
+  gpcBrickCode?: string;
+  ledgerCode: string;
+  defaultYieldPct: number;
+  shelfLifeDays?: number;
+  allergenTags: string[];
   examples: string[];
+  matchKeywords: string[];
+}
+
+export interface IngredientTaxonomyClassification {
+  lifecycleCode: IngredientLifecycleCode;
+  lifecycleLabel: string;
+  mainCategoryCode: string;
+  mainCategory: string;
+  subCategoryCode: string;
+  subCategory: string;
+  specificTypeCode: string;
+  specificType: string;
+  storageConditionCode: StorageConditionCode;
+  storage: string;
+  gpcBrickCode?: string;
+  ledgerCode: string;
+  defaultYieldPct: number;
+  shelfLifeDays?: number;
+  allergenTags: string[];
+  categoryHierarchyIds: string[];
+}
+
+export interface TaxonomyFrameworkRow {
+  lifecycleLabel?: string;
+  lifecycleCode?: IngredientLifecycleCode;
+  storage: string;
+  storageCode?: StorageConditionCode;
+  main: string;
+  mainCode?: string;
+  subs: string[];
+  subCodes?: string[];
+  specifics?: string[];
+  specificCodes?: string[];
+  examples: string[];
+  gpcBrickCode?: string;
+  ledgerCode?: string;
+  defaultYieldPct?: number;
+  shelfLifeDays?: number;
+  allergenTags?: string[];
 }
 
 export interface InventoryRow {
@@ -215,8 +310,16 @@ export interface IngredientRow {
   minAlert: number;
   supplierSku?: string;
   storage?: string;
+  storageConditionCode?: StorageConditionCode;
+  lifecycleStage?: string;
+  lifecycleCode?: IngredientLifecycleCode;
   mainCategory?: string;
+  mainCategoryCode?: string;
   subCategory?: string;
+  subCategoryCode?: string;
+  specificType?: string;
+  specificTypeCode?: string;
+  categoryHierarchyIds?: string[];
   source?: string;
   gpcBrickCode?: string;
   defaultYieldPct?: number;
@@ -224,6 +327,8 @@ export interface IngredientRow {
   refinementCount?: number;
   cogsPerUse?: number;
   ledgerCode?: string;
+  shelfLifeDays?: number;
+  allergenTags?: string[];
   linkedRecipes?: number;
 }
 
@@ -235,6 +340,8 @@ export interface SupplierSyncItem {
   unit?: string;
   ap_price?: string | number;
   yield_percentage?: string | number;
+  source_key?: string;
+  source_name?: string;
 }
 
 export interface SupplierSyncResponse {
@@ -243,9 +350,13 @@ export interface SupplierSyncResponse {
   error?: string;
   data?: Record<string, SupplierSyncItem[]>;
   audit?: {
-    makroFoundTotal?: number;
+    sourceCount?: number;
+    sourceLabels?: string[];
+    totalFound?: number;
     pulledTotal?: number;
     pulledUniqueSku?: number;
+    sources?: SupplierSyncAuditSourceSummary[];
+    makroFoundTotal?: number;
     categoryAudit?: Array<{ id: string; name: string; url: string; found: number }>;
   };
 }

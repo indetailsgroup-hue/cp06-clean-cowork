@@ -18,6 +18,7 @@ export function useAppDataManager(activeTab: string) {
     configRows,
     persistenceState,
     restoreSeedCollections,
+    adoptSeedIngredientRows,
     applyPatch,
   } = useAppCollectionsState();
 
@@ -82,6 +83,7 @@ export function useAppDataManager(activeTab: string) {
     configRows,
     persistenceState,
     restoreSeedCollections,
+    adoptSeedIngredientRows,
     applyPatch,
     openCreateModal,
     openEditModal,

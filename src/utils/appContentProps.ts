@@ -1,4 +1,5 @@
 import type { AppContentProps } from '../components/layout/appContentTypes';
+import type { IngredientTaxonomyReleaseSource } from '../data/app-config/ingredientTaxonomyReleases';
 import type {
   ConfigRow,
   ExpenseRow,
@@ -30,12 +31,14 @@ type CreateAppContentPropsArgs = {
   catalog: {
     filteredIngredientRows: IngredientRow[];
     ingredientMainOptions: string[];
+    ingredientTaxonomySource: IngredientTaxonomyReleaseSource;
     supplierSyncAudit: SupplierSyncAudit | null;
     phase2Coverage: number;
     phase3Coverage: number;
     phase4Coverage: number;
     ingredientStorageOptions: string[];
     ingredientSubOptions: string[];
+    ingredientSpecificOptions: string[];
   };
 };
 
@@ -61,12 +64,14 @@ export function createAppContentProps({
     catalog: {
       filteredIngredientRows: catalog.filteredIngredientRows,
       ingredientMainOptions: catalog.ingredientMainOptions,
+      ingredientTaxonomySource: catalog.ingredientTaxonomySource,
       supplierSyncAudit: catalog.supplierSyncAudit,
       phase2Coverage: catalog.phase2Coverage,
       phase3Coverage: catalog.phase3Coverage,
       phase4Coverage: catalog.phase4Coverage,
       ingredientStorageOptions: catalog.ingredientStorageOptions,
       ingredientSubOptions: catalog.ingredientSubOptions,
+      ingredientSpecificOptions: catalog.ingredientSpecificOptions,
     },
     handlers,
   };

@@ -1,4 +1,5 @@
 import type { FormRecord } from '../../types';
+import { getConfigCrudConstraint } from '../../data/configCrudGuards';
 import { reconcileMenuRows } from '../appDataCosting';
 import type { AppDataCollections, AppDataPatch } from './shared';
 import { rebuildDependentCosts } from './shared';
@@ -50,6 +51,11 @@ export function deleteDataRecord(
     }
     case 'config': {
       const category = String(selectedRow.category || '');
+
+       if (getConfigCrudConstraint(category)) {
+        return {};
+      }
+
       return { configRows: collections.configRows.filter((row) => row.category !== category) };
     }
     default:

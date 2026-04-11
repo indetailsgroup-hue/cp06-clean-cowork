@@ -2,7 +2,7 @@ import { buildTableData } from '../../../utils/tableData';
 import type { DataTableTabProps } from '../../tabs/DataTableTab';
 import type { AppContentProps } from '../appContentTypes';
 
-type AppContentDataTableProps = Pick<DataTableTabProps, 'activeTab' | 'tbl' | 'overview' | 'records' | 'handlers'>;
+type AppContentDataTableProps = Pick<DataTableTabProps, 'activeTab' | 'tbl' | 'overview' | 'records' | 'handlers' | 'config'>;
 
 export function createDataTableTabProps({ view, data, catalog, handlers }: AppContentProps): AppContentDataTableProps {
   const tbl = buildTableData({
@@ -27,6 +27,8 @@ export function createDataTableTabProps({ view, data, catalog, handlers }: AppCo
       ingredientRowsCount: data.ingredientRows.length,
       filteredIngredientCount: catalog.filteredIngredientRows.length,
       ingredientMainCount: catalog.ingredientMainOptions.length,
+      ingredientTaxonomySource: catalog.ingredientTaxonomySource,
+      onRefreshIngredientTaxonomyRuntime: handlers.onRefreshIngredientTaxonomyRuntime,
       supplierSyncAudit: catalog.supplierSyncAudit,
       phase2Coverage: catalog.phase2Coverage,
       phase3Coverage: catalog.phase3Coverage,
@@ -34,9 +36,11 @@ export function createDataTableTabProps({ view, data, catalog, handlers }: AppCo
       ingredientStorageFilter: view.ingredientStorageFilter,
       ingredientMainFilter: view.ingredientMainFilter,
       ingredientSubFilter: view.ingredientSubFilter,
+      ingredientSpecificFilter: view.ingredientSpecificFilter,
       ingredientStorageOptions: catalog.ingredientStorageOptions,
       ingredientMainOptions: catalog.ingredientMainOptions,
       ingredientSubOptions: catalog.ingredientSubOptions,
+      ingredientSpecificOptions: catalog.ingredientSpecificOptions,
     },
     records: {
       showOnlyUnlinkedMenu: view.showOnlyUnlinkedMenu,
@@ -48,14 +52,22 @@ export function createDataTableTabProps({ view, data, catalog, handlers }: AppCo
       ingredientStorageFilter: view.ingredientStorageFilter,
       ingredientMainFilter: view.ingredientMainFilter,
       ingredientSubFilter: view.ingredientSubFilter,
+      ingredientSpecificFilter: view.ingredientSpecificFilter,
       ingredientStorageOptions: catalog.ingredientStorageOptions,
       ingredientMainOptions: catalog.ingredientMainOptions,
       ingredientSubOptions: catalog.ingredientSubOptions,
+      ingredientSpecificOptions: catalog.ingredientSpecificOptions,
+    },
+    config: {
+      configRows: data.configRows,
+      onUpsertSupplierSyncSource: handlers.onUpsertSupplierSyncSource,
+      onDeleteSupplierSyncSource: handlers.onDeleteSupplierSyncSource,
     },
     handlers: {
       onIngredientStorageFilterChange: handlers.onIngredientStorageFilterChange,
       onIngredientMainFilterChange: handlers.onIngredientMainFilterChange,
       onIngredientSubFilterChange: handlers.onIngredientSubFilterChange,
+      onIngredientSpecificFilterChange: handlers.onIngredientSpecificFilterChange,
       onToggleUnlinkedMenu: handlers.onToggleUnlinkedMenu,
       onToggleUnlinkedRecipe: handlers.onToggleUnlinkedRecipe,
       onEditRow: (index) => handlers.onEditRow(index, tbl.rawData),

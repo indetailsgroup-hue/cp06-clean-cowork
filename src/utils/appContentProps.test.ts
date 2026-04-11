@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createAppContentProps } from './appContentProps';
 import type { AppContentHandlers } from '../components/layout/appContentTypes';
+import { getIngredientTaxonomyRuntimeSource } from '../data/app-config/ingredientTaxonomyRuntime';
 
 describe('createAppContentProps', () => {
   it('groups view, static data, live data, catalog, and handlers into AppContent props', () => {
@@ -12,6 +13,7 @@ describe('createAppContentProps', () => {
       onIngredientStorageFilterChange: vi.fn(),
       onIngredientMainFilterChange: vi.fn(),
       onIngredientSubFilterChange: vi.fn(),
+      onIngredientSpecificFilterChange: vi.fn(),
       onToggleUnlinkedMenu: vi.fn(),
       onToggleUnlinkedRecipe: vi.fn(),
       onEditRow: vi.fn(),
@@ -19,6 +21,9 @@ describe('createAppContentProps', () => {
       onDeleteRequest: vi.fn(),
       onDeleteCancel: vi.fn(),
       onDeleteConfirm: vi.fn(),
+      onUpsertSupplierSyncSource: vi.fn(),
+      onDeleteSupplierSyncSource: vi.fn(),
+      onRefreshIngredientTaxonomyRuntime: vi.fn(async () => getIngredientTaxonomyRuntimeSource()),
     } satisfies AppContentHandlers;
 
     const result = createAppContentProps({
@@ -33,6 +38,7 @@ describe('createAppContentProps', () => {
         ingredientStorageFilter: 'ทั้งหมด',
         ingredientMainFilter: 'ทั้งหมด',
         ingredientSubFilter: 'ทั้งหมด',
+        ingredientSpecificFilter: 'ทั้งหมด',
         menuUnlinkedCount: 2,
         recipeUnlinkedCount: 1,
         editRowIdx: null,
@@ -53,12 +59,14 @@ describe('createAppContentProps', () => {
       catalog: {
         filteredIngredientRows: [],
         ingredientMainOptions: ['เนื้อสัตว์'],
+        ingredientTaxonomySource: getIngredientTaxonomyRuntimeSource(),
         supplierSyncAudit: null,
         phase2Coverage: 0,
         phase3Coverage: 0,
         phase4Coverage: 0,
         ingredientStorageOptions: ['แช่เย็น'],
         ingredientSubOptions: ['ไก่'],
+        ingredientSpecificOptions: ['อกไก่'],
       },
     });
 

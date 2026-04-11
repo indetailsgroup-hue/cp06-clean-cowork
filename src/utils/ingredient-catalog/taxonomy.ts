@@ -7,4 +7,9 @@ export {
   getLedgerCode,
   getDefaultYieldPct,
 } from './taxonomy/erpMappings';
-export { classifyByMakroTaxonomy } from './taxonomy/makroClassification';
+export {
+  classifyByMakroTaxonomy,
+  classifyBySupplierTaxonomy,
+  resolveIngredientTaxonomyClassificationFromCodes,
+  resolveIngredientTaxonomyClassificationFromStoredTaxonomy,
+} from './taxonomy/makroClassification';

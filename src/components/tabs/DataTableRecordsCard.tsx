@@ -12,9 +12,11 @@ export function DataTableRecordsCard({
   ingredientStorageFilter,
   ingredientMainFilter,
   ingredientSubFilter,
+  ingredientSpecificFilter,
   ingredientStorageOptions,
   ingredientMainOptions,
   ingredientSubOptions,
+  ingredientSpecificOptions,
   showOnlyUnlinkedMenu,
   showOnlyUnlinkedRecipe,
   menuUnlinkedCount,
@@ -24,6 +26,7 @@ export function DataTableRecordsCard({
   onIngredientStorageFilterChange,
   onIngredientMainFilterChange,
   onIngredientSubFilterChange,
+  onIngredientSpecificFilterChange,
   onToggleUnlinkedMenu,
   onToggleUnlinkedRecipe,
   onEditRow,
@@ -47,12 +50,15 @@ export function DataTableRecordsCard({
           ingredientStorageFilter={ingredientStorageFilter}
           ingredientMainFilter={ingredientMainFilter}
           ingredientSubFilter={ingredientSubFilter}
+          ingredientSpecificFilter={ingredientSpecificFilter}
           ingredientStorageOptions={ingredientStorageOptions}
           ingredientMainOptions={ingredientMainOptions}
           ingredientSubOptions={ingredientSubOptions}
+          ingredientSpecificOptions={ingredientSpecificOptions}
           onIngredientStorageFilterChange={onIngredientStorageFilterChange}
           onIngredientMainFilterChange={onIngredientMainFilterChange}
           onIngredientSubFilterChange={onIngredientSubFilterChange}
+          onIngredientSpecificFilterChange={onIngredientSpecificFilterChange}
         />
       )}
       <div className="overflow-x-auto flex-1 custom-scrollbar">

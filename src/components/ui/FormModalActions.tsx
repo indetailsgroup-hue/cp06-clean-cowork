@@ -3,6 +3,7 @@ import { Save } from 'lucide-react';
 interface FormModalActionsProps {
   isEdit: boolean;
   isSubmitDisabled: boolean;
+  submitConstraint?: string | null;
   onClose: () => void;
   onSubmit: () => void;
 }
@@ -10,11 +11,15 @@ interface FormModalActionsProps {
 export function FormModalActions({
   isEdit,
   isSubmitDisabled,
+  submitConstraint,
   onClose,
   onSubmit,
 }: FormModalActionsProps) {
   return (
     <div className="mt-8 flex justify-end gap-3 pt-6 border-t border-stone-100 sticky bottom-0 bg-white pb-2">
+      {submitConstraint ? (
+        <p className="mr-auto max-w-md text-sm font-medium text-amber-700">{submitConstraint}</p>
+      ) : null}
       <button type="button" onClick={onClose} className="px-6 py-3 rounded-xl font-bold text-stone-500 hover:bg-stone-100">
         ยกเลิก
       </button>

@@ -11,6 +11,12 @@ import {
   serializeAppCollectionsSnapshot,
   syncAppCollectionsState,
 } from '../data/appCollectionsStore';
+import { buildFallbackIngredientTaxonomyBundle } from '../data/app-config/ingredientTaxonomyReleases';
+import {
+  applyIngredientTaxonomyReleaseSource,
+  resetIngredientTaxonomyRuntimeSource,
+} from '../data/app-config/ingredientTaxonomyRuntime';
+import * as ingredientTaxonomyRuntime from '../data/app-config/ingredientTaxonomyRuntime';
 import { branchMenuItems, getTabTitle, menuItems } from '../data/navigation';
 import { WORKSPACE_AUDIENCE_STORAGE_KEY } from '../data/workspaceAudience';
 import { useAppController } from './useAppController';
@@ -44,9 +50,38 @@ vi.mock('../utils/lazyUi', () => ({
   ),
 }));
 
+function applyReleasedPoultryRuntimeProjection() {
+  const fallbackBundle = buildFallbackIngredientTaxonomyBundle();
+  const releasedBundle = {
+    ...fallbackBundle,
+    taxonomyDefinitions: fallbackBundle.taxonomyDefinitions.map((definition) => (
+      definition.specificTypeCode === 'chilled_chicken_parts'
+        ? {
+          ...definition,
+          lifecycleLabel: 'Released Ingredients Lane',
+          mainCategoryLabel: 'Released Poultry',
+          subCategoryLabel: 'Released Chilled Poultry',
+          specificTypeLabel: 'Released Chicken Cuts',
+          allergenTags: ['soy'],
+          matchKeywords: [...definition.matchKeywords, 'sv 74', 'yield 85'],
+        }
+        : definition
+    )),
+  };
+
+  applyIngredientTaxonomyReleaseSource({
+    status: 'release-projection',
+    bundle: releasedBundle,
+    projectionId: 'ingredient-runtime-r2',
+    releasedAt: '2026-04-09T03:00:00.000Z',
+    detail: 'test-release-projection',
+  });
+}
+
 describe('useAppController', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetIngredientTaxonomyRuntimeSource();
     window.localStorage.clear();
     preloadAppTabMock.mockReset();
     preloadAppDataCrudMock.mockReset();
@@ -81,7 +116,7 @@ describe('useAppController', () => {
     expect(result.current.appContentProps.view.activeTab).toBe('dashboard');
     expect(result.current.appContentProps.view.workspaceAudience).toBe('central');
     expect(result.current.modalProps.activeTab).toBe('dashboard');
-    expect(scheduleAppTabPrefetchMock).toHaveBeenCalledWith(['menu', 'master_sauce', 'ai_sop', 'lab_analysis', 'reports']);
+    expect(scheduleAppTabPrefetchMock).toHaveBeenCalledWith(['menu', 'master_sauce', 'ai_sop', 'capa_dashboard', 'lab_analysis', 'reports']);
     expect(scheduleAppRecordModalPrefetchMock).not.toHaveBeenCalled();
   });
 
@@ -125,7 +160,7 @@ describe('useAppController', () => {
     expect(result.current.headerProps.workspaceAudience).toBe('central');
     expect(result.current.headerProps.workspaceAudienceLabel).toBe('ครัวกลาง');
     expect(result.current.sidebarProps.menuItems).toEqual(menuItems);
-    expect(scheduleAppTabPrefetchMock).toHaveBeenLastCalledWith(['menu', 'master_sauce', 'ai_sop', 'lab_analysis', 'reports']);
+    expect(scheduleAppTabPrefetchMock).toHaveBeenLastCalledWith(['menu', 'master_sauce', 'ai_sop', 'capa_dashboard', 'lab_analysis', 'reports']);
 
     act(() => {
       result.current.sidebarProps.onSelectTab('inventory');
@@ -170,8 +205,74 @@ describe('useAppController', () => {
     });
 
     expect(downloadTextFileMock).toHaveBeenCalledTimes(1);
-    expect(result.current.headerProps.localTransferStatusMessage).toBe('ดาวน์โหลด snapshot ของข้อมูลปฏิบัติการแล้ว');
+    expect(result.current.headerProps.localTransferStatusMessage).toBe(
+      'ดาวน์โหลด snapshot ของข้อมูลปฏิบัติการแล้ว · Taxonomy authority: Runtime source · local fallback bundle',
+    );
     expect(result.current.headerProps.localTransferStatusTone).toBe('success');
+  });
+
+  it('hydrates release-backed seed taxonomy without flagging a local draft', async () => {
+    applyReleasedPoultryRuntimeProjection();
+
+    const { result } = renderHook(() => useAppController());
+
+    await waitFor(() => {
+      expect(result.current.headerProps.hasLocalDraft).toBe(false);
+      expect(result.current.appContentProps.data.ingredientRows.find((row) => row.id === 'RM-017')).toMatchObject({
+        lifecycleStage: 'Released Ingredients Lane',
+        mainCategory: 'Released Poultry',
+        subCategory: 'Released Chilled Poultry',
+        specificType: 'Released Chicken Cuts',
+      });
+    });
+
+    expect(window.localStorage.getItem(APP_COLLECTIONS_STORAGE_KEY)).toBeNull();
+  });
+
+  it('does not create a local draft when the runtime taxonomy hydrates after initial seed load', async () => {
+    const fallbackBundle = buildFallbackIngredientTaxonomyBundle();
+    const releasedBundle = {
+      ...fallbackBundle,
+      taxonomyDefinitions: fallbackBundle.taxonomyDefinitions.map((definition) => (
+        definition.specificTypeCode === 'chilled_chicken_parts'
+          ? {
+            ...definition,
+            lifecycleLabel: 'Released Ingredients Lane',
+            mainCategoryLabel: 'Released Poultry',
+            subCategoryLabel: 'Released Chilled Poultry',
+            specificTypeLabel: 'Released Chicken Cuts',
+            allergenTags: ['soy'],
+            matchKeywords: [...definition.matchKeywords, 'sv 74', 'yield 85'],
+          }
+          : definition
+      )),
+    };
+    const releasedSource = {
+      status: 'release-projection' as const,
+      bundle: releasedBundle,
+      projectionId: 'ingredient-runtime-r3',
+      releasedAt: '2026-04-09T04:00:00.000Z',
+      detail: 'test-delayed-hydration',
+    };
+    vi.spyOn(ingredientTaxonomyRuntime, 'ensureIngredientTaxonomyRuntimeSource').mockImplementation(async () => {
+      applyIngredientTaxonomyReleaseSource(releasedSource);
+      return ingredientTaxonomyRuntime.getIngredientTaxonomyRuntimeSource();
+    });
+
+    const { result } = renderHook(() => useAppController());
+
+    await waitFor(() => {
+      expect(result.current.appContentProps.data.ingredientRows.find((row) => row.id === 'RM-017')).toMatchObject({
+        lifecycleStage: 'Released Ingredients Lane',
+        mainCategory: 'Released Poultry',
+        subCategory: 'Released Chilled Poultry',
+        specificType: 'Released Chicken Cuts',
+      });
+      expect(result.current.headerProps.hasLocalDraft).toBe(false);
+    });
+
+    expect(result.current.headerProps.localDraftSavedAt).toBeNull();
+    expect(window.localStorage.getItem(APP_COLLECTIONS_STORAGE_KEY)).toBeNull();
   });
 
   it('imports a snapshot, persists it locally, and clears it after confirmed restore', async () => {
@@ -197,6 +298,20 @@ describe('useAppController', () => {
 
     expect(result.current.snapshotPreviewModalProps.isOpen).toBe(true);
     expect(result.current.snapshotPreviewModalProps.title).toBe('ตรวจสอบก่อนนำเข้า branch-ops.json');
+    expect(result.current.snapshotPreviewModalProps.ingredientTaxonomyComparison).toMatchObject({
+      tone: 'success',
+      summary: 'snapshot นี้สร้างจาก ingredient taxonomy runtime เดียวกับ session ปัจจุบัน',
+      snapshotMetadata: {
+        status: 'local-fallback',
+        runtimeSourceLabel: 'Runtime source · local fallback bundle',
+        projectionId: null,
+      },
+      currentMetadata: {
+        status: 'local-fallback',
+        runtimeSourceLabel: 'Runtime source · local fallback bundle',
+        projectionId: null,
+      },
+    });
 
     act(() => {
       result.current.snapshotPreviewModalProps.onConfirm();
@@ -240,6 +355,138 @@ describe('useAppController', () => {
     expect(window.localStorage.getItem(APP_COLLECTIONS_STORAGE_KEY)).toBeNull();
   });
 
+  it('realigns imported ingredient taxonomy to the current runtime before persisting the snapshot', async () => {
+    const fallbackSeedCollections = createSeedAppCollections();
+    const legacySnapshotCollections = {
+      ...fallbackSeedCollections,
+      expenseRows: fallbackSeedCollections.expenseRows.map((row, index) => (
+        index === 0 ? { ...row, amount: row.amount + 55 } : row
+      )),
+      ingredientRows: fallbackSeedCollections.ingredientRows.map((row) => (
+        row.id === 'RM-017'
+          ? {
+            ...row,
+            lifecycleStage: 'Legacy Lane',
+            mainCategory: 'Legacy Poultry',
+            subCategory: 'Legacy Subcategory',
+            specificType: 'Legacy Specific',
+            categoryHierarchyIds: ['legacy'],
+            allergenTags: ['legacy'],
+          }
+          : row
+      )),
+    };
+    const serializedLegacySnapshot = serializeAppCollectionsSnapshot(
+      legacySnapshotCollections,
+      '2026-04-07T10:30:00.000Z',
+    );
+
+    applyReleasedPoultryRuntimeProjection();
+
+    const { result } = renderHook(() => useAppController());
+
+    await waitFor(() => {
+      expect(result.current.appContentProps.data.ingredientRows.find((row) => row.id === 'RM-017')).toMatchObject({
+        mainCategory: 'Released Poultry',
+        specificType: 'Released Chicken Cuts',
+      });
+    });
+
+    await act(async () => {
+      await result.current.headerProps.onImportSnapshot(
+        new File(
+          [serializedLegacySnapshot],
+          'legacy-runtime.json',
+          { type: 'application/json' },
+        ),
+      );
+    });
+
+    expect(result.current.snapshotPreviewModalProps.isOpen).toBe(true);
+    expect(result.current.snapshotPreviewModalProps.ingredientTaxonomyComparison).toMatchObject({
+      tone: 'warning',
+    });
+
+    act(() => {
+      result.current.snapshotPreviewModalProps.onConfirm();
+    });
+
+    await waitFor(() => {
+      expect(result.current.appContentProps.data.ingredientRows.find((row) => row.id === 'RM-017')).toMatchObject({
+        lifecycleStage: 'Released Ingredients Lane',
+        mainCategory: 'Released Poultry',
+        subCategory: 'Released Chilled Poultry',
+        specificType: 'Released Chicken Cuts',
+        allergenTags: ['soy'],
+      });
+    });
+
+    expect(result.current.headerProps.localTransferStatusMessage).toBe(
+      'นำเข้า legacy-runtime.json สำเร็จแล้ว และบันทึก restore point เดิมไว้แล้ว · ปรับ ingredient taxonomy ให้ตรงกับ runtime ปัจจุบันแล้ว',
+    );
+
+    await waitFor(() => {
+      const persistedState = window.localStorage.getItem(APP_COLLECTIONS_STORAGE_KEY);
+      expect(persistedState).toContain('Released Poultry');
+      expect(persistedState).not.toContain('Legacy Poultry');
+    });
+  });
+
+  it('skips a legacy taxonomy-only snapshot when runtime alignment makes it match the current state', async () => {
+    const fallbackSeedCollections = createSeedAppCollections();
+    const taxonomyOnlySnapshot = {
+      ...fallbackSeedCollections,
+      ingredientRows: fallbackSeedCollections.ingredientRows.map((row) => (
+        row.id === 'RM-017'
+          ? {
+            ...row,
+            lifecycleStage: 'Legacy Lane',
+            mainCategory: 'Legacy Poultry',
+            subCategory: 'Legacy Subcategory',
+            specificType: 'Legacy Specific',
+            categoryHierarchyIds: ['legacy'],
+            allergenTags: ['legacy'],
+          }
+          : row
+      )),
+    };
+    const serializedTaxonomyOnlySnapshot = serializeAppCollectionsSnapshot(
+      taxonomyOnlySnapshot,
+      '2026-04-07T10:45:00.000Z',
+    );
+
+    applyReleasedPoultryRuntimeProjection();
+
+    const { result } = renderHook(() => useAppController());
+
+    await waitFor(() => {
+      expect(result.current.appContentProps.data.ingredientRows.find((row) => row.id === 'RM-017')).toMatchObject({
+        mainCategory: 'Released Poultry',
+        specificType: 'Released Chicken Cuts',
+      });
+    });
+
+    await act(async () => {
+      await result.current.headerProps.onImportSnapshot(
+        new File(
+          [serializedTaxonomyOnlySnapshot],
+          'legacy-taxonomy-only.json',
+          { type: 'application/json' },
+        ),
+      );
+    });
+
+    await waitFor(() => {
+      expect(result.current.snapshotPreviewModalProps.isOpen).toBe(false);
+      expect(result.current.headerProps.localTransferStatusTone).toBe('info');
+      expect(result.current.headerProps.localTransferStatusMessage).toBe(
+        'snapshot นี้หลังปรับ ingredient taxonomy ตาม runtime ปัจจุบันแล้วตรงกับข้อมูลปัจจุบัน จึงไม่ได้อัปเดตข้อมูล',
+      );
+      expect(result.current.headerProps.hasLocalDraft).toBe(false);
+    });
+    expect(window.localStorage.getItem(APP_COLLECTIONS_STORAGE_KEY)).toBeNull();
+  });
+
   it('creates a manual restore point and can restore it after later changes', async () => {
     const seedCollections = createSeedAppCollections();
     const importedCollections = {
@@ -270,6 +517,7 @@ describe('useAppController', () => {
     });
 
     expect(result.current.snapshotPreviewModalProps.isOpen).toBe(true);
+    expect(result.current.snapshotPreviewModalProps.ingredientTaxonomyComparison?.tone).toBe('success');
 
     act(() => {
       result.current.snapshotPreviewModalProps.onConfirm();
@@ -435,6 +683,7 @@ describe('useAppController', () => {
     expect(result.current.snapshotPreviewModalProps.showCancelButton).toBe(true);
     expect(result.current.snapshotPreviewModalProps.description).toContain('ฐาน: Restore point ปัจจุบัน');
     expect(result.current.snapshotPreviewModalProps.description).toContain('เป้าหมาย: ก่อนนำเข้า compare-preview.json');
+    expect(result.current.snapshotPreviewModalProps.ingredientTaxonomyComparison?.tone).toBe('success');
 
     act(() => {
       result.current.snapshotPreviewModalProps.onConfirm();
@@ -503,6 +752,7 @@ describe('useAppController', () => {
     expect(result.current.snapshotPreviewModalProps.cancelLabel).toBe('ปิดหน้าต่าง');
     expect(result.current.snapshotPreviewModalProps.description).toContain('ฐาน: สถานะปัจจุบันใน browser');
     expect(result.current.snapshotPreviewModalProps.description).toContain('เป้าหมาย: Restore point ของ seed dataset');
+    expect(result.current.snapshotPreviewModalProps.ingredientTaxonomyComparison?.tone).toBe('success');
 
     act(() => {
       result.current.snapshotPreviewModalProps.onConfirm();

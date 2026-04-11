@@ -11,7 +11,7 @@ describe('DataTableTab', () => {
     expect(screen.queryByText('สถาปัตยกรรมข้อมูลและมาตรฐานอนุกรมวิธาน')).not.toBeNull();
     expect(screen.queryByText('Taxonomy v1.5 · ERP Ready')).not.toBeNull();
     expect(screen.queryByText(/Data Cleansing & Mapping/i)).not.toBeNull();
-    expect(screen.getAllByRole('combobox')).toHaveLength(6);
+    expect(screen.getAllByRole('combobox')).toHaveLength(8);
   });
 
   it('toggles the unlinked menu filter from the toolbar', async () => {

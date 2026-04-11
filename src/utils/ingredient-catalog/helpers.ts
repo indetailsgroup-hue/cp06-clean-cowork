@@ -19,10 +19,11 @@ export const nextIngredientId = (rows: IngredientRow[]) => {
 
 export const filterIngredientRows = (
   rows: IngredientRow[],
-  filters: { storage: string; main: string; sub: string },
+  filters: { storage: string; main: string; sub: string; specific: string },
 ) => rows.filter((row) => {
   const okStorage = filters.storage === 'ทั้งหมด' || (row.storage || '-') === filters.storage;
   const okMain = filters.main === 'ทั้งหมด' || (row.mainCategory || '-') === filters.main;
   const okSub = filters.sub === 'ทั้งหมด' || (row.subCategory || '-') === filters.sub;
-  return okStorage && okMain && okSub;
+  const okSpecific = filters.specific === 'ทั้งหมด' || (row.specificType || '-') === filters.specific;
+  return okStorage && okMain && okSub && okSpecific;
 });

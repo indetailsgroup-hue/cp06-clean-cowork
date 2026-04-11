@@ -22,6 +22,7 @@ const DEFAULT_VALIDATION_STATE = {
   isSubmitDisabled: false,
   hasInvalidSalesQty: false,
   hasInvalidMasterSauceYield: false,
+  configCrudConstraint: null,
 };
 
 export function useFormModalState({

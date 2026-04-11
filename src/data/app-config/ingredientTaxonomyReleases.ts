@@ -1,6 +1,7 @@
-import type { TaxonomyFrameworkRow } from '../../types';
+import type { IngredientTaxonomyDefinition, TaxonomyFrameworkRow } from '../../types';
 import { getSupabaseClient } from '../../lib/supabaseClient';
 import {
+  ingredientTaxonomyDefinitions as defaultIngredientTaxonomyDefinitions,
   integrationRoadmap as defaultIntegrationRoadmap,
   taxonomyFramework as defaultTaxonomyFramework,
 } from './referenceData';
@@ -8,6 +9,13 @@ import {
 export type IngredientTaxonomyRuntimeBundle = {
   taxonomyFramework: TaxonomyFrameworkRow[];
   integrationRoadmap: string[];
+  taxonomyDefinitions: IngredientTaxonomyDefinition[];
+};
+
+type IngredientTaxonomyRuntimeSnapshot = {
+  taxonomyFramework: TaxonomyFrameworkRow[];
+  integrationRoadmap: string[];
+  taxonomyDefinitions?: IngredientTaxonomyDefinition[];
 };
 
 export type IngredientTaxonomyReleaseRow = {
@@ -49,8 +57,48 @@ function cloneIntegrationRoadmap(items: string[]): string[] {
   return [...items];
 }
 
+function cloneTaxonomyDefinitions(items: IngredientTaxonomyDefinition[]): IngredientTaxonomyDefinition[] {
+  return items.map((item) => ({
+    ...item,
+    allergenTags: [...item.allergenTags],
+    examples: [...item.examples],
+    matchKeywords: [...item.matchKeywords],
+  }));
+}
+
+export function cloneIngredientTaxonomyRuntimeBundle(bundle: IngredientTaxonomyRuntimeBundle): IngredientTaxonomyRuntimeBundle {
+  return {
+    taxonomyFramework: cloneTaxonomyFramework(bundle.taxonomyFramework),
+    integrationRoadmap: cloneIntegrationRoadmap(bundle.integrationRoadmap),
+    taxonomyDefinitions: cloneTaxonomyDefinitions(bundle.taxonomyDefinitions),
+  };
+}
+
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+}
+
+function isIngredientTaxonomyDefinition(value: unknown): value is IngredientTaxonomyDefinition {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const candidate = value as Partial<IngredientTaxonomyDefinition>;
+  return typeof candidate.lifecycleCode === 'string'
+    && typeof candidate.lifecycleLabel === 'string'
+    && typeof candidate.mainCategoryCode === 'string'
+    && typeof candidate.mainCategoryLabel === 'string'
+    && typeof candidate.subCategoryCode === 'string'
+    && typeof candidate.subCategoryLabel === 'string'
+    && typeof candidate.specificTypeCode === 'string'
+    && typeof candidate.specificTypeLabel === 'string'
+    && typeof candidate.storageConditionCode === 'string'
+    && typeof candidate.storageConditionLabel === 'string'
+    && typeof candidate.ledgerCode === 'string'
+    && typeof candidate.defaultYieldPct === 'number'
+    && isStringArray(candidate.allergenTags)
+    && isStringArray(candidate.examples)
+    && isStringArray(candidate.matchKeywords);
 }
 
 function isTaxonomyFrameworkRow(value: unknown): value is TaxonomyFrameworkRow {
@@ -65,33 +113,64 @@ function isTaxonomyFrameworkRow(value: unknown): value is TaxonomyFrameworkRow {
     && isStringArray(candidate.examples);
 }
 
-function isIngredientTaxonomyRuntimeBundle(value: unknown): value is IngredientTaxonomyRuntimeBundle {
+function isIngredientTaxonomyRuntimeSnapshot(value: unknown): value is IngredientTaxonomyRuntimeSnapshot {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
 
-  const candidate = value as Partial<IngredientTaxonomyRuntimeBundle>;
+  const candidate = value as Partial<IngredientTaxonomyRuntimeSnapshot>;
   return Array.isArray(candidate.taxonomyFramework)
     && candidate.taxonomyFramework.every(isTaxonomyFrameworkRow)
-    && isStringArray(candidate.integrationRoadmap);
+    && isStringArray(candidate.integrationRoadmap)
+    && (candidate.taxonomyDefinitions === undefined || (
+      Array.isArray(candidate.taxonomyDefinitions)
+      && candidate.taxonomyDefinitions.every(isIngredientTaxonomyDefinition)
+    ));
+}
+
+function resolveIngredientTaxonomyRuntimeBundle(
+  snapshot: IngredientTaxonomyRuntimeSnapshot,
+  fallbackTaxonomyDefinitions: IngredientTaxonomyDefinition[],
+): { bundle: IngredientTaxonomyRuntimeBundle; detail: string } {
+  const taxonomyDefinitions = Array.isArray(snapshot.taxonomyDefinitions)
+    ? cloneTaxonomyDefinitions(snapshot.taxonomyDefinitions)
+    : cloneTaxonomyDefinitions(fallbackTaxonomyDefinitions);
+
+  return {
+    bundle: {
+      taxonomyFramework: cloneTaxonomyFramework(snapshot.taxonomyFramework),
+      integrationRoadmap: cloneIntegrationRoadmap(snapshot.integrationRoadmap),
+      taxonomyDefinitions,
+    },
+    detail: Array.isArray(snapshot.taxonomyDefinitions)
+      ? 'active-release-found'
+      : 'active-release-found-legacy-taxonomy-definitions',
+  };
 }
 
 export function buildFallbackIngredientTaxonomyBundle(
   fallbackTaxonomyFramework: TaxonomyFrameworkRow[] = defaultTaxonomyFramework,
   fallbackIntegrationRoadmap: string[] = defaultIntegrationRoadmap,
+  fallbackTaxonomyDefinitions: IngredientTaxonomyDefinition[] = defaultIngredientTaxonomyDefinitions,
 ): IngredientTaxonomyRuntimeBundle {
-  return {
+  return cloneIngredientTaxonomyRuntimeBundle({
     taxonomyFramework: cloneTaxonomyFramework(fallbackTaxonomyFramework),
     integrationRoadmap: cloneIntegrationRoadmap(fallbackIntegrationRoadmap),
-  };
+    taxonomyDefinitions: cloneTaxonomyDefinitions(fallbackTaxonomyDefinitions),
+  });
 }
 
 export async function loadIngredientTaxonomyReleaseSource(
   fallbackTaxonomyFramework: TaxonomyFrameworkRow[] = defaultTaxonomyFramework,
   fallbackIntegrationRoadmap: string[] = defaultIntegrationRoadmap,
   client: IngredientTaxonomyReleaseClient | null = getSupabaseClient() as unknown as IngredientTaxonomyReleaseClient | null,
+  fallbackTaxonomyDefinitions: IngredientTaxonomyDefinition[] = defaultIngredientTaxonomyDefinitions,
 ): Promise<IngredientTaxonomyReleaseSource> {
-  const fallbackBundle = buildFallbackIngredientTaxonomyBundle(fallbackTaxonomyFramework, fallbackIntegrationRoadmap);
+  const fallbackBundle = buildFallbackIngredientTaxonomyBundle(
+    fallbackTaxonomyFramework,
+    fallbackIntegrationRoadmap,
+    fallbackTaxonomyDefinitions,
+  );
 
   if (!client) {
     return {
@@ -103,52 +182,64 @@ export async function loadIngredientTaxonomyReleaseSource(
     };
   }
 
-  const { data, error } = await client
-    .from('release_projections')
-    .select('id, bundle_snapshot, released_at')
-    .eq('runtime_key', INGREDIENT_TAXONOMY_RUNTIME_KEY)
-    .eq('bundle_type', INGREDIENT_TAXONOMY_BUNDLE_TYPE)
-    .eq('release_status', 'active')
-    .maybeSingle();
+  try {
+    const { data, error } = await client
+      .from('release_projections')
+      .select('id, bundle_snapshot, released_at')
+      .eq('runtime_key', INGREDIENT_TAXONOMY_RUNTIME_KEY)
+      .eq('bundle_type', INGREDIENT_TAXONOMY_BUNDLE_TYPE)
+      .eq('release_status', 'active')
+      .maybeSingle();
 
-  if (error) {
+    if (error) {
+      return {
+        status: 'supabase-error',
+        bundle: fallbackBundle,
+        projectionId: null,
+        releasedAt: null,
+        detail: error.message,
+      };
+    }
+
+    if (!data) {
+      return {
+        status: 'local-fallback',
+        bundle: fallbackBundle,
+        projectionId: null,
+        releasedAt: null,
+        detail: 'no-active-release',
+      };
+    }
+
+    if (!isIngredientTaxonomyRuntimeSnapshot(data.bundle_snapshot)) {
+      return {
+        status: 'local-fallback',
+        bundle: fallbackBundle,
+        projectionId: null,
+        releasedAt: null,
+        detail: 'invalid-bundle-snapshot',
+      };
+    }
+
+    const resolvedBundle = resolveIngredientTaxonomyRuntimeBundle(
+      data.bundle_snapshot,
+      fallbackTaxonomyDefinitions,
+    );
+
+    return {
+      status: 'release-projection',
+      bundle: resolvedBundle.bundle,
+      projectionId: data.id,
+      releasedAt: data.released_at,
+      detail: resolvedBundle.detail,
+    };
+  } catch (error) {
     return {
       status: 'supabase-error',
       bundle: fallbackBundle,
       projectionId: null,
       releasedAt: null,
-      detail: error.message,
+      detail: error instanceof Error ? error.message : String(error),
     };
   }
-
-  if (!data) {
-    return {
-      status: 'local-fallback',
-      bundle: fallbackBundle,
-      projectionId: null,
-      releasedAt: null,
-      detail: 'no-active-release',
-    };
-  }
-
-  if (!isIngredientTaxonomyRuntimeBundle(data.bundle_snapshot)) {
-    return {
-      status: 'local-fallback',
-      bundle: fallbackBundle,
-      projectionId: null,
-      releasedAt: null,
-      detail: 'invalid-bundle-snapshot',
-    };
-  }
-
-  return {
-    status: 'release-projection',
-    bundle: {
-      taxonomyFramework: cloneTaxonomyFramework(data.bundle_snapshot.taxonomyFramework),
-      integrationRoadmap: cloneIntegrationRoadmap(data.bundle_snapshot.integrationRoadmap),
-    },
-    projectionId: data.id,
-    releasedAt: data.released_at,
-    detail: 'active-release-found',
-  };
 }

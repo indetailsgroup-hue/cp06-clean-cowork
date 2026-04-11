@@ -1,4 +1,5 @@
 import type { FormConfig, FormRecord } from '../../types';
+import { getConfigCrudConstraint } from '../../data/configCrudGuards';
 import type { DynamicIngredientRow } from './dynamicIngredients';
 import { getModalFieldValue } from './fieldValues';
 
@@ -43,13 +44,18 @@ export const getFormValidationState = ({ activeTab, config, formData, dynIng }: 
     return value === '' || Number(value) < 0;
   })();
 
+  const configCrudConstraint = activeTab === 'config'
+    ? getConfigCrudConstraint(getVal('category'))
+    : null;
+
   const isSubmitDisabled =
     invalidDynamicRows > 0
     || emptyRequiredSelects > 0
     || hasNegativeNumberField
     || hasInvalidSalesQty
     || hasInvalidMasterSauceYield
-    || hasInvalidMenuPrice;
+    || hasInvalidMenuPrice
+    || configCrudConstraint !== null;
 
   return {
     invalidDynamicRows,
@@ -58,6 +64,7 @@ export const getFormValidationState = ({ activeTab, config, formData, dynIng }: 
     hasInvalidSalesQty,
     hasInvalidMasterSauceYield,
     hasInvalidMenuPrice,
+    configCrudConstraint,
     isSubmitDisabled,
   };
 };

@@ -1,10 +1,7 @@
-import type { IngredientRow, RecipeRow, SupplierSyncItem } from '../../types';
+import type { IngredientRow, IngredientTaxonomyDefinition, RecipeRow, SupplierSyncItem } from '../../types';
 import {
-  classifyByMakroTaxonomy,
+  classifyBySupplierTaxonomy,
   computeCogsPerUse,
-  getDefaultYieldPct,
-  getGpcBrickCode,
-  getLedgerCode,
   getLinkedRecipeCount,
   mapUnits,
 } from '../../utils/ingredientCatalog';
@@ -12,24 +9,29 @@ import {
 type BuildSupplierIngredientRowArgs = {
   item: SupplierSyncItem;
   recipeRows: RecipeRow[];
+  taxonomyDefinitions?: IngredientTaxonomyDefinition[];
   id: string;
   existingRow?: IngredientRow;
 };
 
-export function buildSupplierIngredientRow({ item, recipeRows, id, existingRow }: BuildSupplierIngredientRowArgs): IngredientRow {
+export function buildSupplierIngredientRow({ item, recipeRows, taxonomyDefinitions, id, existingRow }: BuildSupplierIngredientRowArgs): IngredientRow {
   const unitMap = mapUnits(item.unit || 'kg');
   const apPrice = Number(item.ap_price || 0);
   const costPerUse = apPrice > 0 ? Number((apPrice / unitMap.ratio).toFixed(3)) : 0;
-  const classified = classifyByMakroTaxonomy(item);
-  const defaultYield = Number(item.yield_percentage || getDefaultYieldPct(classified.mainCategory, classified.subCategory));
-  const gpcBrickCode = getGpcBrickCode(classified.mainCategory, classified.subCategory);
-  const ledgerCode = getLedgerCode(classified.mainCategory);
+  const classified = classifyBySupplierTaxonomy(item, taxonomyDefinitions);
+  const defaultYield = Number(item.yield_percentage || classified.defaultYieldPct);
+  const gpcBrickCode = classified.gpcBrickCode;
+  const ledgerCode = classified.ledgerCode;
+  const sourceLabel = item.source_name || existingRow?.source || 'Supplier Feed';
+  const lifecycleStage = classified.lifecycleLabel;
+  const categoryLabel = existingRow?.category || lifecycleStage;
+  const allergenTags = [...classified.allergenTags];
 
   if (!existingRow) {
     return {
       id,
       name: item.name,
-      category: classified.mainCategory,
+      category: categoryLabel,
       buyUnit: unitMap.buyUnit,
       useUnit: unitMap.useUnit,
       ratio: unitMap.ratio,
@@ -37,15 +39,25 @@ export function buildSupplierIngredientRow({ item, recipeRows, id, existingRow }
       minAlert: 1,
       supplierSku: item.supplier_sku,
       storage: classified.storage,
+      storageConditionCode: classified.storageConditionCode,
+      lifecycleStage,
+      lifecycleCode: classified.lifecycleCode,
       mainCategory: classified.mainCategory,
+      mainCategoryCode: classified.mainCategoryCode,
       subCategory: classified.subCategory,
-      source: 'Makro Pro',
+      subCategoryCode: classified.subCategoryCode,
+      specificType: classified.specificType,
+      specificTypeCode: classified.specificTypeCode,
+      categoryHierarchyIds: classified.categoryHierarchyIds,
+      source: sourceLabel,
       gpcBrickCode,
       defaultYieldPct: defaultYield,
       refinedYieldPct: defaultYield,
       refinementCount: 1,
       cogsPerUse: computeCogsPerUse(costPerUse, defaultYield),
       ledgerCode,
+      shelfLifeDays: classified.shelfLifeDays,
+      allergenTags,
       linkedRecipes: getLinkedRecipeCount(item.name, recipeRows),
     };
   }
@@ -57,7 +69,7 @@ export function buildSupplierIngredientRow({ item, recipeRows, id, existingRow }
   return {
     id: existingRow.id,
     name: item.name,
-    category: classified.mainCategory,
+    category: categoryLabel,
     buyUnit: unitMap.buyUnit,
     useUnit: unitMap.useUnit,
     ratio: unitMap.ratio,
@@ -65,15 +77,25 @@ export function buildSupplierIngredientRow({ item, recipeRows, id, existingRow }
     minAlert: existingRow.minAlert,
     supplierSku: item.supplier_sku,
     storage: classified.storage,
+    storageConditionCode: classified.storageConditionCode,
+    lifecycleStage,
+    lifecycleCode: classified.lifecycleCode,
     mainCategory: classified.mainCategory,
+    mainCategoryCode: classified.mainCategoryCode,
     subCategory: classified.subCategory,
-    source: 'Makro Pro',
+    subCategoryCode: classified.subCategoryCode,
+    specificType: classified.specificType,
+    specificTypeCode: classified.specificTypeCode,
+    categoryHierarchyIds: classified.categoryHierarchyIds,
+    source: sourceLabel,
     gpcBrickCode,
     defaultYieldPct: defaultYield,
     refinedYieldPct: refinedYield,
     refinementCount: previousCount + 1,
     cogsPerUse: computeCogsPerUse(costPerUse, refinedYield),
     ledgerCode,
+    shelfLifeDays: classified.shelfLifeDays,
+    allergenTags,
     linkedRecipes: existingRow.linkedRecipes ?? getLinkedRecipeCount(item.name, recipeRows),
   };
 }
