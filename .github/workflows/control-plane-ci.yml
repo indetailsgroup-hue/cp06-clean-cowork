@@ -47,6 +47,23 @@ jobs:
       - name: Focused control-plane regressions
         run: npm run test:control-plane
 
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Runtime browser smoke
+        run: npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json
+
+      - name: Upload runtime Playwright artifacts
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
+        with:
+          name: runtime-tabs-playwright-smoke
+          if-no-files-found: ignore
+          path: |
+            artifacts/runtime-tabs-smoke-summary.json
+            playwright-report
+            test-results/playwright
+
   live-control-plane-gate:
     name: Gate Live Browser E2E
     runs-on: ubuntu-latest

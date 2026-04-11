@@ -25,11 +25,12 @@ runbook นี้ไม่ได้แทน authority ของ runtime, releas
 
 | อาการ | เช็กก่อน | layer ที่น่าจะผิด | เอกสาร canonical |
 | --- | --- | --- | --- |
-| preflight fail ทันที | รัน `npm run preflight:control-plane:smoke` หรือ `npm run preflight:control-plane:e2e` | env / secrets / CI config | [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md) |
+| preflight fail ทันที | รัน `npm run preflight:control-plane:smoke`, `npm run preflight:control-plane:e2e`, หรือ `npm run preflight:pilot-rollout-review` ให้ตรงกับ flow ที่พัง | env / secrets / CI config | [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md) |
 | bootstrap ผ่านแต่ sign in ไม่ได้ | รัน `npm run supabase:bootstrap-auth-users` แล้วตามด้วย `npm run supabase:smoke-auth` | auth persona / password / app_metadata | [docs/SUPABASE_AUTH_BOOTSTRAP_TH.md](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md) |
 | branch เห็น governance row หรือ governance มองไม่เห็น row ที่ควรเห็น | เก็บผล `npm run supabase:smoke-auth -- --report-file artifacts/auth-smoke-summary.json` | claim contract / RLS boundary | [docs/SUPABASE_AUTH_BOOTSTRAP_TH.md](docs/SUPABASE_AUTH_BOOTSTRAP_TH.md), [docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md](docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md) |
+| runtime tabs เปิดไม่ได้, supplier sync notice ไม่ขึ้น, หรือ config preview path fail | รัน `npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json` แล้วเปิด Playwright report | runtime shell wiring / special-tab render / supplier sync/config browser path | [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md), [docs/PILOT_SIGNOFF_CHECKLIST_TH.md](docs/PILOT_SIGNOFF_CHECKLIST_TH.md) |
 | live smoke ผ่าน แต่ browser e2e fail | รัน flow แยกเป็น `happy`, `linked`, `rollback` ก่อน | control-plane flow / browser assertions / cleanup residue | [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md) |
-| browser e2e ผ่าน แต่ packet ยังไม่ ready | รัน `npm run pilot:verify-readiness` หรือ rebuild packet ด้วย evidence file ตรง ๆ | evidence assembly / approval ledger | [README.md](README.md), [docs/PILOT_SIGNOFF_CHECKLIST_TH.md](docs/PILOT_SIGNOFF_CHECKLIST_TH.md) |
+| browser e2e ผ่าน แต่ packet ยังไม่ ready | รัน `npm run pilot:verify-readiness` หรือ rebuild packet ด้วย auth smoke + runtime smoke + control-plane evidence file ตรง ๆ | evidence assembly / approval ledger | [README.md](README.md), [docs/PILOT_SIGNOFF_CHECKLIST_TH.md](docs/PILOT_SIGNOFF_CHECKLIST_TH.md) |
 | gate บอก missing approvals | รัน `npm run pilot:check-gate -- --mode go-no-go --updates-template-output artifacts/pending-approval-updates.json` | sign-off / approval ownership | [docs/PILOT_SIGNOFF_CHECKLIST_TH.md](docs/PILOT_SIGNOFF_CHECKLIST_TH.md) |
 | runtime อ่าน released bundle ผิดหรือ active projection ดูไม่ตรง | หยุด promotion, ตรวจ active projection, แล้วประเมิน rollback | release / rollback / recovery | [docs/RELEASE_PROJECTION_ROLLBACK_UAT_TH.md](docs/RELEASE_PROJECTION_ROLLBACK_UAT_TH.md) |
 | smoke หรือ e2e จบแล้วมี residue ค้าง | รัน cleanup dry run ก่อน แล้วค่อย `--apply` | cleanup discipline / namespace drift | [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md), [docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md](docs/PILOT_PERSONA_AND_SITE_PROVISIONING_CHECKLIST_TH.md) |
@@ -42,9 +43,10 @@ runbook นี้ไม่ได้แทน authority ของ runtime, releas
 
 1. `npm run preflight:control-plane:smoke`
 2. `npm run preflight:control-plane:e2e`
-3. ตรวจว่ามีอย่างน้อย `SUPABASE_PROJECT_URL` หรือ `VITE_SUPABASE_URL`
-4. ตรวจว่ามี publishable/anon key และ secret/service-role key ตาม path ที่เอกสารหลักกำหนด
-5. ตรวจว่า `SUPABASE_BOOTSTRAP_USER_PASSWORD` อยู่ใน shell เดียวกับ command ที่กำลังรันจริง
+3. ถ้ากำลัง debug manual rollout review ให้รัน `npm run preflight:pilot-rollout-review` ด้วย
+4. ตรวจว่ามีอย่างน้อย `SUPABASE_PROJECT_URL` หรือ `VITE_SUPABASE_URL`
+5. ตรวจว่ามี publishable/anon key และ secret/service-role key ตาม path ที่เอกสารหลักกำหนด
+6. ตรวจว่า `SUPABASE_BOOTSTRAP_USER_PASSWORD` อยู่ใน shell เดียวกับ command ที่กำลังรันจริง
 
 ถ้า preflight ยัง fail อยู่ ให้ยึดข้อความจาก `scripts/checkControlPlaneEnv.mjs` เป็นแหล่ง truth ก่อน แล้วเทียบกับ [docs/CONTROL_PLANE_VERIFICATION_TH.md](docs/CONTROL_PLANE_VERIFICATION_TH.md) และ [README.md](README.md)
 
@@ -98,6 +100,16 @@ runbook นี้ไม่ได้แทน authority ของ runtime, releas
 
 ## 5. Control-Plane Smoke, Browser E2E, และ Cleanup Residue
 
+### 5.0 Runtime browser smoke fail
+
+ถ้าอาการอยู่ที่ special tabs, supplier sync notice, หรือ source manager preview โดยยังไม่เกี่ยวกับ live control-plane flow ให้แยกตรวจดังนี้:
+
+1. `npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json`
+2. เปิด Playwright report แล้วดูว่าพังค้างที่ tab ไหน: `Supplier Compliance`, `Digital Labels`, `Environmental Checks`, `CAPA Queue`, `Ingredients`, หรือ `Config`
+3. ถ้าพังที่ `Ingredients` หรือ `Config` ให้ไล่ต่อที่ supplier sync notice / source editor / endpoint preview path ก่อน ไม่ต้องกระโดดไป debug live control-plane; source manager ตอนนี้จะ block URL ที่ไม่ใช่ public `https://` ตั้งแต่ใน editor เพื่อให้ตรงกับ ingestion contract
+4. ถ้า runtime smoke fail อยู่ packet ควรถูกมองว่า evidence ยังไม่พร้อม แม้ auth smoke และ control-plane verification จะเขียวแล้วก็ตาม
+5. ถ้าอาการเกิดใน GitHub workflow `Pilot Rollout Review` แล้ว artifact บางไฟล์หายไป ให้ถือก่อนว่ารอบนี้ generate ไม่สำเร็จจริง เพราะ workflow จะล้าง checked-in report/artifact paths ก่อนเริ่มทุกครั้งอยู่แล้ว
+
 ### 5.1 แยกปัญหา smoke กับ browser
 
 ใช้ command ladder นี้:
@@ -116,7 +128,7 @@ runbook นี้ไม่ได้แทน authority ของ runtime, releas
 ตรวจตามลำดับนี้:
 
 1. เปิด Playwright report หรือ trace
-2. ดูว่าปัญหาอยู่ที่ sign in, workflow start, artifact promotion, rollback path, หรือ cleanup
+2. ดูว่าปัญหาอยู่ที่ runtime smoke path, sign in, workflow start, artifact promotion, rollback path, หรือ cleanup
 3. อย่าปล่อย residue ค้างก่อน rerun sign-off flow
 
 ### 5.3 Residue cleanup
@@ -140,7 +152,18 @@ runbook นี้ไม่ได้แทน authority ของ runtime, releas
 3. ถ้าต้องเช็กสถานะ gate จาก packet ปัจจุบัน ใช้ `npm run pilot:check-gate -- --mode review`
 4. ก่อน go/no-go จริง ใช้ `npm run pilot:check-gate -- --mode go-no-go`
 
+ถ้าต้องการ flow เดียวที่ rebuild packet แล้วประเมิน gate ต่อทันที ให้ใช้ `npm run pilot:verify-readiness -- --check-gate --gate-mode review` และเปลี่ยนเป็น `go-no-go` เฉพาะเมื่อ approval ledger ในรอบนั้นพร้อมแล้ว
+
+ถ้ารัน path นี้ผ่าน GitHub Actions อยู่ ให้เปิด workflow `Pilot Rollout Review` แล้วไล่ log/artifacts ชุดเดียวกันแทน เพราะ workflow นี้ตั้งใจให้เป็นคู่ขนานของ local combined readiness + gate flow โดยตรง
+
 ถ้า packet ยังไม่ ready ให้ดูว่าขาดที่ evidence file, packet rebuild, หรือ approval ledger
+
+สำหรับ evidence ชุดขั้นต่ำของ path ปัจจุบัน ให้เช็กว่าไฟล์ต่อไปนี้มีอยู่และสดพอสำหรับรอบ sign-off เดียวกัน:
+
+1. `artifacts/auth-smoke-summary.json`
+2. `artifacts/runtime-tabs-smoke-summary.json`
+3. `artifacts/control-plane-verification-summary.json`
+4. `artifacts/pilot-rollout-approval-ledger.json` เมื่อเริ่มขอ sign-off จริง
 
 ### 6.2 Approvals ยังไม่ครบ
 
@@ -176,10 +199,11 @@ runbook นี้ไม่ได้แทน authority ของ runtime, releas
 ก่อนปิด incident หรือก่อนกลับเข้า go/no-go review ให้เก็บอย่างน้อย:
 
 1. command output หรือ JSON report จาก auth smoke / control-plane verification
-2. packet ล่าสุดและ approval ledger ล่าสุด
-3. note ว่ามี cleanup แล้วหรือยัง
-4. ถ้า browser fail ให้แนบ Playwright report หรือ trace
-5. ถ้า rollback ถูกใช้ ให้แนบ decision owner, target projection, และผล verify หลัง rollback
+2. JSON report จาก runtime browser smoke ถ้า packet หรือ sign-off checklist ใช้เป็น evidence
+3. packet ล่าสุดและ approval ledger ล่าสุด
+4. note ว่ามี cleanup แล้วหรือยัง
+5. ถ้า browser fail ให้แนบ Playwright report หรือ trace
+6. ถ้า rollback ถูกใช้ ให้แนบ decision owner, target projection, และผล verify หลัง rollback
 
 แนวทาง escalation แบบย่อ:
 

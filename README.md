@@ -15,9 +15,12 @@ React 19 + TypeScript สำหรับระบบปฏิบัติกา�
 - เมื่อมี Supabase config และ active `ai_sop_runtime_bundle` สำหรับ `runtime_key = ai_sop_reference_layer` ใน `release_projections` แล้ว แท็บ AI SOP จะใช้ released knowledge/reference snapshot เป็น runtime source สำหรับ opening message, answer map, sous-vide table, safety limits, และ PDI assets โดยยังมี local fallback เหมือนเดิม
 - เมื่อมี Supabase config และ active `lab_analysis_reference_bundle` สำหรับ `runtime_key = lab_analysis_reference_layer` ใน `release_projections` แล้ว แท็บ Lab Analysis จะใช้ released yield-standard snapshot เป็น runtime source สำหรับตัวเลือก yield, true-cost calculation, และ control reference card โดยยัง fallback กลับไป local reference data ได้
 - เมื่อมี Supabase config และ active `dashboard_reference_bundle` สำหรับ `runtime_key = dashboard_reference_layer` ใน `release_projections` แล้ว แท็บ Dashboard และ Reports จะใช้ released sales/KPI snapshot เดียวกันเป็น runtime source และยัง fallback กลับไป local sales bundle ได้
-- เมื่อมี Supabase config และ active `ingredient_taxonomy_reference_bundle` สำหรับ `runtime_key = ingredient_taxonomy_reference_layer` ใน `release_projections` แล้ว ingredient overview จะใช้ released taxonomy/integration snapshot เป็น runtime source โดยยัง fallback กลับไป local reference bundle ได้
+- เมื่อมี Supabase config และ active `ingredient_taxonomy_reference_bundle` สำหรับ `runtime_key = ingredient_taxonomy_reference_layer` ใน `release_projections` แล้ว ingredient overview จะใช้ released taxonomy contract + integration snapshot เป็น runtime source โดยยัง fallback กลับไป local reference bundle ได้
+- Local Save snapshot และ restore point ของข้อมูลปฏิบัติการจะเก็บ `ingredientTaxonomyMetadata` ไปด้วย; ถ้านำเข้า snapshot ที่สร้างจาก taxonomy authority คนละตัว ระบบจะแสดง authority comparison ใน preview และ reconcile ingredient rows ให้ตรงกับ runtime ปัจจุบันก่อนบันทึกลง browser นี้
 - CRUD tabs สำหรับวัตถุดิบ, เมนู, สูตรอาหาร, ซื้อ/รับเข้า, สต๊อก, ยอดขาย, ค่าใช้จ่าย, รายงาน, และ config
 - AI SOP / Lab Analysis / Reports สำหรับงานอ้างอิงเชิงกระบวนการและการวิเคราะห์หน้างาน
+
+สถาปัตยกรรมข้อมูลวัตถุดิบ, taxonomy 3 ชั้น, และ data-dictionary ที่ใช้เป็นฐานสำหรับ supplier sync รอบใหม่ถูกสรุปไว้ที่ [docs/INGREDIENT_DATA_TAXONOMY_ARCHITECTURE_TH.md](docs/INGREDIENT_DATA_TAXONOMY_ARCHITECTURE_TH.md)
 
 ## คำสั่งใช้งาน
 
@@ -41,8 +44,44 @@ npm install
 2. เปิด dev server
 
 ```bash
+npm run supplier-sync:server
 npm run dev
 ```
+
+ถ้าจะใช้ปุ่ม `Sync ผู้จำหน่าย` ให้เปิด `npm run supplier-sync:server` ไว้อีก terminal หนึ่ง เพราะแอปจะยิงผ่าน local proxy ไปหา supplier endpoint โดยตรง แทนการยิงข้ามโดเมนจาก browser ตรง ๆ
+
+แหล่งข้อมูล supplier ถูกอ่านจากแท็บ `config` ผ่าน row ที่ category ขึ้นต้นด้วย `supplier_sync_source:` เช่น `supplier_sync_source:makro_search_api`
+
+- ถ้า `value` เป็น URL ล้วน ระบบจะใช้ adapter แบบ Typesense product search แบบ permissive แล้วค่อย map SKU เข้า lifecycle + L1/L2/L3 taxonomy contract ฝั่งแอป
+- ถ้าต้องการ override label, request body, request query params, หรือ filters ให้ใส่ JSON object แทน URL ได้ เช่น
+
+```json
+{
+	"label": "Makro Search API",
+	"endpoint": "https://search.maknet.siammakro.cloud/search/api/v1/indexes/products/search",
+	"request": {
+		"query": {
+			"page": 1
+		},
+		"body": {
+			"q": "ไก่",
+			"per_page": 50
+		}
+	},
+	"filters": {
+		"includeTitleKeywords": ["ไก่"],
+		"maxItems": 25
+	}
+}
+```
+
+ถ้า supplier endpoint ไม่ยอมเคารพ `per_page`, `limit`, หรือ field page-size ที่ส่งไป ระบบจะใช้ค่าพวกนี้มา cap จำนวน item หลัง normalize ให้อีกชั้นหนึ่ง เพื่อให้ sync มีขนาดคาดเดาได้มากขึ้น
+
+รูปแบบนี้ตั้งใจไว้สำหรับอนาคตที่ทีมจัดซื้อเอาลิงก์ supplier รายอื่นมาใส่เพิ่มในระบบได้ โดยไม่ต้องแก้ code flow ของ sync ใหม่ทุกครั้ง
+
+ถ้ามี row `supplier_sync_source:*` ถูกบันทึกไว้แล้ว แต่ทุก row ถูกปิดใช้งานหรือ config ไม่ผ่าน contract ที่ระบบยอมรับ ระบบจะ fail-closed และไม่ fallback กลับไปใช้ Makro default อัตโนมัติอีกต่อไป; ต้อง enable หรือแก้ source ให้ใช้งานได้ก่อนจึงค่อย sync ได้
+
+ระหว่าง supplier sync หนึ่งรอบ ระบบจะ pin taxonomy authority ที่ ensure ตอนเริ่มรอบไว้ทั้งรอบ เพื่อไม่ให้การ classify item เปลี่ยนกลางทางถ้า runtime bundle ถูก refresh ระหว่างที่กำลังดึงข้อมูล
 
 3. รัน test suite
 
@@ -60,21 +99,34 @@ npm run supabase:print-auth-manifest
 
 ```bash
 npm run pilot:build-rollout-packet
-npm run pilot:build-rollout-packet -- --auth-smoke-report artifacts/auth-smoke-summary.json --approval-ledger artifacts/pilot-rollout-approval-ledger.json --control-plane-evidence-file artifacts/control-plane-verification-summary.json
+npm run pilot:build-rollout-packet -- --auth-smoke-report artifacts/auth-smoke-summary.json --approval-ledger artifacts/pilot-rollout-approval-ledger.json --control-plane-evidence-file artifacts/control-plane-verification-summary.json --runtime-smoke-evidence-file artifacts/runtime-tabs-smoke-summary.json
 ```
 
 command นี้จะเขียน approval ledger template ออกมาด้วยที่ `artifacts/pilot-rollout-approval-ledger.template.json` เพื่อให้ทีม copy ไปกรอกเป็น ledger จริงสำหรับ go/no-go sign-off
 
-ถ้ามีไฟล์มาตรฐานอยู่แล้วที่ `artifacts/auth-smoke-summary.json`, `artifacts/control-plane-verification-summary.json`, หรือ `artifacts/pilot-rollout-approval-ledger.json` command `npm run pilot:build-rollout-packet` แบบไม่ใส่ args จะหยิบ evidence ชุดนั้นมาแนบ packet ให้อัตโนมัติ
+ถ้ามีไฟล์มาตรฐานอยู่แล้วที่ `artifacts/auth-smoke-summary.json`, `artifacts/control-plane-verification-summary.json`, `artifacts/runtime-tabs-smoke-summary.json`, หรือ `artifacts/pilot-rollout-approval-ledger.json` command `npm run pilot:build-rollout-packet` แบบไม่ใส่ args จะหยิบ evidence ชุดนั้นมาแนบ packet ให้อัตโนมัติ
 
 ถ้าต้องการ command เดียวสำหรับ lower environment verification + packet rebuild ให้ใช้
 
 ```bash
 npm run pilot:verify-readiness
 npm run pilot:verify-readiness -- --approval-ledger artifacts/pilot-rollout-approval-ledger.json
+npm run pilot:verify-readiness -- --check-gate --gate-mode review
+npm run pilot:verify-readiness -- --check-gate --gate-mode review --include-supplier-compliance
 ```
 
-command นี้จะ bootstrap auth personas, รัน auth smoke พร้อม JSON report, รัน control-plane full verification พร้อม JSON report, แล้ว rebuild pilot rollout packet จาก evidence ชุดเดียวกันโดยอัตโนมัติ
+command นี้จะ bootstrap auth personas, รัน auth smoke พร้อม JSON report, รัน runtime browser smoke พร้อม JSON report, รัน control-plane full verification พร้อม JSON report, แล้ว rebuild pilot rollout packet จาก evidence ชุดเดียวกันโดยอัตโนมัติ
+
+ถ้าเติม `--check-gate` command เดียวกันนี้จะอ่าน packet ที่เพิ่ง rebuild เสร็จแล้วประเมิน gate ต่อทันที โดย default ของ flow นี้เหมาะกับ lower-environment verification จึงใช้ `--gate-mode review` เป็นค่าตั้งต้นเมื่อไม่ระบุเพิ่ม และถ้าต้องการ scaffold pending approvals จาก packet รอบเดียวกันก็เติม `--updates-template-output artifacts/pending-approval-updates.json` ได้เลย
+
+ถ้าต้องการให้ flow เดียวกันนี้ดึง supplier readiness เข้า packet ด้วย ให้เติม `--include-supplier-compliance` เพื่อรัน `npm run verify:supplier-compliance -- --report-file artifacts/supplier-compliance-readiness-summary.json` ก่อน build packet แล้วแนบ evidence file ชุดเดียวกันต่อทันที
+
+ถ้าต้องการรัน runtime browser smoke แยกและเก็บ evidence file สำหรับ packet ให้ใช้
+
+```bash
+npm run e2e:runtime-smoke
+npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json
+```
 
 ถ้ารอบ readiness หรือ rollout verification fail ระหว่าง env/auth/smoke/e2e/evidence/gate troubleshooting ให้ใช้ [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) เป็นทางลัดในการไล่ layer และเลือก command ถัดไปก่อนกลับมา rerun flow ใหญ่
 
@@ -228,6 +280,14 @@ npm run build
 เมื่อ live jobs เริ่มรันแล้ว workflow จะเรียก `npm run supabase:bootstrap-auth-users` อัตโนมัติก่อน smoke/e2e เพื่อ upsert auth personas ที่ browser flow ใช้ sign in ตาม `SUPABASE_BOOTSTRAP_SITE_CODE`
 
 ถ้ากด `workflow_dispatch` บน GitHub Actions ตอนนี้สามารถเลือก `live_flow` เป็น `all`, `happy-path`, หรือ `linked-flows` เพื่อ rerun แค่ flow ที่ต้อง debug ได้ และเปิด `include_smoke=true` เมื่ออยากให้รัน live Supabase smoke job เพิ่มก่อน/คู่กับ browser e2e
+
+ถ้าต้องการ workflow manual ที่ประกอบ auth smoke + runtime smoke + control-plane verification + packet rebuild + gate decision ในรอบเดียว ให้ใช้ workflow `Pilot Rollout Review` ซึ่งจะรัน `npm run pilot:verify-readiness -- --check-gate --gate-mode <mode> --updates-template-output artifacts/pending-approval-updates.json` ให้ตรง ๆ และเปิด `include_supplier_compliance=true` ได้เมื่อรอบนั้นต้องแนบ supplier readiness evidence ด้วย
+
+workflow `Pilot Rollout Review` ใช้ชุด Supabase secrets เดียวกับ control-plane CI แต่ไม่ต้องพึ่ง `CI_ENABLE_LIVE_CONTROL_PLANE` เพราะตั้งใจให้เป็น workflow dispatch สำหรับ rollout review โดยเฉพาะ ไม่ใช่ browser matrix ที่ผูกกับ push/pull request gate
+
+ถ้าต้องการเช็กชุด secret ขั้นต่ำเดียวกับ workflow นี้จาก local ก่อนกดบน GitHub ให้รัน `npm run preflight:pilot-rollout-review`; ตัว workflow เองก็รัน preflight นี้ก่อน `npm ci` เพื่อ block ให้เร็วเมื่อ Supabase secrets หลักยังไม่ครบ
+
+ก่อนเริ่ม readiness/gate steps, workflow นี้จะล้าง checked-in report/artifact paths ใต้ `artifacts/`, `playwright-report`, และ `test-results/playwright` ก่อนเสมอ เพื่อให้ step summary และ uploaded artifacts สะท้อนเฉพาะ output ของ run ปัจจุบัน; ถ้า step ใด fail ก่อนสร้างไฟล์ ให้ถือว่า evidence นั้นยังไม่ถูก generate ในรอบนี้จริง ๆ ไม่ใช่ fallback ไปใช้ไฟล์เก่าจาก checkout
 
 ถ้าต้องการลำดับกดใน GitHub UI แบบละเอียด ดู `docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md`
 

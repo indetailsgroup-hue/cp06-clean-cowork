@@ -8,6 +8,8 @@ import {
   DEFAULT_PILOT_APPROVAL_LEDGER_TEMPLATE_PATH,
   DEFAULT_PILOT_PACKET_JSON_PATH,
   DEFAULT_PILOT_PACKET_MARKDOWN_PATH,
+  DEFAULT_RUNTIME_SMOKE_EVIDENCE_PATH,
+  DEFAULT_SUPPLIER_COMPLIANCE_EVIDENCE_PATH,
   renderPilotRolloutPacketMarkdown,
 } from './lib/pilotRolloutPacket.mjs';
 import { DEFAULT_PILOT_APPROVAL_LEDGER_PATH } from './lib/pilotApprovalLedger.mjs';
@@ -88,6 +90,12 @@ async function main() {
   const requestedControlPlaneEvidencePath = readArgValue('--control-plane-evidence-file')
     || process.env.PILOT_CONTROL_PLANE_EVIDENCE_PATH?.trim()
     || null;
+  const requestedRuntimeSmokeEvidencePath = readArgValue('--runtime-smoke-evidence-file')
+    || process.env.PILOT_RUNTIME_SMOKE_EVIDENCE_PATH?.trim()
+    || null;
+  const requestedSupplierComplianceEvidencePath = readArgValue('--supplier-compliance-evidence-file')
+    || process.env.PILOT_SUPPLIER_COMPLIANCE_EVIDENCE_PATH?.trim()
+    || null;
   const outputPath = readArgValue('--output') || DEFAULT_PILOT_PACKET_JSON_PATH;
   const markdownOutputPath = readArgValue('--markdown-output') || DEFAULT_PILOT_PACKET_MARKDOWN_PATH;
   const approvalLedgerTemplateOutputPath = readArgValue('--approval-ledger-template-output') || DEFAULT_PILOT_APPROVAL_LEDGER_TEMPLATE_PATH;
@@ -110,6 +118,13 @@ async function main() {
     requestedControlPlaneEvidencePath,
     DEFAULT_CONTROL_PLANE_EVIDENCE_PATH,
   );
+  const runtimeSmokeEvidencePath = await resolveOptionalEvidencePath(
+    requestedRuntimeSmokeEvidencePath,
+    DEFAULT_RUNTIME_SMOKE_EVIDENCE_PATH,
+  );
+  const supplierComplianceEvidencePath = requestedSupplierComplianceEvidencePath
+    ? await resolveOptionalEvidencePath(requestedSupplierComplianceEvidencePath, null)
+    : null;
 
   const authSmokeReport = authSmokeReportPath
     ? await readJsonFile(authSmokeReportPath, 'Auth smoke report')
@@ -119,6 +134,12 @@ async function main() {
     : null;
   const controlPlaneReport = controlPlaneEvidencePath
     ? await readJsonFile(controlPlaneEvidencePath, 'Control-plane evidence file')
+    : null;
+  const runtimeSmokeReport = runtimeSmokeEvidencePath
+    ? await readJsonFile(runtimeSmokeEvidencePath, 'Runtime smoke evidence file')
+    : null;
+  const supplierComplianceReport = supplierComplianceEvidencePath
+    ? await readJsonFile(supplierComplianceEvidencePath, 'Supplier compliance evidence file')
     : null;
 
   const approvalLedgerTemplate = buildPilotApprovalLedgerTemplate({
@@ -137,6 +158,10 @@ async function main() {
     approvalLedgerPath,
     controlPlaneEvidencePath,
     controlPlaneReport,
+    runtimeSmokeEvidencePath,
+    runtimeSmokeReport,
+    supplierComplianceEvidencePath,
+    supplierComplianceReport,
   });
 
   const jsonPath = await writeOutputFile(outputPath, `${JSON.stringify(packet, null, 2)}\n`);

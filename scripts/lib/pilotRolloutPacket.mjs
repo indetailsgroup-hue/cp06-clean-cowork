@@ -8,6 +8,8 @@ import {
 export const DEFAULT_PILOT_PACKET_JSON_PATH = 'artifacts/pilot-rollout-packet.json';
 export const DEFAULT_PILOT_PACKET_MARKDOWN_PATH = 'artifacts/pilot-rollout-packet.md';
 export const DEFAULT_PILOT_APPROVAL_LEDGER_TEMPLATE_PATH = 'artifacts/pilot-rollout-approval-ledger.template.json';
+export const DEFAULT_RUNTIME_SMOKE_EVIDENCE_PATH = 'artifacts/runtime-tabs-smoke-summary.json';
+export const DEFAULT_SUPPLIER_COMPLIANCE_EVIDENCE_PATH = 'artifacts/supplier-compliance-readiness-summary.json';
 
 export const PILOT_PACKET_SOURCE_DOCS = [
   {
@@ -54,6 +56,8 @@ const REQUIRED_SIGNOFF_ROLES = [
   'branch_manager@BKK-SILOM-01',
 ];
 
+const VALID_BINARY_EVIDENCE_STATUSES = new Set(['passed', 'failed']);
+
 function normalizeRoleKey(role, branchSiteCode) {
   return role === 'branch_manager@BKK-SILOM-01' ? `branch_manager@${branchSiteCode}` : role;
 }
@@ -73,6 +77,119 @@ function createEvidenceDescriptor({
     path,
     summary,
     note,
+  };
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isPositiveInteger(value) {
+  return Number.isInteger(value) && value > 0;
+}
+
+function normalizeEvidenceOverallStatus(value) {
+  if (!isNonEmptyString(value)) {
+    return null;
+  }
+
+  const normalizedValue = value.trim().toLowerCase();
+  return VALID_BINARY_EVIDENCE_STATUSES.has(normalizedValue) ? normalizedValue : null;
+}
+
+function validateAuthSmokeReport(authSmokeReport) {
+  if (!isPlainObject(authSmokeReport)) {
+    return {
+      valid: false,
+      reason: 'expected a JSON object',
+    };
+  }
+
+  if (!isNonEmptyString(authSmokeReport.generatedAt)) {
+    return {
+      valid: false,
+      reason: 'missing generatedAt',
+    };
+  }
+
+  if (!isNonEmptyString(authSmokeReport.smokeRunCode)) {
+    return {
+      valid: false,
+      reason: 'missing smokeRunCode',
+    };
+  }
+
+  if (!isPositiveInteger(authSmokeReport.personaCount)) {
+    return {
+      valid: false,
+      reason: 'missing personaCount',
+    };
+  }
+
+  if (!Array.isArray(authSmokeReport.personas)) {
+    return {
+      valid: false,
+      reason: 'missing personas array',
+    };
+  }
+
+  if (authSmokeReport.personas.length !== authSmokeReport.personaCount) {
+    return {
+      valid: false,
+      reason: 'personaCount does not match personas array length',
+    };
+  }
+
+  return {
+    valid: true,
+  };
+}
+
+function validateOverallStatusReport(report) {
+  if (!isPlainObject(report)) {
+    return {
+      valid: false,
+      reason: 'expected a JSON object',
+      overallStatus: null,
+    };
+  }
+
+  const overallStatus = normalizeEvidenceOverallStatus(report.overallStatus);
+  if (!overallStatus) {
+    return {
+      valid: false,
+      reason: 'missing overallStatus',
+      overallStatus: null,
+    };
+  }
+
+  return {
+    valid: true,
+    overallStatus,
+  };
+}
+
+function validateApprovalLedger(approvalLedger) {
+  if (!isPlainObject(approvalLedger)) {
+    return {
+      valid: false,
+      reason: 'expected a JSON object',
+    };
+  }
+
+  if (!Array.isArray(approvalLedger.approvals)) {
+    return {
+      valid: false,
+      reason: 'missing approvals array',
+    };
+  }
+
+  return {
+    valid: true,
   };
 }
 
@@ -132,19 +249,77 @@ function deriveControlPlaneEvidenceStatus(controlPlaneEvidencePath, controlPlane
     return 'missing';
   }
 
-  if (!controlPlaneReport || typeof controlPlaneReport !== 'object') {
-    return 'ready';
+  const validation = validateOverallStatusReport(controlPlaneReport);
+  if (!validation.valid) {
+    return 'invalid';
   }
 
-  const overallStatus = typeof controlPlaneReport.overallStatus === 'string'
-    ? controlPlaneReport.overallStatus.trim()
-    : '';
+  return validation.overallStatus === 'passed' ? 'ready' : 'failed';
+}
 
-  if (overallStatus.length === 0) {
-    return 'ready';
+function summarizeRuntimeSmokeReport(runtimeSmokeReport) {
+  if (!runtimeSmokeReport || typeof runtimeSmokeReport !== 'object') {
+    return null;
   }
 
-  return overallStatus === 'passed' ? 'ready' : 'failed';
+  return {
+    generatedAt: runtimeSmokeReport.generatedAt ?? runtimeSmokeReport.completedAt ?? null,
+    overallStatus: typeof runtimeSmokeReport.overallStatus === 'string'
+      ? runtimeSmokeReport.overallStatus
+      : null,
+    project: typeof runtimeSmokeReport.project === 'string' ? runtimeSmokeReport.project : null,
+    spec: typeof runtimeSmokeReport.spec === 'string' ? runtimeSmokeReport.spec : null,
+    command: typeof runtimeSmokeReport.command === 'string' ? runtimeSmokeReport.command : null,
+  };
+}
+
+function deriveRuntimeSmokeEvidenceStatus(runtimeSmokeEvidencePath, runtimeSmokeReport) {
+  if (!runtimeSmokeEvidencePath) {
+    return 'missing';
+  }
+
+  const validation = validateOverallStatusReport(runtimeSmokeReport);
+  if (!validation.valid) {
+    return 'invalid';
+  }
+
+  return validation.overallStatus === 'passed' ? 'ready' : 'failed';
+}
+
+function summarizeSupplierComplianceReport(supplierComplianceReport) {
+  if (!supplierComplianceReport || typeof supplierComplianceReport !== 'object') {
+    return null;
+  }
+
+  const summary = supplierComplianceReport.summary && typeof supplierComplianceReport.summary === 'object'
+    ? supplierComplianceReport.summary
+    : null;
+
+  return {
+    generatedAt: supplierComplianceReport.generatedAt ?? null,
+    overallStatus: typeof supplierComplianceReport.overallStatus === 'string'
+      ? supplierComplianceReport.overallStatus
+      : null,
+    evaluationWindowSize: typeof supplierComplianceReport.evaluationWindowSize === 'number'
+      ? supplierComplianceReport.evaluationWindowSize
+      : null,
+    sourceLotCount: typeof summary?.sourceLotCount === 'number' ? summary.sourceLotCount : null,
+    readySourceLotCount: typeof summary?.readySourceLotCount === 'number' ? summary.readySourceLotCount : null,
+    blockingSourceLotCount: typeof summary?.blockingSourceLotCount === 'number' ? summary.blockingSourceLotCount : null,
+  };
+}
+
+function deriveSupplierComplianceEvidenceStatus(supplierComplianceEvidencePath, supplierComplianceReport) {
+  if (!supplierComplianceEvidencePath) {
+    return null;
+  }
+
+  const validation = validateOverallStatusReport(supplierComplianceReport);
+  if (!validation.valid) {
+    return 'invalid';
+  }
+
+  return validation.overallStatus === 'passed' ? 'ready' : 'failed';
 }
 
 function normalizeApprovalEntry(entry, branchSiteCode) {
@@ -243,13 +418,23 @@ export function buildPilotRolloutPacket(options = {}) {
   const authSmokeReportPath = options.authSmokeReportPath?.trim() || null;
   const controlPlaneEvidencePath = options.controlPlaneEvidencePath?.trim() || null;
   const controlPlaneReport = options.controlPlaneReport ?? null;
+  const runtimeSmokeEvidencePath = options.runtimeSmokeEvidencePath?.trim() || null;
+  const runtimeSmokeReport = options.runtimeSmokeReport ?? null;
+  const supplierComplianceEvidencePath = options.supplierComplianceEvidencePath?.trim() || null;
+  const supplierComplianceReport = options.supplierComplianceReport ?? null;
   const approvalLedger = options.approvalLedger ?? null;
   const approvalLedgerPath = options.approvalLedgerPath?.trim() || null;
   const extraEvidencePaths = options.extraEvidencePaths ?? [];
   const generatedAt = options.generatedAt ?? new Date().toISOString();
   const approvalSummary = summarizeApprovalLedger(approvalLedger, branchSiteCode);
+  const authSmokeValidation = authSmokeReport ? validateAuthSmokeReport(authSmokeReport) : null;
   const controlPlaneEvidenceStatus = deriveControlPlaneEvidenceStatus(controlPlaneEvidencePath, controlPlaneReport);
   const controlPlaneSummary = summarizeControlPlaneReport(controlPlaneReport);
+  const runtimeSmokeEvidenceStatus = deriveRuntimeSmokeEvidenceStatus(runtimeSmokeEvidencePath, runtimeSmokeReport);
+  const runtimeSmokeSummary = summarizeRuntimeSmokeReport(runtimeSmokeReport);
+  const supplierComplianceEvidenceStatus = deriveSupplierComplianceEvidenceStatus(supplierComplianceEvidencePath, supplierComplianceReport);
+  const supplierComplianceSummary = summarizeSupplierComplianceReport(supplierComplianceReport);
+  const approvalLedgerValidation = approvalLedger ? validateApprovalLedger(approvalLedger) : null;
 
   const evidence = [
     createEvidenceDescriptor({
@@ -269,12 +454,18 @@ export function buildPilotRolloutPacket(options = {}) {
     createEvidenceDescriptor({
       key: 'auth_smoke',
       label: 'Auth Smoke Summary',
-      status: authSmokeReport ? 'ready' : 'missing',
+      status: !authSmokeReportPath
+        ? 'missing'
+        : authSmokeValidation?.valid
+          ? 'ready'
+          : 'invalid',
       path: authSmokeReportPath,
       summary: summarizeAuthSmokeReport(authSmokeReport),
-      note: authSmokeReport
-        ? 'Smoke summary loaded successfully.'
-        : 'Run npm run supabase:smoke-auth -- --report-file artifacts/auth-smoke-summary.json and attach the generated JSON summary.',
+      note: !authSmokeReportPath
+        ? 'Run npm run supabase:smoke-auth -- --report-file artifacts/auth-smoke-summary.json and attach the generated JSON summary.'
+        : authSmokeValidation?.valid
+          ? 'Smoke summary loaded successfully.'
+          : `Auth smoke summary file is present but invalid: ${authSmokeValidation?.reason ?? 'missing required fields'}. Regenerate it from a successful auth smoke run before review.`,
     }),
     createEvidenceDescriptor({
       key: 'control_plane',
@@ -286,24 +477,61 @@ export function buildPilotRolloutPacket(options = {}) {
         ? 'Control-plane verification evidence loaded successfully.'
         : controlPlaneEvidenceStatus === 'failed'
           ? 'Control-plane verification report shows a failing step. Fix the failing step and rerun verification before go/no-go.'
+          : controlPlaneEvidenceStatus === 'invalid'
+            ? 'Control-plane verification evidence file is present but invalid: missing required overallStatus. Regenerate it from a successful verification run before review.'
           : 'Run npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json and attach the generated JSON summary.',
+    }),
+    createEvidenceDescriptor({
+      key: 'runtime_smoke',
+      label: 'Runtime Browser Smoke Evidence',
+      status: runtimeSmokeEvidenceStatus,
+      path: runtimeSmokeEvidencePath,
+      summary: runtimeSmokeSummary,
+      note: runtimeSmokeEvidenceStatus === 'ready'
+        ? 'Runtime browser smoke summary loaded successfully.'
+        : runtimeSmokeEvidenceStatus === 'failed'
+          ? 'Runtime browser smoke report shows a failing special-tab or supplier-sync/config browser path. Fix the regression and rerun the smoke before go/no-go.'
+          : runtimeSmokeEvidenceStatus === 'invalid'
+            ? 'Runtime browser smoke evidence file is present but invalid: missing required overallStatus. Regenerate it from a successful runtime smoke run before review.'
+          : 'Run npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json and attach the generated JSON summary.',
     }),
     createEvidenceDescriptor({
       key: 'approval_ledger',
       label: 'Approval Ledger',
-      status: approvalLedger ? 'ready' : 'missing',
+      status: !approvalLedgerPath
+        ? 'missing'
+        : approvalLedgerValidation?.valid
+          ? 'ready'
+          : 'invalid',
       path: approvalLedgerPath,
-      summary: approvalSummary.provided
+      summary: approvalLedgerValidation?.valid && approvalSummary.provided
         ? {
           approvedRequiredRoles: approvalSummary.requiredApprovals.filter((entry) => entry.ready).length,
           totalRequiredRoles: approvalSummary.requiredApprovals.length,
         }
         : null,
-      note: approvalLedger
-        ? 'Approval ledger loaded successfully.'
-        : 'Attach a filled approval ledger JSON when sign-off owners start approving the packet.',
+      note: !approvalLedgerPath
+        ? 'Attach a filled approval ledger JSON when sign-off owners start approving the packet.'
+        : approvalLedgerValidation?.valid
+          ? 'Approval ledger loaded successfully.'
+          : `Approval ledger file is present but invalid: ${approvalLedgerValidation?.reason ?? 'missing required fields'}. Regenerate it from the packet template before review.`,
     }),
   ];
+
+  if (supplierComplianceEvidencePath || supplierComplianceReport) {
+    evidence.push(createEvidenceDescriptor({
+      key: 'supplier_compliance',
+      label: 'Supplier Compliance Readiness Evidence',
+      status: supplierComplianceEvidenceStatus ?? 'ready',
+      path: supplierComplianceEvidencePath,
+      summary: supplierComplianceSummary,
+      note: supplierComplianceEvidenceStatus === 'failed'
+        ? 'Supplier compliance readiness report shows blocking recent source lots. Resolve vendor/COA gaps and rerun the report before relying on this evidence.'
+        : supplierComplianceEvidenceStatus === 'invalid'
+          ? 'Supplier compliance readiness evidence file is present but invalid: missing required overallStatus. Regenerate it from a successful supplier compliance run before review.'
+        : 'Supplier compliance readiness summary loaded successfully.',
+    }));
+  }
 
   for (const extraPath of extraEvidencePaths) {
     evidence.push(createEvidenceDescriptor({

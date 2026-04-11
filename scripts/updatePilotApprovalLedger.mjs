@@ -165,6 +165,8 @@ async function main() {
   const gateJson = hasFlag('--gate-json');
   const authSmokeReportPath = readArgValue('--auth-smoke-report') || process.env.SUPABASE_AUTH_SMOKE_REPORT_PATH?.trim() || null;
   const controlPlaneEvidencePath = readArgValue('--control-plane-evidence-file') || process.env.PILOT_CONTROL_PLANE_EVIDENCE_PATH?.trim() || null;
+  const runtimeSmokeEvidencePath = readArgValue('--runtime-smoke-evidence-file') || process.env.PILOT_RUNTIME_SMOKE_EVIDENCE_PATH?.trim() || null;
+  const supplierComplianceEvidencePath = readArgValue('--supplier-compliance-evidence-file') || process.env.PILOT_SUPPLIER_COMPLIANCE_EVIDENCE_PATH?.trim() || null;
   const outputPath = readArgValue('--output');
   const markdownOutputPath = readArgValue('--markdown-output');
   const approvalLedgerTemplateOutputPath = readArgValue('--approval-ledger-template-output');
@@ -243,6 +245,8 @@ async function main() {
   appendOptionalArg(buildArgs, '--auth-smoke-report', authSmokeReportPath);
   appendOptionalArg(buildArgs, '--approval-ledger', ledgerPath);
   appendOptionalArg(buildArgs, '--control-plane-evidence-file', controlPlaneEvidencePath);
+  appendOptionalArg(buildArgs, '--runtime-smoke-evidence-file', runtimeSmokeEvidencePath);
+  appendOptionalArg(buildArgs, '--supplier-compliance-evidence-file', supplierComplianceEvidencePath);
   appendOptionalArg(buildArgs, '--output', outputPath);
   appendOptionalArg(buildArgs, '--markdown-output', markdownOutputPath);
   appendOptionalArg(buildArgs, '--approval-ledger-template-output', approvalLedgerTemplateOutputPath);

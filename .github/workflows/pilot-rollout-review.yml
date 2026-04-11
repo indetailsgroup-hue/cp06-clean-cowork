@@ -1,0 +1,140 @@
+name: Pilot Rollout Review
+
+on:
+  workflow_dispatch:
+    inputs:
+      gate_mode:
+        description: Packet gate mode to evaluate after readiness verification
+        required: true
+        default: review
+        type: choice
+        options:
+          - review
+          - go-no-go
+      include_supplier_compliance:
+        description: Also run supplier compliance readiness and attach its evidence
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pilot-rollout-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pilot-rollout-review:
+    name: Pilot Rollout Review (${{ inputs.gate_mode }})
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_BOOTSTRAP_USER_PASSWORD: ${{ secrets.SUPABASE_BOOTSTRAP_USER_PASSWORD }}
+      SUPABASE_BOOTSTRAP_SITE_CODE: ${{ vars.SUPABASE_BOOTSTRAP_SITE_CODE }}
+      SUPABASE_BOOTSTRAP_GOVERNANCE_SITE_CODE: ${{ vars.SUPABASE_BOOTSTRAP_GOVERNANCE_SITE_CODE }}
+      SUPABASE_SMOKE_GOVERNANCE_SITE_CODE: ${{ vars.SUPABASE_SMOKE_GOVERNANCE_SITE_CODE }}
+      SUPABASE_BOOTSTRAP_MARKET_SCOPE: ${{ vars.SUPABASE_BOOTSTRAP_MARKET_SCOPE }}
+      SUPABASE_SMOKE_ADMIN_EMAIL: ${{ secrets.SUPABASE_SMOKE_ADMIN_EMAIL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Evaluate rollout review prerequisites
+        id: preflight
+        run: npm run preflight:pilot-rollout-review -- --format=github-output --soft-fail
+
+      - name: Abort when rollout review prerequisites are missing
+        if: steps.preflight.outputs.should_run != 'true'
+        run: |
+          echo "${{ steps.preflight.outputs.reason }}"
+          exit 1
+
+      - name: Remove stale checked-in rollout artifacts
+        if: steps.preflight.outputs.should_run == 'true'
+        run: |
+          rm -f \
+            artifacts/auth-smoke-summary.json \
+            artifacts/runtime-tabs-smoke-summary.json \
+            artifacts/control-plane-verification-summary.json \
+            artifacts/supplier-compliance-readiness-summary.json \
+            artifacts/pilot-rollout-packet.json \
+            artifacts/pilot-rollout-packet.md \
+            artifacts/pilot-rollout-approval-ledger.template.json \
+            artifacts/pending-approval-updates.json \
+            artifacts/pilot-rollout-approval-ledger.json
+          rm -rf playwright-report test-results/playwright
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run pilot rollout readiness and gate review
+        run: |
+          command=(npm run pilot:verify-readiness -- --check-gate --gate-mode "${{ inputs.gate_mode }}" --updates-template-output artifacts/pending-approval-updates.json)
+          if [[ "${{ inputs.include_supplier_compliance }}" == "true" ]]; then
+            command+=(--include-supplier-compliance)
+          fi
+
+          printf 'Running:'
+          printf ' %q' "${command[@]}"
+          printf '\n'
+          "${command[@]}"
+
+      - name: Summarize generated rollout artifacts
+        if: always()
+        run: |
+          {
+            echo '## Pilot Rollout Review'
+            echo ''
+            echo '- preflight: ${{ steps.preflight.outputs.reason }}'
+            echo '- gate mode: ${{ inputs.gate_mode }}'
+            echo '- include supplier compliance: ${{ inputs.include_supplier_compliance }}'
+            echo ''
+            for file in \
+              artifacts/auth-smoke-summary.json \
+              artifacts/runtime-tabs-smoke-summary.json \
+              artifacts/control-plane-verification-summary.json \
+              artifacts/supplier-compliance-readiness-summary.json \
+              artifacts/pilot-rollout-packet.json \
+              artifacts/pilot-rollout-packet.md \
+              artifacts/pilot-rollout-approval-ledger.template.json \
+              artifacts/pending-approval-updates.json \
+              artifacts/pilot-rollout-approval-ledger.json; do
+              if [[ -f "$file" ]]; then
+                echo "- generated: $file"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload rollout review artifacts
+        if: always() && steps.preflight.outputs.should_run == 'true'
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
+        with:
+          name: pilot-rollout-review-${{ inputs.gate_mode }}
+          if-no-files-found: warn
+          path: |
+            artifacts/auth-smoke-summary.json
+            artifacts/runtime-tabs-smoke-summary.json
+            artifacts/control-plane-verification-summary.json
+            artifacts/supplier-compliance-readiness-summary.json
+            artifacts/pilot-rollout-packet.json
+            artifacts/pilot-rollout-packet.md
+            artifacts/pilot-rollout-approval-ledger.template.json
+            artifacts/pending-approval-updates.json
+            artifacts/pilot-rollout-approval-ledger.json
+            playwright-report
+            test-results/playwright

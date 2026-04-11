@@ -1,6 +1,6 @@
 # Pilot Rollout Packet
 
-Generated at: 2026-04-08T14:53:44.731Z
+Generated at: 2026-04-11T22:19:13.551Z
 
 ## Rollout Envelope
 
@@ -18,6 +18,7 @@ Generated at: 2026-04-08T14:53:44.731Z
 | Auth Manifest Packet | ready | - | Generated directly from the shared pilot auth manifest source in the repo. |
 | Auth Smoke Summary | ready | artifacts/auth-smoke-summary.json | Smoke summary loaded successfully. |
 | Control Plane Verification Evidence | ready | artifacts/control-plane-verification-summary.json | Control-plane verification evidence loaded successfully. |
+| Runtime Browser Smoke Evidence | ready | artifacts/runtime-tabs-smoke-summary.json | Runtime browser smoke summary loaded successfully. |
 | Approval Ledger | ready | artifacts/pilot-rollout-approval-ledger.json | Approval ledger loaded successfully. |
 
 ## Required Sign-Off Roles

@@ -120,6 +120,7 @@
 - [ ] output ของ `npm run supabase:smoke-auth`
 - [ ] ไฟล์ JSON summary จาก `npm run supabase:smoke-auth -- --report-file artifacts/auth-smoke-summary.json` หรือ `SUPABASE_AUTH_SMOKE_REPORT_PATH`
 - [ ] output ของ `npm run supabase:smoke-control-plane`
+- [ ] ไฟล์ JSON summary จาก `npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json` หรือ `PILOT_RUNTIME_SMOKE_EVIDENCE_PATH`
 - [ ] preflight/e2e gate status จาก local หรือ GitHub Actions
 - [ ] note ยืนยันว่า lower environment ไม่อยู่ใน local-only mode สำหรับ pilot path
 
@@ -142,9 +143,13 @@
 - [ ] CI/live gate prerequisites ครบ
 - [ ] evidence ถูกเก็บแนบไว้กับ pilot packet
 
-หลังเก็บ evidence แล้วให้รัน `npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json` แล้วตามด้วย `npm run pilot:build-rollout-packet -- --auth-smoke-report artifacts/auth-smoke-summary.json --control-plane-evidence-file artifacts/control-plane-verification-summary.json` เพื่อสร้าง packet JSON/Markdown ที่ใช้แนบ sign-off ชุดแรก
+หลังเก็บ evidence แล้วให้รัน `npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json`, `npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json`, แล้วตามด้วย `npm run pilot:build-rollout-packet -- --auth-smoke-report artifacts/auth-smoke-summary.json --control-plane-evidence-file artifacts/control-plane-verification-summary.json --runtime-smoke-evidence-file artifacts/runtime-tabs-smoke-summary.json` เพื่อสร้าง packet JSON/Markdown ที่ใช้แนบ sign-off ชุดแรก
 
-ถ้าต้องการ flow เดียวสำหรับ lower environment verification และ packet rebuild ให้ใช้ `npm run pilot:verify-readiness` แทน โดย command นี้จะ bootstrap personas จาก shared manifest, สร้างทั้ง auth smoke summary, control-plane verification summary, และ rebuild packet ให้ในรอบเดียว
+ถ้าต้องการ flow เดียวสำหรับ lower environment verification และ packet rebuild ให้ใช้ `npm run pilot:verify-readiness` แทน โดย command นี้จะ bootstrap personas จาก shared manifest, สร้างทั้ง auth smoke summary, runtime smoke summary, control-plane verification summary, และ rebuild packet ให้ในรอบเดียว
+
+ถ้าต้องการให้ command เดียวประเมิน packet gate ต่อเลยหลัง rebuild ให้เติม `--check-gate` โดยรอบ readiness ทั่วไปควรใช้ `--gate-mode review` ก่อน ส่วน `--gate-mode go-no-go` ใช้เมื่อ approval ledger ถูกกรอกครบแล้ว
+
+ถ้าต้องการย้าย flow เดียวกันนี้ไปวิ่งบน GitHub Actions ให้ใช้ workflow `Pilot Rollout Review` โดยตั้ง `gate_mode=review` และเปิด `include_supplier_compliance=true` เฉพาะเมื่อรอบนั้นต้องแนบ supplier readiness evidence กลับเข้า packet ด้วย
 
 เมื่อเริ่มขอ approval จาก role owner ให้ใช้ approval ledger template ที่อยู่ใน `artifacts/pilot-rollout-approval-ledger.template.json`, บันทึกเป็นไฟล์จริง เช่น `artifacts/pilot-rollout-approval-ledger.json`, แล้ว rerun packet generator พร้อม `--approval-ledger artifacts/pilot-rollout-approval-ledger.json`
 
