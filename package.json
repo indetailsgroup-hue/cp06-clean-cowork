@@ -6,9 +6,10 @@
   "scripts": {
     "sync:kb": "node scripts/syncSecondBrainKnowledge.mjs",
     "sync:kb:dry": "node scripts/syncSecondBrainKnowledge.mjs --dry-run",
-    "dev": "npm run sync:kb && vite --port=3002 --host=0.0.0.0",
+    "sync:kb:optional": "node scripts/syncSecondBrainKnowledge.mjs --allow-missing-vault",
+    "dev": "npm run sync:kb:optional && vite --port=3002 --host=0.0.0.0",
     "supplier-sync:server": "node scripts/supplierSyncServer.mjs",
-    "build": "npm run sync:kb && vite build",
+    "build": "npm run sync:kb:optional && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",

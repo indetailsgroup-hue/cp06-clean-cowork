@@ -33,10 +33,11 @@ const INGREDIENT_GEN_DIR = path.join(REPO_ROOT, 'src/data/ingredient-knowledge/g
 // ─── CLI args ──────────────────────────────────────────────────────────────
 function parseArgs() {
   const argv = process.argv.slice(2);
-  const args = { vaultRoot: null, dryRun: false };
+  const args = { vaultRoot: null, dryRun: false, allowMissingVault: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--vault-root') args.vaultRoot = argv[++i];
     if (argv[i] === '--dry-run') args.dryRun = true;
+    if (argv[i] === '--allow-missing-vault') args.allowMissingVault = true;
   }
   return args;
 }
@@ -228,6 +229,11 @@ async function main() {
   try {
     await stat(vaultRoot);
   } catch {
+    if (args.allowMissingVault) {
+      console.warn(`⚠️  Vault not found: ${vaultRoot}`);
+      console.warn('   Skipping sync because --allow-missing-vault was set.');
+      return;
+    }
     console.error(`❌ Vault not found: ${vaultRoot}`);
     console.error('   Set SECOND_BRAIN_VAULT_PATH env variable or use --vault-root <path>');
     process.exit(1);
