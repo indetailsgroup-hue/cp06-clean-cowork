@@ -4,9 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3002 --host=0.0.0.0",
+    "sync:kb": "node scripts/syncSecondBrainKnowledge.mjs",
+    "sync:kb:dry": "node scripts/syncSecondBrainKnowledge.mjs --dry-run",
+    "dev": "npm run sync:kb && vite --port=3002 --host=0.0.0.0",
     "supplier-sync:server": "node scripts/supplierSyncServer.mjs",
-    "build": "vite build",
+    "build": "npm run sync:kb && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",

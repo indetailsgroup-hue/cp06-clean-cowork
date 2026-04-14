@@ -1,0 +1,302 @@
+{
+  "schema_version": "1.0",
+  "family_id": "GALANGAL",
+  "family_name_th": "ข่า",
+  "family_name_en": "Galangal (Greater)",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Kubra & Rao 2012 (Int. J. Food Prop.) — galangal chemistry review",
+    "Mahae & Chaiseri 2009 (Kasetsart J.) — Thai galangal volatile compounds",
+    "BATCH-34 TCCK Research Session 2026-04-13"
+  ],
+  "nodes": [
+    {
+      "node_id": "GALANGAL",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Greater Galangal",
+      "thai_name": "ข่า",
+      "synonyms": [
+        "galangal",
+        "greater galangal",
+        "blue ginger",
+        "Alpinia galanga"
+      ],
+      "species": "Alpinia galanga (L.) Willd.",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "clear",
+      "evidence_count": 7,
+      "source_domains": [
+        "food_chemistry",
+        "sensory_science",
+        "agricultural_research"
+      ],
+      "taxonomy_type": "Zingiberaceae family, Alpinia genus",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "medium",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "ข่า (Alpinia galanga) เป็น rhizome (เหง้า) ตระกูล Zingiberaceae กลิ่นดิน-การบูร สารหลักคือ 1,8-Cineole (Eucalyptol), Galangin (flavonoid), β-Pinene, α-Pinene — ให้กลิ่น Middle Note ที่เป็น identity ของแกงเขียวหวานและ Tom Kha",
+        "why_matters": "ข่าให้ earthiness + cooling sensation + ฆ่าเชื้อ ที่ขาดไม่ได้ในสูตร CP-06 (ข่า 1,000g/10kg) และ Tom Kha — Galangin ยับยั้งเชื้อได้ broad-spectrum ที่ระดับ 0.2–2.0 mg/mL",
+        "subdivision_logic": "แบ่งตาม: (1) maturity — อ่อน (อ่อนกว่า ใช้ Tom Kha) vs แก่ (เนื้อแน่น ใช้ paste), (2) form — สด / แห้ง / ผง / slice",
+        "key_variation_axes": [
+          "maturity — อ่อน (mild, 1,8-Cineole lower) vs แก่ (intense, Cineole + Galangin higher)",
+          "regional provenance — Thai domestic vs Indonesian (milder)",
+          "form — สด / แห้ง / ผง / slice",
+          "processing — raw / blanched / roasted"
+        ]
+      }
+    },
+    {
+      "node_id": "GALANGAL-OLD",
+      "parent_id": "GALANGAL",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "ข่าแก่",
+      "thai_name": "ข่าแก่",
+      "synonyms": [
+        "old galangal",
+        "mature galangal"
+      ],
+      "species": "Alpinia galanga",
+      "classification_type": "agricultural",
+      "ambiguity_status": "clear",
+      "evidence_count": 5,
+      "source_domains": [
+        "food_chemistry",
+        "sensory_science"
+      ],
+      "taxonomy_type": "Mature rhizome (8–12 months), high 1,8-Cineole",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "medium",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        {
+          "role": "middle_note",
+          "evidence": "evidence-based",
+          "notes": "1,8-Cineole → cooling-earthy Middle Note identity"
+        },
+        {
+          "role": "antimicrobial_support",
+          "evidence": "evidence-based",
+          "notes": "Galangin MIC vs C. albicans, S. aureus"
+        },
+        {
+          "role": "flavor_bridge",
+          "evidence": "inferred",
+          "notes": "Bridges green chili top note with coconut milk base"
+        }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.65,
+        "umami": 0.0,
+        "sweetness": 0.05,
+        "saltiness": 0.0,
+        "sourness": 0.0,
+        "bitterness": 0.2,
+        "heat": 0.0,
+        "aroma_strength": 0.75,
+        "pungency": 0.25,
+        "astringency": 0.1,
+        "herbal_freshness": 0.6,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.0,
+        "confidence": "medium",
+        "notes": "ข่าแก่: เนื้อแน่น ใยมาก 1,8-Cineole สูงกว่าข่าอ่อน — ใช้สำหรับ paste ที่ต้องการ intensity"
+      },
+      "aroma_architecture": {
+        "top_note": "Camphor-like flash — immediate on crushing",
+        "middle_note": "1,8-Cineole (Eucalyptol) — earthen-cooling identity compound",
+        "base_note": "β-Pinene, α-Terpineol — resinous-woody",
+        "dominant_layer": "middle",
+        "role_in_thai_system": "Middle Note earthiness ของแกงเขียวหวานและ Tom Kha",
+        "aroma_function": "body",
+        "key_volatile_compounds": [
+          "1,8-Cineole (Eucalyptol)",
+          "β-Pinene",
+          "α-Pinene",
+          "α-Terpineol",
+          "Camphene"
+        ]
+      },
+      "processing_behavior": {
+        "heat_response": "1,8-Cineole volatile — ระเหยที่ 176°C, partially lost in prolonged simmering",
+        "volatility": "medium",
+        "water_solubility": "low",
+        "oil_behavior": "Terpenes lipophilic — extract into coconut milk fat",
+        "maillard_participation": false,
+        "enzymatic_release": "Cell disruption releases essential oil — pounding more effective than slicing",
+        "oxidation_sensitivity": "medium",
+        "degradation_risks": [
+          "1,8-Cineole evaporates in high-heat prolonged cooking"
+        ],
+        "bitterness_risks": [
+          "Very mature rhizome (>12 months) — woody fiber → bitter extraction"
+        ],
+        "color_changes": "No significant color contribution",
+        "texture_changes": "Fibrous — must pound thoroughly for full extraction",
+        "drying_behavior": "Drying: volatile loss 30–50%, color darkens",
+        "rehydration_behavior": "Dried slice: rehydration partially restores texture but not full aroma",
+        "coconut_milk_compatibility": "Excellent — terpenes extract into gati fat phase",
+        "frying_roasting_simmering": "Simmering ≤30 min: good terpene extraction. Extended simmering: 1,8-Cineole loss"
+      },
+      "chemical_composition": {
+        "water_pct": 78,
+        "carbohydrate_pct": 15,
+        "protein_pct": 2.0,
+        "fat_pct": 0.6,
+        "fiber_pct": 4.7,
+        "ash_pct": 1.4,
+        "key_compounds": [
+          {
+            "compound": "1,8-Cineole (Eucalyptol)",
+            "value": "48–62% of essential oil",
+            "significance": "Identity aroma — cooling-earthy Middle Note",
+            "evidence": "evidence-based"
+          },
+          {
+            "compound": "Galangin (flavonoid)",
+            "value": "0.5–1.5 mg/g DW",
+            "significance": "Antimicrobial (Gram+ and Gram-), antifungal",
+            "evidence": "evidence-based"
+          },
+          {
+            "compound": "β-Pinene",
+            "value": "10–15% of EO",
+            "significance": "Resinous-woody base note",
+            "evidence": "evidence-based"
+          },
+          {
+            "compound": "α-Terpineol",
+            "value": "5–8% of EO",
+            "significance": "Lilac-like floral undertone",
+            "evidence": "evidence-based"
+          }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "800–1,200g per 10kg batch (TCCK CP-06: 1,000g)",
+        "practical_thai_range": "8–12% of paste weight [inferred]",
+        "overuse_effects": [
+          "Camphor/medicinal dominance — overshadows chili and kaffir lime"
+        ],
+        "sensory_overload_risks": [
+          "Woody bitterness from over-mature rhizome"
+        ],
+        "bitterness_risks": [
+          "Very old rhizome (>12 months) — reduce by 20%"
+        ],
+        "instability_risks": [
+          "1,8-Cineole evaporation in open paste"
+        ],
+        "safety_concerns": [
+          "None at culinary doses"
+        ],
+        "allergen_concerns": [
+          "None known"
+        ],
+        "storage_limits": "สด: 2–3 สัปดาห์ chilled. Dried slice: 6–12 เดือน",
+        "lot_variability_notes": "Maturity affects aroma intensity 2×. Specify 'แก่' in PO for paste use.",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "3–8s — slower than garlic/chili (less water-soluble)",
+        "peak": "15–30s",
+        "finish": "1–2 minutes",
+        "lingering_effects": "Cooling 1,8-Cineole sensation persists",
+        "aftertaste": "Earthy, slightly woody",
+        "trigeminal_persistence": "medium",
+        "aroma_persistence": "medium"
+      },
+      "thai_system_fit": [
+        {
+          "system": "แกงเขียวหวาน",
+          "fit_level": "essential",
+          "role": "Middle Note earthiness (CP-06: 1,000g/10kg)",
+          "pairing_notes": "โขลกหลังตะไคร้ ≤20°C CCP"
+        },
+        {
+          "system": "พะแนง",
+          "fit_level": "high",
+          "role": "Middle ground note",
+          "pairing_notes": "ปริมาณน้อยกว่า 600–800g"
+        },
+        {
+          "system": "ต้ม",
+          "fit_level": "essential",
+          "role": "Tom Kha identity — slice ใส่ต้ม",
+          "pairing_notes": "ใส่เป็น slice ไม่โขลก — เพื่อ visual identity"
+        }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "medium",
+        "best_form_for_scale": "ข่าแก่สด — slice 3mm หรือโขลกสำหรับ paste",
+        "prep_difficulty": "medium",
+        "process_losses": "5% trimming",
+        "aroma_stability": "medium",
+        "storage_stability": "medium",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "สด: 2–3 สัปดาห์ chilled. Frozen slice: 3 เดือน",
+        "qc_checkpoints": [
+          "Smell check: strong camphor-cineole = fresh",
+          "No mold on cut surface",
+          "Specify แก่ maturity"
+        ],
+        "key_failure_modes": [
+          "อ่อนเกินไป → weak aroma in paste",
+          "Over-mature → woody bitterness",
+          "Extended simmering → 1,8-Cineole loss"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "cineole_eo_pct",
+            "unit": "% of EO",
+            "min": 48,
+            "action_on_breach": "hold_and_test",
+            "test_method": "GC-MS steam distillation",
+            "source": "Kubra & Rao 2012 — standard A. galanga 48-62% 1,8-cineole"
+          },
+          {
+            "name": "mold_visual",
+            "unit": "boolean",
+            "max": 0,
+            "action_on_breach": "reject",
+            "test_method": "Visual inspection",
+            "source": "TCCK QC standard"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": [
+            "Thai domestic rhizome farms",
+            "ตลาดไท grade A"
+          ],
+          "provenance_spec": "ข่าแก่ Thai domestic — ระบุ maturity (แก่ อายุ ≥ 8 เดือน)",
+          "reject_on": [
+            "Young (อ่อน) rhizome — aroma too mild for paste",
+            "Mold on cut surface",
+            "Soft/waterlogged texture"
+          ],
+          "hold_on": [
+            "Weak camphor-cineole aroma — test EO content"
+          ],
+          "lot_documentation": [
+            "Country of origin",
+            "Maturity certificate",
+            "Pesticide COA"
+          ],
+          "receiving_temp_c": {
+            "min": 4,
+            "max": 20
+          },
+          "shelf_life_on_receipt_days": 14
+        }
+      }
+    }
+  ]
+}

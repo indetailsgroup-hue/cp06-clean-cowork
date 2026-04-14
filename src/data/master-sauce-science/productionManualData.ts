@@ -51,6 +51,8 @@ export interface SousVideMatrixRow {
   duration: string;
   mechanism: string;
   internalTemp: string;
+  /** Two-step protocol description (BATCH-34: Hasani et al. 2022) */
+  protocol?: string;
 }
 
 export interface BranchComponentSlot {
@@ -139,6 +141,7 @@ export const PRODUCTION_SOUS_VIDE_MATRIX: SousVideMatrixRow[] = [
     duration: '30 นาที',
     mechanism: 'Myosin set + Residue heat control สำหรับ crustacean protein',
     internalTemp: '63°C',
+    protocol: 'Single-step',
   },
   {
     protein: 'ปลากะพง (Fillet)',
@@ -146,20 +149,31 @@ export const PRODUCTION_SOUS_VIDE_MATRIX: SousVideMatrixRow[] = [
     duration: '45 นาที',
     mechanism: 'Myosin denaturation แบบอ่อนเพื่อล็อกเนื้อปลาให้ฉ่ำแต่ผ่าน HACCP',
     internalTemp: '63°C',
+    protocol: 'Single-step',
   },
   {
     protein: 'อกไก่',
-    temp: '74.0°C',
-    duration: '90 นาที',
-    mechanism: 'Myosin + Actin set สมบูรณ์เพื่อให้แกนผ่าน 74°C โดยไม่สูญเสียน้ำเกินจำเป็น',
-    internalTemp: '74°C',
+    temp: '50°C → 74°C',
+    duration: '60 + 60 นาที (รวม 120 นาที)',
+    mechanism: 'Step 1: Desmin degradation 50°C/60min (เนื้อนุ่ม) → Step 2: Pasteurisation 74°C/60min (Salmonella 7D). Two-step ให้เนื้อนุ่มกว่า one-step (Hasani et al. 2022, BATCH-34)',
+    internalTemp: '74°C (Step 2)',
+    protocol: 'Two-step (BATCH-34)',
   },
   {
     protein: 'หมูสันคอ',
-    temp: '71.0°C',
-    duration: '120 นาที',
-    mechanism: 'Collagen softening + pathogen lethality สำหรับ pork line',
-    internalTemp: '71°C',
+    temp: '50°C → 71°C',
+    duration: '60 + 90 นาที (รวม 150 นาที)',
+    mechanism: 'Step 1: Desmin degradation 50°C/60min → Step 2: Collagen softening + lethality 71°C/90min. C. perfringens validated safe equivalent to one-step (Hasani et al. 2022, BATCH-34)',
+    internalTemp: '71°C (Step 2)',
+    protocol: 'Two-step (BATCH-34)',
+  },
+  {
+    protein: 'เนื้อวัวน่อง',
+    temp: '63.0°C',
+    duration: '12–24 ชั่วโมง',
+    mechanism: 'Collagen → Gelatin conversion (low & slow). Proteolysis เต็มที่ — single step เพียงพอเพราะเวลานานพอ',
+    internalTemp: '63°C',
+    protocol: 'Single-step (low & slow)',
   },
 ];
 

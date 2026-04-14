@@ -1,0 +1,435 @@
+{
+  "schema_version": "1.0",
+  "family_id": "CHILI",
+  "family_name_th": "พริก",
+  "family_name_en": "Thai Chili Family",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Cervantes-Hernández et al. 2019 (Metabolites) — capsaicinoid distribution",
+    "Zamljen et al. 2021 (Plants) — cultivar metabolomics HPLC/MS+PCA",
+    "Materska & Perucka 2005 (J. Agric. Food Chem.) — capsaicinoid analysis",
+    "Topuz & Ozdemir 2007 (LWT) — drying effects on capsaicinoids",
+    "BATCH-34 TCCK Research Session 2026-04-13"
+  ],
+  "nodes": [
+
+    {
+      "node_id": "CHILI",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Chili / Pepper",
+      "thai_name": "พริก",
+      "synonyms": ["prik", "chili", "chilli pepper", "Capsicum spp."],
+      "species": "Capsicum spp.",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "clear",
+      "evidence_count": 12,
+      "source_domains": ["food_chemistry", "sensory_science", "agricultural_research", "postharvest_science"],
+      "taxonomy_type": "Solanaceae genus Capsicum",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "Genus Capsicum in the Solanaceae family. In Thai culinary systems, chilies supply variable combinations of heat, color, aroma lift, and paste body. Multiple domesticated species and market groups are used in Thailand, but market names do not always map cleanly to one fixed taxonomic identity.",
+        "why_matters": "พริกเป็น ingredient family ที่เป็นฐานของระบบแกง น้ำพริก ซอส และ stir-fry ไทยจำนวนมาก การ treat พริกเป็นวัตถุดิบตัวเดียวแบบไม่แยกกลุ่มตลาด ระดับความสุก และ form การแปรรูป จะทำให้เกิด formulation inconsistency, sensory drift, และการคุมซ้ำใน central kitchen ที่อ่อนลง",
+        "subdivision_logic": "แยกเป็น (1) market groups หรือ named market types ระดับใช้งานครัว, (2) regional or cultivar-associated nodes ที่ใช้เมื่อมี identity เฉพาะพอ, (3) maturity-driven subtypes เมื่อสีและความสุกเปลี่ยนบทบาททาง sensory, และ (4) processing forms สำหรับ dried, powdered, or other process-relevant states",
+        "key_variation_axes": [
+          "market group vs named market type vs regional line",
+          "species-typical assignment vs material-specific validation",
+          "maturity stage - green vs red-ripe",
+          "heat intensity and capsaicinoid distribution",
+          "color chemistry - chlorophyll vs capsanthin/capsorubin",
+          "processing form - fresh, dried, powdered, rehydrated",
+          "lot variance from cultivar mix, growing area, and postharvest handling"
+        ]
+      }
+    },
+
+    {
+      "node_id": "CHILI-CHEEFA",
+      "parent_id": "CHILI",
+      "node_level": 2,
+      "node_status": "provisional",
+      "canonical_name": "พริกชี้ฟ้า",
+      "thai_name": "พริกชี้ฟ้า",
+      "synonyms": ["spur chili", "prik chee fa", "large Thai chili"],
+      "species": "Capsicum annuum (group-level typical assignment; supplier/cultivar validation may vary)",
+      "classification_type": "market",
+      "ambiguity_status": "semi-ambiguous",
+      "evidence_count": 7,
+      "source_domains": ["food_chemistry", "agricultural_research", "sensory_science"],
+      "taxonomy_type": "elongated market group rather than a single fixed cultivar",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "color_source", "evidence": "evidence-based", "notes": "Ripe red forms are commonly used for carotenoid-driven color contribution" },
+        { "role": "heat_source", "evidence": "evidence-based", "notes": "Acts as a moderate-to-high heat carrier at group level, but SHU should not be locked without subtype or lot validation" },
+        { "role": "aroma_source", "evidence": "evidence-based", "notes": "Provides moderate green-fruity chili aroma rather than the sharpest bird's eye style heat" },
+        { "role": "curry_paste_body", "evidence": "evidence-based", "notes": "Larger fruit mass supports paste yield and color load" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.72,
+        "umami": 0.0,
+        "sweetness": 0.14,
+        "saltiness": 0.0,
+        "sourness": 0.04,
+        "bitterness": 0.06,
+        "heat": 0.48,
+        "aroma_strength": 0.58,
+        "pungency": 0.5,
+        "astringency": 0.05,
+        "herbal_freshness": 0.34,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.85,
+        "confidence": "medium",
+        "notes": "Use subtype- or sample-specific SHU when available. Group-level identity is stronger for color/body than for exact heat lock."
+      },
+      "aroma_architecture": {
+        "top_note": "Green chili volatiles with light pyrazine-like freshness",
+        "middle_note": "Moderate fruity-terpenoid chili body",
+        "base_note": "Carotenoid-rich red forms support color and oil-phase carry more than deep lingering aroma",
+        "dominant_layer": "middle",
+        "role_in_thai_system": "Widely used when kitchens need color plus a balanced chili backbone rather than the most aggressive heat source",
+        "aroma_function": "body",
+        "key_volatile_compounds": ["Pyrazine-like green volatiles", "Caryophyllene", "Capsanthin-related carotenoid fraction"],
+        "notes": "Specific volatile profile depends strongly on maturity stage and postharvest handling"
+      },
+      "processing_behavior": {
+        "heat_response": "Fresh forms give greener aroma; dried and ripe-red forms shift toward stronger color and more stable batching behavior",
+        "volatility": "medium",
+        "water_solubility": "low",
+        "oil_behavior": "Ripe red carotenoid fraction extracts well into oil and coconut fat",
+        "maillard_participation": false,
+        "enzymatic_release": "Mechanical cutting and grinding increase dispersion but also accelerate oxidation in wet systems",
+        "oxidation_sensitivity": "medium",
+        "degradation_risks": [
+          "Mixed cultivar lots create heat drift",
+          "Extended soaking or holding can dull color",
+          "Light exposure reduces red pigment stability in dried material"
+        ],
+        "bitterness_risks": [
+          "Over-roasting dried material",
+          "Immature green lots used in place of ripe red lots"
+        ],
+        "color_changes": "Green forms favor chlorophyll; ripe red and dried forms favor carotenoid expression",
+        "texture_changes": "Fresh fruit trims and collapses easily in wet paste; dried form needs rehydration for smooth paste extraction",
+        "drying_behavior": "Drying improves storage stability and generally improves color standardization for red curry workflows",
+        "rehydration_behavior": "Short soak restores pliability; over-soaking can flatten color and aromatic lift",
+        "coconut_milk_compatibility": "Good for red curry and coconut-rich paste systems",
+        "frying_roasting_simmering": "Brief frying blooms color and aroma; extended high heat can reduce color quality"
+      },
+      "usage_constraints": {
+        "recommended_range": "2,500-4,500g per 10kg batch depending on fresh vs dried workflow",
+        "practical_thai_range": "25-45% of chili mass in red curry style systems [inferred]",
+        "overuse_effects": [
+          "Color dominates while aroma stays only moderate",
+          "Can flatten a formula if used as the only chili when sharper top-note heat is required"
+        ],
+        "sensory_overload_risks": [
+          "Mixed-lot heat drift if supplier sends multiple subtypes under one market name"
+        ],
+        "bitterness_risks": [
+          "Over-roasted dried material",
+          "Oxidized soaked chili"
+        ],
+        "instability_risks": [
+          "Fresh lots vary strongly by maturity",
+          "Dried lots lose color if stored in heat and light"
+        ],
+        "safety_concerns": ["Moisture control and mold screening matter in dried workflows"],
+        "allergen_concerns": ["Capsaicin sensitivity - non-allergic irritation response"],
+        "storage_limits": "Fresh: about 1-2 weeks chilled. Dried: up to 12 months if sealed and dry",
+        "lot_variability_notes": "Do not lock SHU at market-group level. Request subtype or supplier standard where repeatability matters.",
+        "evidence": "inferred"
+      },
+      "thai_system_fit": [
+        { "system": "แกงส้มกลาง", "fit_level": "high", "role": "Common red-color backbone with moderate heat", "pairing_notes": "Often paired with a sharper hot chili when more aggressive heat is needed" },
+        { "system": "แกงกะหรี่ไทย", "fit_level": "high", "role": "Color-supporting primary chili", "pairing_notes": "Useful where red-orange color matters as much as heat" },
+        { "system": "พะแนง", "fit_level": "high", "role": "Color and body support rather than sole heat driver", "pairing_notes": "Blend with smaller hotter chili groups for sharper finish" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "high",
+        "best_form_for_scale": "Dried red form when color repeatability matters; fresh when green-fruity note is required",
+        "prep_difficulty": "low",
+        "process_losses": "0% dried basis or 10-15% trimming if fresh",
+        "aroma_stability": "medium",
+        "storage_stability": "high",
+        "batching_suitability": "excellent",
+        "chilled_frozen_suitability": "Fresh holds chilled better than frozen for color-sensitive work; dried is best for scale",
+        "qc_checkpoints": [
+          "Record whether lot is fresh green, fresh red, or dried red",
+          "Do not assume one fixed SHU band for all suppliers",
+          "Color and moisture checks remain more reliable than name-only classification"
+        ],
+        "key_failure_modes": [
+          "Supplier sends mixed cultivars under one market label",
+          "Soaking dried lots too long dulls color",
+          "Teams over-trust the name and under-validate the lot"
+        ]
+      }
+    },
+
+    {
+      "node_id": "CHILI-CHEEFA-RED",
+      "parent_id": "CHILI-CHEEFA",
+      "node_level": 3,
+      "node_status": "confirmed",
+      "canonical_name": "ripe red chee fa chili",
+      "thai_name": "พริกชี้ฟ้าแดง",
+      "synonyms": ["red spur chili", "ripe chee fa"],
+      "species": "Capsicum annuum (group-typical assignment)",
+      "classification_type": "agricultural",
+      "ambiguity_status": "clear",
+      "evidence_count": 5,
+      "source_domains": ["food_chemistry", "postharvest_science", "culinary_science"],
+      "taxonomy_type": "ripe red maturity subtype within the chee fa market group",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "medium",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "color_source", "evidence": "evidence-based", "notes": "Red maturity shifts the node toward carotenoid-supported color delivery" },
+        { "role": "balanced_heat_source", "evidence": "evidence-based", "notes": "Keeps moderate chee fa heat while moving away from the green-fruity profile" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.72,
+        "umami": 0.01,
+        "sweetness": 0.14,
+        "saltiness": 0.0,
+        "sourness": 0.04,
+        "bitterness": 0.05,
+        "heat": 0.5,
+        "aroma_strength": 0.56,
+        "pungency": 0.52,
+        "astringency": 0.04,
+        "herbal_freshness": 0.24,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.86,
+        "confidence": "medium",
+        "notes": "Best treated as the red-ripened branch that feeds fresh red and dried red chee fa workflows."
+      },
+      "thai_system_fit": [
+        { "system": "แกงแดง / แกงคั่ว", "fit_level": "high", "role": "Primary red chee fa maturity branch for curry and paste work", "pairing_notes": "Branch further into fresh and dried child forms for procurement control" },
+        { "system": "ผัดพริก", "fit_level": "high", "role": "Useful sliced or pounded when red color matters", "pairing_notes": "Fresh form carries more top note than dried" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "medium",
+        "best_form_for_scale": "Use child fresh or dried nodes rather than buying against the L3 name alone",
+        "prep_difficulty": "low",
+        "process_losses": "Low in fresh whole workflow; near zero in dry-basis workflow",
+        "aroma_stability": "medium",
+        "storage_stability": "medium",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "Fresh chilled short-term or dry downstream forms for scale",
+        "qc_checkpoints": [
+          "Track maturity as red-ripe rather than mixed chee fa lots",
+          "Separate fresh red and dried red inventory"
+        ],
+        "key_failure_modes": [
+          "Mixed green-red lots blur color and heat behavior",
+          "Teams jump directly from chee fa group to dry powder without a maturity checkpoint"
+        ]
+      }
+    },
+
+    {
+      "node_id": "CHILI-CHEEFA-GREEN",
+      "parent_id": "CHILI-CHEEFA",
+      "node_level": 3,
+      "node_status": "confirmed",
+      "canonical_name": "green chee fa chili",
+      "thai_name": "พริกชี้ฟ้าเขียว",
+      "synonyms": ["green spur chili", "immature chee fa"],
+      "species": "Capsicum annuum (group-typical assignment)",
+      "classification_type": "agricultural",
+      "ambiguity_status": "clear",
+      "evidence_count": 4,
+      "source_domains": ["food_chemistry", "postharvest_science", "culinary_science"],
+      "taxonomy_type": "green maturity subtype within the chee fa market group",
+      "thai_culinary_priority": "medium",
+      "commercial_importance": "medium",
+      "research_depth": "medium",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "green_aroma_source", "evidence": "evidence-based", "notes": "More vegetal and less color-loaded than ripe red chee fa" },
+        { "role": "moderate_heat_source", "evidence": "inferred", "notes": "Useful where kitchens want broader fruit size with greener aroma profile" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.62,
+        "umami": 0.0,
+        "sweetness": 0.1,
+        "saltiness": 0.0,
+        "sourness": 0.04,
+        "bitterness": 0.05,
+        "heat": 0.42,
+        "aroma_strength": 0.62,
+        "pungency": 0.44,
+        "astringency": 0.04,
+        "herbal_freshness": 0.72,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.34,
+        "confidence": "medium",
+        "notes": "Green chee fa is greener, less pigment-driven, and should not be collapsed into dried red chee fa workflows."
+      },
+      "thai_system_fit": [
+        { "system": "แกงเขียวหวาน", "fit_level": "medium", "role": "Supplementary green chili body with less sharpness than small hot chilies", "pairing_notes": "Usually blended rather than used as sole green chili" },
+        { "system": "ผัดพริกสด", "fit_level": "high", "role": "Fresh sliced green chili with broader visual presence", "pairing_notes": "Best as fresh child form" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "medium",
+        "best_form_for_scale": "Fresh green child form for short chilled workflows",
+        "prep_difficulty": "low",
+        "process_losses": "Low",
+        "aroma_stability": "low",
+        "storage_stability": "low",
+        "batching_suitability": "fair",
+        "chilled_frozen_suitability": "Chilled only; freezing damages fresh green texture and aroma",
+        "qc_checkpoints": [
+          "Keep green lots separate from red-ripe chee fa",
+          "Check firmness and chlorophyll retention"
+        ],
+        "key_failure_modes": [
+          "Mixed maturity lots reduce repeatability",
+          "Teams expect dried-red performance from fresh green material"
+        ]
+      }
+    },
+
+    {
+      "node_id": "CHILI-KEENOU",
+      "parent_id": "CHILI",
+      "node_level": 2,
+      "node_status": "provisional",
+      "canonical_name": "พริกขี้หนู",
+      "thai_name": "พริกขี้หนู",
+      "synonyms": ["bird's eye chili", "small hot chili", "Thai hot chili"],
+      "species": "Commonly associated with Capsicum frutescens-type materials; material-level confirmation recommended",
+      "classification_type": "market",
+      "ambiguity_status": "semi-ambiguous",
+      "evidence_count": 6,
+      "source_domains": ["food_chemistry", "sensory_science", "agricultural_research"],
+      "taxonomy_type": "small-fruited hot market umbrella rather than one fixed taxonomic identity",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "heat_source", "evidence": "evidence-based", "notes": "Primary high-intensity heat market umbrella in Thai kitchens" },
+        { "role": "aroma_source", "evidence": "evidence-based", "notes": "Fresh lots can provide sharp green-fruity lift in addition to heat" },
+        { "role": "finishing_spike", "evidence": "inferred", "notes": "Useful where fast, sharp heat is preferred over deep red body" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.88,
+        "umami": 0.0,
+        "sweetness": 0.08,
+        "saltiness": 0.0,
+        "sourness": 0.04,
+        "bitterness": 0.05,
+        "heat": 0.9,
+        "aroma_strength": 0.7,
+        "pungency": 0.92,
+        "astringency": 0.04,
+        "herbal_freshness": 0.5,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.45,
+        "confidence": "medium",
+        "notes": "High-intensity umbrella group; exact heat depends on named type, maturity, and lot. Do not merge with Jinda automatically."
+      },
+      "aroma_architecture": {
+        "top_note": "Immediate sharp green-hot chili flash",
+        "middle_note": "Compact fruity chili body",
+        "base_note": "Long trigeminal persistence rather than large color-driven base",
+        "dominant_layer": "top",
+        "role_in_thai_system": "Used when kitchens need aggressive direct heat and a smaller-fruited high-impact profile",
+        "aroma_function": "first_hit",
+        "key_volatile_compounds": ["Capsaicinoid-rich pungency fraction", "Green chili volatile fraction"],
+        "notes": "Material sold as prik khi nu may overlap with multiple named market types"
+      },
+      "processing_behavior": {
+        "heat_response": "Heat remains strong across fresh and dried workflows, but green aromatic lift drops with drying and long cooking",
+        "volatility": "medium",
+        "water_solubility": "low",
+        "oil_behavior": "Capsaicinoids disperse well in oil-rich pastes and stir-fry sauces",
+        "maillard_participation": false,
+        "enzymatic_release": "Mechanical cutting or pounding quickly increases apparent heat release",
+        "oxidation_sensitivity": "medium",
+        "degradation_risks": [
+          "Chlorophyll loss in green fresh applications",
+          "Name-only purchasing causes heat inconsistency",
+          "Fresh lots spoil quickly once trimmed"
+        ],
+        "bitterness_risks": [
+          "Over-char in frying or roasting workflows",
+          "Use of immature or poor-quality dried lots"
+        ],
+        "color_changes": "Green to dull olive in fresh green workflows; red-ripe forms show less color mass than larger red chilies",
+        "texture_changes": "Small fruit size supports fast blending but also fast moisture loss",
+        "drying_behavior": "Drying concentrates heat relative to weight and improves batching stability",
+        "rehydration_behavior": "Rehydration softens tissue but does not fully restore fresh green top note",
+        "coconut_milk_compatibility": "Good when sharp heat is needed to cut rich fat",
+        "frying_roasting_simmering": "Brief frying blooms pungency; long cooking retains heat but drops fresh identity"
+      },
+      "usage_constraints": {
+        "recommended_range": "150-900g per 10kg batch depending on system and whether it is primary or secondary heat",
+        "practical_thai_range": "1.5-9% of formula depending on heat target [inferred]",
+        "overuse_effects": [
+          "One-dimensional sharp heat",
+          "Suppresses more complex herb and spice top notes"
+        ],
+        "sensory_overload_risks": [
+          "Heat drift is severe when different small-fruited types are merged under one label"
+        ],
+        "bitterness_risks": [
+          "Over-charred or oxidized dried lots"
+        ],
+        "instability_risks": [
+          "Fresh trimmed fruit loses quality quickly",
+          "Supplier naming overlap with Jinda or garden bird's eye creates procurement noise"
+        ],
+        "safety_concerns": ["Capsaicin irritation for handlers and consumers at high use rates"],
+        "allergen_concerns": ["Capsaicin sensitivity - non-allergic irritation response"],
+        "storage_limits": "Fresh: 3-5 days chilled for premium quality. Dried: several months if dry and sealed",
+        "lot_variability_notes": "Always ask whether the lot is broad market bird's eye, garden bird's eye, Jinda-adjacent, or another named subtype.",
+        "evidence": "inferred"
+      },
+      "thai_system_fit": [
+        { "system": "แกงเขียวหวาน", "fit_level": "high", "role": "Sharp heat support in green fresh workflows", "pairing_notes": "Best when lot identity is validated and temperature control is tight" },
+        { "system": "แกงส้มใต้", "fit_level": "high", "role": "Direct high-intensity heat driver", "pairing_notes": "Often benefits from naming the exact subtype instead of using umbrella-level purchasing" },
+        { "system": "น้ำจิ้ม / น้ำพริก", "fit_level": "high", "role": "Direct finishing heat and fast bite", "pairing_notes": "Fresh use preferred for the sharpest effect" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "high",
+        "lot_variability": "high",
+        "best_form_for_scale": "Validated named subtype rather than umbrella-level purchasing",
+        "prep_difficulty": "medium",
+        "process_losses": "Low trimming loss but high variance risk",
+        "aroma_stability": "medium",
+        "storage_stability": "low",
+        "batching_suitability": "fair",
+        "chilled_frozen_suitability": "Fresh only for short chilled use if green aromatic character matters; dried for more stable batching",
+        "qc_checkpoints": [
+          "Validate the named market type on PO",
+          "Do not merge prik khi nu and Jinda blindly in cost or sensory models",
+          "Measure heat performance at lot level when repeatability matters"
+        ],
+        "key_failure_modes": [
+          "Procurement conflates bird's eye umbrella with named market types",
+          "Green applications lose color and freshness under warm prep conditions",
+          "Heat shock in finished product if subtype changes mid-supply"
+        ]
+      }
+    }
+  ]
+}

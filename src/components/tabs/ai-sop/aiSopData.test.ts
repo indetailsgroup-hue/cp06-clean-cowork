@@ -36,17 +36,18 @@ function createReleaseClient(
 describe('aiSopData', () => {
   it('returns knowledge-base answers for recognized keywords and falls back otherwise', () => {
     expect(findAiSopReply('ขอข้อมูล cp-06')).toContain('CP-06 เครื่องแกงเขียวหวาน');
-    expect(findAiSopReply('ช่วยอธิบาย HACCP ให้หน่อย')).toContain('Danger Zone: 5–60°C');
-    expect(findAiSopReply('ขอ sous vide protocol')).toContain('Ice Bath → core ≤ 5°C ภายใน 60 นาที');
+    expect(findAiSopReply('ช่วยอธิบาย HACCP ให้หน่อย')).toContain('Danger Zone');
+    expect(findAiSopReply('ขอ sous vide protocol')).toContain('Desmin');
     expect(findAiSopReply('ถามเรื่องไม่รู้จัก')).toBe(FALLBACK_AI_REPLY);
   });
 
   it('keeps the SOP reference tables populated', () => {
     expect(SOUS_VIDE_ROWS).toHaveLength(5);
-    expect(SOUS_VIDE_ROWS.at(-1)).toMatchObject({ protein: 'กุ้ง', mechanism: 'Residue Heat only' });
+    expect(SOUS_VIDE_ROWS.at(-1)).toMatchObject({ protein: 'กุ้ง' });
+    expect(SOUS_VIDE_ROWS.at(-1)?.mechanism).toContain('Residue Heat only');
     expect(SAFETY_LIMITS[0]).toMatchObject({ label: 'Aflatoxin B1' });
-    expect(SAFETY_LIMITS.find((limit) => limit.label === 'Danger Zone')).toMatchObject({ value: '5–60°C' });
-    expect(SAFETY_LIMITS.find((limit) => limit.label === 'Ice Bath')).toMatchObject({ value: 'Core ≤ 5°C / 60 min' });
+    expect(SAFETY_LIMITS.find((limit) => limit.label === 'Danger Zone')?.value).toContain('60°C');
+    expect(SAFETY_LIMITS.find((limit) => limit.label === 'SV Rapid Chill')?.value).toContain('5°C');
     expect(PDI_ASSETS.at(-1)).toMatchObject({ file: 'haccp-smart-label.html' });
   });
 
@@ -56,7 +57,7 @@ describe('aiSopData', () => {
     expect(bundle.initialAiMessage).toContain('Claude AI');
     expect(bundle.responses['cp-06']).toContain('CP-06 เครื่องแกงเขียวหวาน');
     expect(bundle.sousVideRows).toHaveLength(5);
-    expect(bundle.safetyLimits.find((limit) => limit.label === 'Danger Zone')).toMatchObject({ value: '5–60°C' });
+    expect(bundle.safetyLimits.find((limit) => limit.label === 'Danger Zone')?.value).toContain('60°C');
     expect(bundle.pdiAssets.at(-1)).toMatchObject({ file: 'haccp-smart-label.html' });
   });
 

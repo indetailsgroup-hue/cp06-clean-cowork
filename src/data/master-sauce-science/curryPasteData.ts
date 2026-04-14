@@ -16,14 +16,14 @@ export const CP_DATABASE: Record<string, CurryPaste> = {
       {name:'พริกชี้ฟ้าแห้ง (แช่น้ำ 15 นาที)',note:'Base',weight_g:3500,yield_loss_pct:0,active_compound:'Capsanthin, Capsaicin',function:'สีแดงส้มและโครงสร้างเผ็ด',shu_range:'30000–70000'},
       {name:'หอมแดงไทย',note:'Base',weight_g:2500,yield_loss_pct:10,active_compound:'Quercetin',function:'ความหวานธรรมชาติและ Body'},
       {name:'กระเทียมไทย',note:'Base',weight_g:1500,yield_loss_pct:8,active_compound:'Allicin',function:'รสเข้มและต้านจุลชีพ'},
-      {name:'กระชาย (ยูดผิว)',note:'Middle',weight_g:1500,yield_loss_pct:15,active_compound:'Pinostrobin, Galangin',function:'ดับคาว TMA จากปลา'},
+      {name:'กระชาย (ยูดผิว)',note:'Middle',weight_g:1500,yield_loss_pct:15,active_compound:'Pinostrobin, Galangin',function:'ดับคาว TMA จากปลา + ต้านจุลชีพ broad-spectrum (2.5 wt% → shelf life ×6, BATCH-34)'},
       {name:'กะปิแท้ (ระนอง/เคย)',note:'Top',weight_g:800,yield_loss_pct:0,active_compound:'Valeric acid, Umami peptides',function:'Umami และกลิ่นเอกลักษณ์'},
       {name:'เกลือสมุทร',note:'Abrasive',weight_g:200,yield_loss_pct:0,active_compound:'NaCl',function:'สกัดน้ำมันหอมระเหย +40%'},
     ],
     pounding_steps:[
       {step:1,time_min:'0–10',action:'โขลกพริกแห้งกับเกลือ',temp_c:null,chem_mechanism:'NaCl = Abrasive → Cell wall → Capsanthin กระจายในน้ำมัน',physical_sign:'เนื้อละเอียด สีแดงเข้ม'},
       {step:2,time_min:'10–20',action:'ใส่หอมแดง กระเทียม',temp_c:null,chem_mechanism:'Allicin + Sulfide → กลิ่นหอมสกัด',physical_sign:'Paste เหนียว สีส้มเข้ม'},
-      {step:3,time_min:'20–27',action:'ใส่กระชาย',temp_c:null,chem_mechanism:'Pinostrobin ดับ TMA (คาวปลา)',physical_sign:'กลิ่นฉุนลดลง'},
+      {step:3,time_min:'20–27',action:'ใส่กระชาย',temp_c:null,chem_mechanism:'Pinostrobin ดับ TMA (คาวปลา) + pinocembrin ยับยั้ง Enterobacteriaceae, L. monocytogenes (BATCH-34)',physical_sign:'กลิ่นฉุนลดลง'},
       {step:4,time_min:'27–30',action:'ใส่กะปิ',temp_c:null,chem_mechanism:'Umami peptides รวมตัว → Flavor Intensity',physical_sign:'Paste เหนียวแน่น กลิ่นหอมรวม'},
     ],
     critical_steps:[

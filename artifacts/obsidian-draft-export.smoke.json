@@ -1,0 +1,184 @@
+{
+  "export_kind": "obsidian_draft_package",
+  "generated_at": "2026-04-11T21:05:15.149Z",
+  "vault_root": "../../../../../AppData/Local/Temp/obsidian-vault-bucket-smoke",
+  "filters": {
+    "family_code": "PF-CP-06",
+    "package_candidate": "2026.04-R1"
+  },
+  "governance": {
+    "export_scope": "draft_only",
+    "package_status_suggestion": "human_edited",
+    "runtime_authority": "forbidden"
+  },
+  "family_codes": [
+    "PF-CP-06"
+  ],
+  "package_candidates": [
+    "2026.04-R1"
+  ],
+  "note_counts": {
+    "total": 3,
+    "by_type": {
+      "atomic_note": 2,
+      "validation_checklist": 1
+    },
+    "by_risk": {
+      "red_zone": 1,
+      "high": 2
+    }
+  },
+  "stale_note_ids": [],
+  "unresolved_links": [],
+  "notes": [
+    {
+      "note_id": "20_ATOMIC_NOTES/AN-cp06-cooling",
+      "title": "CP-06 Cooling Window",
+      "file_path": "20_ATOMIC_NOTES/AN-cp06-cooling.md",
+      "note_type": "atomic_note",
+      "truth_layer": "draft",
+      "review_status": "review_ready",
+      "risk_level": "red_zone",
+      "claim_type": "ccp",
+      "projection_scope": null,
+      "family_code": "PF-CP-06",
+      "package_candidate": "2026.04-R1",
+      "draft_doc_buckets": [],
+      "owner": null,
+      "source_refs": [
+        "LAB-CP06-001"
+      ],
+      "related_repo_docs": [
+        "docs/MASTER_AI_PROMPT_PACKAGE_V1.json"
+      ],
+      "tags": [
+        "cooling",
+        "process",
+        "ccp"
+      ],
+      "review_roles": [
+        "food_science"
+      ],
+      "linked_note_ids": [],
+      "last_verified_at": "2026-04-12",
+      "source_updated_at": null,
+      "menu_code": null,
+      "module_code": null,
+      "is_stale": false,
+      "body": "# CP-06 Cooling Window\n\nCooling claim draft for review."
+    },
+    {
+      "note_id": "20_ATOMIC_NOTES/AN-cp06-label",
+      "title": "CP-06 Dispatch Label Window",
+      "file_path": "20_ATOMIC_NOTES/AN-cp06-label.md",
+      "note_type": "atomic_note",
+      "truth_layer": "draft",
+      "review_status": "review_ready",
+      "risk_level": "high",
+      "claim_type": "shelf_life",
+      "projection_scope": null,
+      "family_code": "PF-CP-06",
+      "package_candidate": "2026.04-R1",
+      "draft_doc_buckets": [
+        "pk03"
+      ],
+      "owner": null,
+      "source_refs": [
+        "QA-CP06-001"
+      ],
+      "related_repo_docs": [
+        "docs/AI_KNOWLEDGE_PACKAGE_BLUEPRINT_TH.md"
+      ],
+      "tags": [
+        "label",
+        "storage",
+        "dispatch"
+      ],
+      "review_roles": [
+        "qa_release"
+      ],
+      "linked_note_ids": [],
+      "last_verified_at": null,
+      "source_updated_at": null,
+      "menu_code": null,
+      "module_code": null,
+      "is_stale": false,
+      "body": "# CP-06 Dispatch Label Window\n\nDispatch label draft body."
+    },
+    {
+      "note_id": "60_VALIDATION_CHECKLISTS/CK-cp06-review",
+      "title": "CP-06 Review Checklist",
+      "file_path": "60_VALIDATION_CHECKLISTS/CK-cp06-review.md",
+      "note_type": "validation_checklist",
+      "truth_layer": "draft",
+      "review_status": "unreviewed",
+      "risk_level": "high",
+      "claim_type": null,
+      "projection_scope": null,
+      "family_code": "PF-CP-06",
+      "package_candidate": "2026.04-R1",
+      "draft_doc_buckets": [],
+      "owner": null,
+      "source_refs": [
+        "INTAKE-CP06-001"
+      ],
+      "related_repo_docs": [
+        "docs/AI_KNOWLEDGE_PACKAGE_BLUEPRINT_TH.md"
+      ],
+      "tags": [
+        "review",
+        "process"
+      ],
+      "review_roles": [
+        "food_science",
+        "operations"
+      ],
+      "linked_note_ids": [],
+      "last_verified_at": null,
+      "source_updated_at": null,
+      "menu_code": null,
+      "module_code": null,
+      "is_stale": false,
+      "body": "# CP-06 Review Checklist\n\n1. Verify evidence set."
+    }
+  ],
+  "scientific_claim_candidates": [
+    {
+      "note_id": "20_ATOMIC_NOTES/AN-cp06-cooling",
+      "title": "CP-06 Cooling Window",
+      "claim_type": "ccp",
+      "risk_level": "red_zone",
+      "source_refs": [
+        "LAB-CP06-001"
+      ],
+      "related_repo_docs": [
+        "docs/MASTER_AI_PROMPT_PACKAGE_V1.json"
+      ]
+    },
+    {
+      "note_id": "20_ATOMIC_NOTES/AN-cp06-label",
+      "title": "CP-06 Dispatch Label Window",
+      "claim_type": "shelf_life",
+      "risk_level": "high",
+      "source_refs": [
+        "QA-CP06-001"
+      ],
+      "related_repo_docs": [
+        "docs/AI_KNOWLEDGE_PACKAGE_BLUEPRINT_TH.md"
+      ]
+    }
+  ],
+  "checklist_candidates": [
+    {
+      "note_id": "60_VALIDATION_CHECKLISTS/CK-cp06-review",
+      "title": "CP-06 Review Checklist",
+      "review_roles": [
+        "food_science",
+        "operations"
+      ],
+      "risk_level": "high"
+    }
+  ],
+  "prompt_assets": [],
+  "warnings": []
+}

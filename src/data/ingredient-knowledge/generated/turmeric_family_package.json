@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0",
+  "family_id": "TURMERIC",
+  "family_name_th": "ขมิ้นชัน",
+  "family_name_en": "Turmeric",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Tayyem et al. 2006 (Nutr. Cancer) — curcumin content in turmeric vs supplements",
+    "Jayaprakasha et al. 2002 (LWT) — curcuminoid analysis by HPLC",
+    "Khuwijitjaru et al. 2014 (J. Oleo Sci.) — Thai turmeric essential oil",
+    "Anand et al. 2008 (Mol. Pharm.) — curcumin bioavailability",
+    "BATCH-34 TCCK Research Session 2026-04-13"
+  ],
+  "nodes": [
+
+    {
+      "node_id": "TURMERIC",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Turmeric",
+      "thai_name": "ขมิ้นชัน",
+      "synonyms": ["turmeric", "ขมิ้น", "haldi", "Curcuma longa", "Indian saffron"],
+      "species": "Curcuma longa L.",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "semi-ambiguous",
+      "evidence_count": 12,
+      "source_domains": ["food_chemistry", "sensory_science", "agricultural_research", "phytochemistry"],
+      "taxonomy_type": "Zingiberaceae, Curcuma longa — distinct from C. zanthorrhiza (temu lawak) and C. domestica (overlap in market naming)",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "ขมิ้นชัน (Curcuma longa) เป็น rhizome ตระกูล Zingiberaceae สีเหลืองทองจากสาร Curcuminoids (Curcumin + Demethoxycurcumin + Bisdemethoxycurcumin) ≥ 3% DW ในขมิ้นชันคุณภาพดี (อายุ ≥ 9 เดือน) — ให้สีเหลือง, anti-inflammatory, antioxidant และกลิ่น earthy-peppery ที่เป็น identity ของ CP-02 แกงส้มใต้/แกงเหลือง",
+        "why_matters": "ขมิ้นชันเป็น identity compound ของ CP-02 (2,000g/10kg) — Curcumin ให้สีเหลืองทอง (CIELab* b* ≥ 40) และ aromatic earthiness ที่ขาดไม่ได้ในสูตรภาคใต้ CCP: ต้องใช้ขมิ้นชันอายุ ≥ 9 เดือน เพราะ Curcumin accumulates progressively with age",
+        "subdivision_logic": "แบ่งตาม: (1) maturity — อ่อน (<6 เดือน, Curcumin ต่ำ) vs แก่ (≥9 เดือน, Curcumin สูงสุด), (2) form — สด vs แห้งป่น vs extract, (3) species — ขมิ้นชัน (C. longa) vs ขมิ้นอ้อย (C. zanthorrhiza, ต่างกัน) vs ขมิ้นขาว (C. zedoaria, ต่างกัน)",
+        "key_variation_axes": [
+          "maturity — อายุ 6 เดือน: Curcumin ~1% DW vs อายุ 9–12 เดือน: Curcumin 3–5% DW",
+          "species — C. longa (culinary, สีเหลืองทอง) vs C. zanthorrhiza (temu lawak, ต่าง) vs C. zedoaria (ขมิ้นขาว, ต่างมาก)",
+          "processing form — สด (highest aromatic, moderate Curcumin) vs แห้ง (highest Curcumin concentration) vs ผง",
+          "lot provenance — Indian varieties: Curcumin 3-5%, Thai varieties: 2-4%"
+        ]
+      }
+    },
+
+    {
+      "node_id": "TURMERIC-MATURE-FRESH",
+      "parent_id": "TURMERIC",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "ขมิ้นชันสดอายุ ≥ 9 เดือน",
+      "thai_name": "ขมิ้นชันสด",
+      "synonyms": ["fresh turmeric", "ขมิ้นสด", "ขมิ้นสด ≥ 9 เดือน"],
+      "species": "Curcuma longa L.",
+      "classification_type": "agricultural",
+      "ambiguity_status": "clear",
+      "evidence_count": 10,
+      "source_domains": ["food_chemistry", "phytochemistry", "sensory_science", "agricultural_research"],
+      "taxonomy_type": "Mature fresh rhizome — standard TCCK culinary grade",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "color_source", "evidence": "evidence-based", "notes": "Curcumin (CIELab* b* ≥ 40) = golden-yellow identity of CP-02", "source_ref": "Jayaprakasha et al. 2002 (LWT)" },
+        { "role": "middle_note", "evidence": "evidence-based", "notes": "ar-Turmerone + β-turmerone give earthy-peppery Middle Note" },
+        { "role": "antioxidant_source", "evidence": "evidence-based", "notes": "Curcumin DPPH IC50 ~11 µM — strong antioxidant" },
+        { "role": "antimicrobial_support", "evidence": "evidence-based", "notes": "Curcumin MIC vs S. aureus ~50 µg/mL" },
+        { "role": "flavor_bridge", "evidence": "inferred", "notes": "Bridges chili heat (Base) to shrimp paste umami (Top) in CP-02" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.75,
+        "umami": 0.0,
+        "sweetness": 0.05,
+        "saltiness": 0.0,
+        "sourness": 0.0,
+        "bitterness": 0.2,
+        "heat": 0.05,
+        "aroma_strength": 0.7,
+        "pungency": 0.2,
+        "astringency": 0.1,
+        "herbal_freshness": 0.3,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.95,
+        "confidence": "high",
+        "notes": "Color impact 0.95 = highest in TCCK system. CIELab* b* value is primary QC metric. Bitterness 0.20 if over-mature or low-quality lot."
+      },
+      "aroma_architecture": {
+        "top_note": "ar-Turmerone — initial peppery-earthy flash",
+        "middle_note": "β-Turmerone + β-Sesquiphellandrene — spicy-earthy warm body, identity of ภาคใต้ curry",
+        "base_note": "Curcumin residual — no direct aroma, gives slight earthy-musty backdrop",
+        "dominant_layer": "middle",
+        "role_in_thai_system": "Color identity + earthy Middle Note of CP-02 แกงเหลือง/ภาคใต้",
+        "aroma_function": "backbone",
+        "key_volatile_compounds": ["ar-Turmerone", "β-Turmerone", "β-Sesquiphellandrene", "Curcumin (non-volatile but color-active)", "Zingiberene"]
+      },
+      "processing_behavior": {
+        "heat_response": "Curcumin stable ≤180°C. ar-Turmerone bp ~216°C — moderate volatility in simmering. Color (Curcumin) survives normal cooking.",
+        "volatility": "medium",
+        "water_solubility": "low",
+        "oil_behavior": "Curcumin lipophilic (Log P ~3.3) — extracts into gati fat phase, giving golden color. Turmerones also lipophilic.",
+        "maillard_participation": false,
+        "enzymatic_release": "Cell disruption releases both EO (turmerones) and curcuminoids from rhizome cells",
+        "oxidation_sensitivity": "high",
+        "degradation_risks": [
+          "Curcumin degrades in alkaline pH (>7) — avoid baking soda/alkaline water",
+          "UV light degrades Curcumin rapidly — store in dark",
+          "Prolonged high heat (>180°C) decomposes Curcumin → color loss"
+        ],
+        "bitterness_risks": [
+          "Immature rhizome (<6 months): low Curcumin, high bitter terpenoid fraction",
+          "Over-use (>3,000g/10kg) → bitter medicinal note"
+        ],
+        "color_changes": "Curcumin stable yellow-orange (CIELab* b* 40–60). Alkaline pH → red-orange shift. UV → bleaching.",
+        "texture_changes": "Fibrous rhizome — requires pounding/grinding for even distribution",
+        "drying_behavior": "Drying 50°C: ~15% EO loss. Curcumin concentrates 3–4× vs fresh. Dried powder: standard for food industry",
+        "rehydration_behavior": "Dried powder: Curcumin disperses in oil — mix with warm oil for best color extraction",
+        "coconut_milk_compatibility": "Excellent — Curcumin fully extracted into gati fat, giving signature golden color",
+        "frying_roasting_simmering": "Frying in oil (130°C): Curcumin dissolved → brilliant golden color. Boiling in water alone: limited extraction without fat."
+      },
+      "chemical_composition": {
+        "water_pct": 78,
+        "carbohydrate_pct": 14,
+        "protein_pct": 2.5,
+        "fat_pct": 1.0,
+        "fiber_pct": 3,
+        "ash_pct": 1.2,
+        "key_compounds": [
+          { "compound": "Curcumin (diferuloylmethane)", "value": "2–5% DW (mature fresh, ≥9 months)", "significance": "Primary color compound (CIELab* b*), antioxidant, anti-inflammatory", "evidence": "evidence-based", "source_ref": "Tayyem et al. 2006 (Nutr. Cancer)" },
+          { "compound": "Demethoxycurcumin", "value": "~10–20% of total curcuminoids", "significance": "Curcumin analog, similar bioactivity", "evidence": "evidence-based" },
+          { "compound": "Bisdemethoxycurcumin", "value": "~5–10% of total curcuminoids", "significance": "Curcumin analog, weakest color", "evidence": "evidence-based" },
+          { "compound": "ar-Turmerone + β-Turmerone", "value": "50–65% of essential oil", "significance": "Identity aroma — earthy-peppery Middle Note", "evidence": "evidence-based" },
+          { "compound": "β-Sesquiphellandrene", "value": "~15% of EO", "significance": "Woody-spicy backdrop", "evidence": "evidence-based" }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "1,500–2,500g per 10kg batch (TCCK CP-02 standard: 2,000g สด อายุ ≥ 9 เดือน)",
+        "practical_thai_range": "15–25% of paste weight for southern Thai curry [inferred]",
+        "overuse_effects": ["Bitter medicinal note >3,000g/10kg", "Yellow staining of equipment (Curcumin persistent dye)"],
+        "sensory_overload_risks": ["Turmeric dominance masks capsaicin heat and shrimp paste umami"],
+        "bitterness_risks": ["Immature rhizome (<6 months)", "Dried powder in excess — Curcumin concentrated"],
+        "instability_risks": ["Curcumin oxidises in alkaline conditions", "UV exposure bleaches color"],
+        "safety_concerns": ["None at culinary doses — GRAS"],
+        "allergen_concerns": ["Zingiberaceae family — rare sensitivity"],
+        "storage_limits": "สด ≥9 เดือน: 1 สัปดาห์ chilled. หลังปอกเปลือก: ใช้ทันที. Dried: 6–12 เดือน sealed dark",
+        "lot_variability_notes": "Curcumin content varies 2–3× between lots and by age. Specify 'อายุ ≥ 9 เดือน' and request CIELab* b* ≥ 40 from supplier.",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "5–15s — earthy-peppery note, delayed vs chili",
+        "peak": "15–30s",
+        "finish": "1–2 minutes",
+        "lingering_effects": "Mild earthy aftertaste",
+        "aftertaste": "Slightly bitter-earthy, pleasant at correct dose",
+        "trigeminal_persistence": "none",
+        "aroma_persistence": "medium"
+      },
+      "thai_system_fit": [
+        { "system": "แกงส้มใต้", "fit_level": "essential", "role": "Color identity + Middle Note — 2,000g/10kg CP-02, ปอกเปลือก, ระบุ อายุ ≥ 9 เดือน", "pairing_notes": "ใส่ step 2 ของการโขลก หลังพริก ก่อนกะเทียม" },
+        { "system": "ต้ม", "fit_level": "high", "role": "ขมิ้นชันสด slice — ต้มข่า/ต้มกะทิบางสูตร", "pairing_notes": "ให้สีเหลืองสวยและกลิ่นอ่อน" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "high",
+        "best_form_for_scale": "ขมิ้นชันสดอายุ ≥ 9 เดือน — ระบุ maturity + CIELab* b* spec ใน PO",
+        "prep_difficulty": "medium",
+        "process_losses": "10–12% peel",
+        "aroma_stability": "medium",
+        "storage_stability": "low",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "สด: 5–7 วัน chilled. แช่แข็ง: 2–3 เดือน (Curcumin stable, EO moderate loss)",
+        "qc_checkpoints": [
+          "CIELab* b* ≥ 40 on freshly cut cross-section (colorimeter) = Curcumin ≥ 3% DW",
+          "Smell: earthy-peppery ar-turmerone — NOT musty",
+          "Visual: สีเหลืองสด ไม่เทาหรือซีด",
+          "Request COA for Curcumin content ≥ 3% DW ทุก lot"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "cielab_b_star",
+            "unit": "CIELab* b*",
+            "min": 40,
+            "action_on_breach": "reject",
+            "test_method": "Colorimeter on fresh cross-section",
+            "source": "TCCK QC standard — CIELab* b* ≥ 40 proxies Curcumin ≥ 3% DW (Jayaprakasha et al. 2002)"
+          },
+          {
+            "name": "curcumin_content",
+            "unit": "% DW",
+            "min": 3.0,
+            "action_on_breach": "reject",
+            "test_method": "HPLC or spectrophotometry (415nm)",
+            "source": "TCCK CCP — Curcumin ≥ 3% DW requires maturity ≥ 9 months"
+          },
+          {
+            "name": "aflatoxin_total",
+            "unit": "ppb",
+            "max": 20,
+            "action_on_breach": "reject",
+            "test_method": "ELISA",
+            "source": "CODEX STAN 193-1995 — dried spices prone to aflatoxin"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": ["Thai domestic farms, จ.พิษณุโลก หรือ เชียงราย", "ตลาดไท สด grade A"],
+          "provenance_spec": "Thai C. longa only, อายุ ≥ 9 เดือน — ห้ามใช้ C. zanthorrhiza (temu lawak) หรือ C. zedoaria (ขมิ้นขาว)",
+          "reject_on": [
+            "CIELab* b* < 40 on fresh cross-section",
+            "Pale interior color (light yellow) = immature or wrong species",
+            "Musty/mold smell",
+            "C. zanthorrhiza or C. zedoaria (wrong species — very different profile)"
+          ],
+          "hold_on": [
+            "Weak earthy-turmeric aroma — test Curcumin content",
+            "Unclear harvest date or maturity"
+          ],
+          "lot_documentation": ["Harvest date + maturity statement (≥ 9 months)", "Species certificate (C. longa)", "Curcumin content COA (≥ 3% DW)", "Pesticide residue COA"],
+          "receiving_temp_c": {"min": 10, "max": 25},
+          "shelf_life_on_receipt_days": 7
+        },
+        "key_failure_modes": [
+          "Immature rhizome (<6 months): Curcumin low → pale color → แกงเหลืองไม่เหลือง",
+          "Wrong species: C. zanthorrhiza → profile ต่างกันมาก → reject",
+          "Alkaline cooking water → Curcumin shifts red-orange → color drift",
+          "UV storage → Curcumin bleaching → color loss"
+        ]
+      }
+    }
+
+  ]
+}

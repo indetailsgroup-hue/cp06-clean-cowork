@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-04-09T06:14:43.576Z",
+  "evaluationWindowSize": 12,
+  "overallStatus": "failed",
+  "summary": {
+    "sourceLotCount": 0,
+    "readySourceLotCount": 0,
+    "blockingSourceLotCount": 0,
+    "missingApprovedVendorLinkCount": 0,
+    "linkedVendorNotReadyCount": 0,
+    "missingLatestCoaCount": 0,
+    "pendingLatestCoaCount": 0,
+    "acceptedLatestCoaCount": 0,
+    "acceptedWithDeviationLatestCoaCount": 0,
+    "rejectedLatestCoaCount": 0,
+    "supersededLatestCoaCount": 0
+  },
+  "blockingReasons": [
+    {
+      "key": "no_source_lots_in_window",
+      "count": 1,
+      "message": "No source lots were found in the evaluation window."
+    }
+  ],
+  "sourceLots": []
+}

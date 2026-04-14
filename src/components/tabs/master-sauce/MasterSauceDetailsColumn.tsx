@@ -6,12 +6,13 @@ import { MasterSaucePoundingStepsCard } from './details/MasterSaucePoundingSteps
 
 interface MasterSauceDetailsColumnProps {
   paste: CurryPaste;
+  onIngredientClick?: (ingredientName: string) => void;
 }
 
-export function MasterSauceDetailsColumn({ paste }: MasterSauceDetailsColumnProps) {
+export function MasterSauceDetailsColumn({ paste, onIngredientClick }: MasterSauceDetailsColumnProps) {
   return (
     <div className="space-y-6">
-      <MasterSauceIngredientsCard paste={paste} />
+      <MasterSauceIngredientsCard paste={paste} onIngredientClick={onIngredientClick} />
 
       <MasterSauceFlavorNotesCard paste={paste} />
 

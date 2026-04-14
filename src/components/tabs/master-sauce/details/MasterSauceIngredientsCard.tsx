@@ -1,9 +1,10 @@
-import { Carrot } from 'lucide-react';
+import { Carrot, BookOpen } from 'lucide-react';
 import type { CurryPaste } from '../../../../types';
 import { Card } from '../../../ui/Card';
 
 interface MasterSauceIngredientsCardProps {
   paste: CurryPaste;
+  onIngredientClick?: (ingredientName: string) => void;
 }
 
 function getNoteColor(note: string) {
@@ -15,6 +16,7 @@ function getNoteColor(note: string) {
 
 export function MasterSauceIngredientsCard({
   paste,
+  onIngredientClick,
 }: MasterSauceIngredientsCardProps) {
   const totalRaw = paste.ingredients.reduce((sum, ingredient) => sum + ingredient.weight_g, 0);
   const netYield = Math.round(totalRaw * paste.yield_index);
@@ -29,7 +31,7 @@ export function MasterSauceIngredientsCard({
         <table className="w-full text-sm text-left">
           <thead>
             <tr className="border-b-2 border-stone-100">
-              {['วัตถุดิบ', 'Note', 'น้ำหนัก (g)', 'Active Compound', 'หน้าที่'].map((heading) => (
+              {['วัตถุดิบ', 'Note', 'น้ำหนัก (g)', 'Active Compound', 'หน้าที่', ''].map((heading) => (
                 <th key={heading} className="pb-3 px-2 text-xs font-bold text-stone-400 uppercase tracking-wider">
                   {heading}
                 </th>
@@ -38,7 +40,7 @@ export function MasterSauceIngredientsCard({
           </thead>
           <tbody>
             {paste.ingredients.map((ingredient, index) => (
-              <tr key={index} className="border-b border-stone-50 hover:bg-stone-50/50 transition-colors">
+              <tr key={index} className="border-b border-stone-50 hover:bg-stone-50/50 transition-colors group">
                 <td className="py-3 px-2 font-bold text-stone-800">{ingredient.name}</td>
                 <td className="py-3 px-2">
                   <span className={`px-2 py-0.5 rounded-lg text-xs font-bold ${getNoteColor(ingredient.note)}`}>
@@ -48,6 +50,17 @@ export function MasterSauceIngredientsCard({
                 <td className="py-3 px-2 text-right font-black text-stone-800">{ingredient.weight_g.toLocaleString()}</td>
                 <td className="py-3 px-2 text-xs text-stone-500 max-w-[130px]">{ingredient.active_compound}</td>
                 <td className="py-3 px-2 text-xs text-stone-600">{ingredient.function}</td>
+                <td className="py-3 px-2">
+                  {onIngredientClick && (
+                    <button
+                      onClick={() => onIngredientClick(ingredient.name)}
+                      title="ดู Food Science Knowledge"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-green-50 text-stone-300 hover:text-[#2D5A27]"
+                    >
+                      <BookOpen size={14} />
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

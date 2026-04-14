@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "family_id": "KAFFIR-LIME",
+  "family_name_th": "ใบมะกรูด",
+  "family_name_en": "Kaffir Lime Leaf",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Sawamura et al. 1999 (Flavour Fragrance J.) — C. hystrix leaf volatile profile",
+    "Jirovetz et al. 2005 (J. Agric. Food Chem.) — Kaffir lime leaf EO composition",
+    "Lota et al. 2002 (J. Agric. Food Chem.) — Citrus leaf essential oils",
+    "TCCK Knowledge Compilation 2026-04-14"
+  ],
+  "nodes": [
+
+    {
+      "node_id": "KAFFIR-LIME",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Kaffir Lime Leaf",
+      "thai_name": "ใบมะกรูด",
+      "synonyms": ["kaffir lime leaf", "makrut lime leaf", "bai magrood", "Citrus hystrix leaf"],
+      "species": "Citrus hystrix DC.",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "clear",
+      "evidence_count": 9,
+      "source_domains": ["food_chemistry", "sensory_science", "postharvest_science"],
+      "taxonomy_type": "Rutaceae family, Citrus genus — double-lobed leaf; distinct from C. hystrix fruit/zest",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "ใบมะกรูด (Citrus hystrix leaf) มีรูปทรงพิเศษ 2 กลีบ สารหลักคือ d-Limonene (30–50%) + Citronellal (20–40%) + Linalool + β-Pinene — ให้ Top Note ที่ฉับพลัน สดชื่น ส้มมะนาว-ดอกไม้ ซึ่งเป็น identity ที่ขาดไม่ได้ของ CP-04 มัสมั่น, CP-05 พะแนง, CP-06 แกงเขียวหวาน",
+        "why_matters": "ใบมะกรูดเป็น Top Note ที่ volatile ที่สุดในระบบ TCCK — ต้องใส่ท้ายสุดเสมอ เพราะ d-Limonene และ Citronellal ระเหยเร็วมากเมื่อสัมผัสความร้อนหรือแรงเสียดทาน ถ้าใส่ตอนโขลก — Top Note หายหมด ถ้าใส่ตอนสุดท้าย — กลิ่นพุ่งชัด ทำให้แกงมีชีวิตชีวา",
+        "subdivision_logic": "แบ่งตาม: (1) maturity — ใบอ่อน (สีเขียวสด, Citronellal สูง) vs ใบแก่ (Limonene สูงขึ้น), (2) form — สดทั้งใบ / สดฉีกแบ่ง / สดสับ / แห้ง / แช่แข็ง / EO extract",
+        "key_variation_axes": [
+          "leaf maturity — ใบอ่อน (citronellal-forward) vs ใบแก่ (limonene-forward)",
+          "processing — ทั้งใบ vs ฉีกแบ่ง (expose more surface = faster volatile release) vs สับ (max release, fastest degradation)",
+          "timing of addition — Top Note Flash (ท้ายสุด, optimal) vs early addition (lost)",
+          "form — สด vs แห้ง (>70% volatile loss) vs แช่แข็ง (moderate loss)"
+        ]
+      }
+    },
+
+    {
+      "node_id": "KAFFIR-LIME-FRESH",
+      "parent_id": "KAFFIR-LIME",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "ใบมะกรูดสด",
+      "thai_name": "ใบมะกรูดสด",
+      "synonyms": ["fresh kaffir lime leaf", "fresh makrut leaf"],
+      "species": "Citrus hystrix DC.",
+      "classification_type": "culinary",
+      "ambiguity_status": "clear",
+      "evidence_count": 8,
+      "source_domains": ["food_chemistry", "sensory_science", "postharvest_science"],
+      "taxonomy_type": "Fresh leaf — standard culinary form",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "top_note", "evidence": "evidence-based", "notes": "d-Limonene + Citronellal = identity Thai curry Top Note. MUST be added last — Top Note Flash protocol" },
+        { "role": "aroma_source", "evidence": "evidence-based", "notes": "30–50% d-Limonene + 20–40% Citronellal — citrus-floral burst" },
+        { "role": "flavor_bridge", "evidence": "inferred", "notes": "Bridges Middle Note (galangal, lemongrass) to olfactory peak in hot curry" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.7,
+        "umami": 0.0,
+        "sweetness": 0.05,
+        "saltiness": 0.0,
+        "sourness": 0.05,
+        "bitterness": 0.15,
+        "heat": 0.0,
+        "aroma_strength": 0.95,
+        "pungency": 0.05,
+        "astringency": 0.1,
+        "herbal_freshness": 0.9,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.05,
+        "confidence": "high",
+        "notes": "Aroma is 95%+ of the value. Almost no taste contribution — purely olfactory Top Note. Bitterness if over-used or leaf is too mature."
+      },
+      "aroma_architecture": {
+        "top_note": "d-Limonene — immediate citrus burst, 1–3s, fast dissipation",
+        "middle_note": "Citronellal — citronella-floral, persistent 15–45s",
+        "base_note": "Linalool + β-Pinene — gentle floral-piney foundation",
+        "dominant_layer": "top",
+        "role_in_thai_system": "Top Note identity — 'ยกกลิ่นแกง' ให้มีชีวิตชีวา. เป็น first hit ที่ลูกค้าได้กลิ่นเมื่อเปิดฝา",
+        "aroma_function": "first_hit",
+        "key_volatile_compounds": ["d-Limonene (30–50% EO)", "Citronellal (20–40% EO)", "Linalool (5–10% EO)", "β-Pinene (5–8% EO)", "Sabinene"]
+      },
+      "processing_behavior": {
+        "heat_response": "d-Limonene bp 176°C — evaporates rapidly above 60°C. Citronellal bp 206°C — slightly more stable but still volatile. CRITICAL: ใส่หลังปิดไฟหรือ ≤80°C เท่านั้น",
+        "volatility": "high",
+        "water_solubility": "low",
+        "oil_behavior": "Both Limonene and Citronellal lipophilic — extract into coconut milk fat",
+        "maillard_participation": false,
+        "enzymatic_release": "Rupturing leaf cells (tearing, bruising) releases EO from glands on leaf surface",
+        "oxidation_sensitivity": "high",
+        "degradation_risks": [
+          "CRITICAL: เพิ่มตอนโขลก → friction heat >40°C → Limonene evaporates → Top Note lost",
+          "Extended simmering >10 min → all Top Note gone",
+          "d-Limonene oxidizes to carvone/carveol on prolonged air exposure"
+        ],
+        "bitterness_risks": ["Leaf midrib (เส้นกลางใบ) removed — ลดความขม", "Mature/yellowing leaves → higher bitterness"],
+        "color_changes": "No significant color contribution",
+        "texture_changes": "Leaf removed before eating in most applications",
+        "drying_behavior": "Drying: >70% Limonene + Citronellal lost. Dried leaves: acceptable only for simmering broth, not Top Note Flash",
+        "rehydration_behavior": "Dried: very limited volatile recovery — not recommended for Top Note use",
+        "coconut_milk_compatibility": "Excellent — lipophilic EO extracts into gati fat during brief simmer",
+        "frying_roasting_simmering": "Brief simmer ≤5 min in coconut curry: 40–60% volatile retention. > 10 min: <20% retention."
+      },
+      "chemical_composition": {
+        "water_pct": 80,
+        "carbohydrate_pct": 10,
+        "protein_pct": 1.5,
+        "fat_pct": 0.5,
+        "fiber_pct": 6,
+        "ash_pct": 1.2,
+        "key_compounds": [
+          { "compound": "d-Limonene", "value": "30–50% of leaf EO", "significance": "Primary citrus Top Note — first-hit identity", "evidence": "evidence-based" },
+          { "compound": "Citronellal", "value": "20–40% of leaf EO", "significance": "Citronella-floral body — persistence note", "evidence": "evidence-based" },
+          { "compound": "Linalool", "value": "5–10% of EO", "significance": "Floral-lavender undertone", "evidence": "evidence-based" },
+          { "compound": "β-Pinene", "value": "5–8% of EO", "significance": "Pine-fresh backbone", "evidence": "evidence-based" },
+          { "compound": "Citronellol", "value": "1–5% of EO", "significance": "Rose-like support note", "evidence": "evidence-based" }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "200–600g per 10kg batch (TCCK CP-06: 500g, CP-04/05: 300g)",
+        "practical_thai_range": "2–6% of paste weight [inferred]",
+        "overuse_effects": ["Medicinal/soapy Citronellal overload", "Increased bitterness from leaf phenolics"],
+        "sensory_overload_risks": [">700g/10kg → cleaning-fluid Citronellal perception"],
+        "bitterness_risks": ["Remove leaf midrib (เส้นกลางใบ) before use", "Yellowing/mature leaves: elevated bitterness"],
+        "instability_risks": [
+          "d-Limonene degrades within hours post-harvest if not chilled",
+          "Must add as Top Note Flash (ท้ายสุด, ≤80°C) — if added during pounding: >80% lost"
+        ],
+        "safety_concerns": ["None at culinary doses"],
+        "allergen_concerns": ["Citrus family — rare contact sensitivity"],
+        "storage_limits": "สด: 3–5 วัน chilled (sealed bag). แช่แข็ง: 1–2 เดือน (30–40% aroma loss)",
+        "lot_variability_notes": "EO content varies by season — dry season leaves: higher EO concentration. Specify fresh, not dried.",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "Immediate — olfactory (retro-nasal on opening container)",
+        "peak": "1–5s — sharp citrus burst",
+        "finish": "30–60s — Citronellal lingers",
+        "lingering_effects": "Mild floral aftertaste from Linalool",
+        "aftertaste": "Clean citrus-floral, pleasant",
+        "trigeminal_persistence": "none",
+        "aroma_persistence": "low",
+        "notes": "Fastest dissipating Top Note in TCCK system. Critical: add at last moment."
+      },
+      "form_comparisons": [
+        {
+          "form": "สดทั้งใบ (slightly torn)",
+          "aroma_change": "Full EO released on tearing — optimal",
+          "taste_change": "Minimal bitterness if midrib removed",
+          "chemistry_change": "Full Limonene + Citronellal spectrum",
+          "function_change": "Top Note Flash — TCCK standard",
+          "process_suitability": "Excellent — add ≤80°C, last step",
+          "evidence": "evidence-based"
+        },
+        {
+          "form": "สดสับละเอียด",
+          "aroma_change": "Maximum EO release but fastest degradation",
+          "taste_change": "Increased bitterness from leaf tissue exposure",
+          "chemistry_change": "All EO released immediately — oxidation begins",
+          "function_change": "Not for paste — only for finishing garnish",
+          "process_suitability": "Use immediately after chopping",
+          "evidence": "evidence-based"
+        },
+        {
+          "form": "แห้ง",
+          "aroma_change": "Limonene >70% lost. Citronellal partially retained.",
+          "taste_change": "Bitter, flat — not the same as fresh",
+          "chemistry_change": "Dried: mostly oxidised Limonene residues remain",
+          "function_change": "Broth simmering only — NOT Top Note Flash replacement",
+          "process_suitability": "Emergency only — increase quantity 3×",
+          "evidence": "evidence-based"
+        }
+      ],
+      "thai_system_fit": [
+        {
+          "system": "แกงเขียวหวาน",
+          "fit_level": "essential",
+          "role": "Top Note Flash — 500g/10kg CP-06, ใส่หลังปิดไฟ",
+          "pairing_notes": "CCP: ห้ามใส่ขณะโขลก — Limonene evaporates from friction heat",
+          "dominance_warning": "⚠️ CCP: MUST add after heat off, as Top Note Flash only"
+        },
+        {
+          "system": "พะแนง",
+          "fit_level": "essential",
+          "role": "Top Note — 400g/10kg CP-05",
+          "pairing_notes": "ใส่ท้ายสุด ฉีกแบ่งใบ"
+        },
+        {
+          "system": "แกงมัสมั่น",
+          "fit_level": "high",
+          "role": "Top Note — 300g/10kg CP-04",
+          "pairing_notes": "ใส่ท้ายสุด — มัสมั่น Top Note ชัดน้อยกว่า แต่ยังต้องมี"
+        },
+        {
+          "system": "ต้ม",
+          "fit_level": "high",
+          "role": "Top Note in Tom Kha — 3–5 leaves per portion",
+          "pairing_notes": "ใส่ช่วงท้ายของการต้ม ≤5 min before serving"
+        },
+        {
+          "system": "แกงกะหรี่ไทย",
+          "fit_level": "high",
+          "role": "Top Note — ใบกะหรี่ (curry leaf) ใช้แทนบางส่วน แต่ยังต้องใส่ใบมะกรูดเพิ่ม",
+          "pairing_notes": "ใส่ท้ายสุดเช่นกัน"
+        }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "high",
+        "lot_variability": "high",
+        "best_form_for_scale": "สดทั้งใบ ฉีกแบ่ง — ใส่เป็น Top Note Flash (ท้ายสุด) ทุกครั้ง",
+        "prep_difficulty": "low",
+        "process_losses": "0% (weight) — 100% aroma if added wrong timing",
+        "aroma_stability": "low",
+        "storage_stability": "low",
+        "batching_suitability": "fair",
+        "chilled_frozen_suitability": "สด 3–5 วัน chilled (sealed). แช่แข็ง 1 เดือน max (aroma loss 30–40%)",
+        "qc_checkpoints": [
+          "Smell on tearing: sharp citrus-floral burst = fresh",
+          "Visual: สีเขียวสด ไม่เหลือง ไม่เหี่ยว",
+          "No brown spots or wilting",
+          "Verify supplier uses C. hystrix — not substituted with lime leaves (different profile)"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "limonene_eo_pct",
+            "unit": "% of EO",
+            "min": 30,
+            "action_on_breach": "hold_and_test",
+            "test_method": "GC-MS",
+            "source": "Sawamura et al. 1999 — standard Thai C. hystrix leaf 30-50% d-Limonene"
+          },
+          {
+            "name": "shelf_life_check",
+            "unit": "days from harvest",
+            "max": 5,
+            "action_on_breach": "reject",
+            "test_method": "Visual + smell assessment",
+            "source": "TCCK QC standard — fresh leaf >5 days shows significant EO loss"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": ["Thai organic farm — ลำลูกกา", "ตลาดไท premium fresh herbs"],
+          "provenance_spec": "C. hystrix only — ห้ามรับ C. limon (lemon leaf) หรือ C. aurantifolia (lime leaf) ซึ่งมี profile ต่างกัน",
+          "reject_on": [
+            "Yellow or wilting leaves (EO depleted)",
+            "Brown spots indicating microbial activity",
+            ">5 days post-harvest without controlled atmosphere",
+            "Wrong species (single-lobe leaf = not C. hystrix)"
+          ],
+          "hold_on": [
+            "Weak citrus aroma on tearing — spot GC-MS test",
+            "Unclear harvest date"
+          ],
+          "lot_documentation": ["Harvest date", "Species certificate (C. hystrix)", "Pesticide residue COA"],
+          "receiving_temp_c": { "min": 2, "max": 8 },
+          "shelf_life_on_receipt_days": 4
+        },
+        "key_failure_modes": [
+          "CRITICAL: ใส่ขณะโขลก/ผัด → Limonene evaporated by friction/heat → Top Note completely lost",
+          "Old leaves (>5 days): EO depleted → no Top Note → แกงไม่มีกลิ่นใบมะกรูด",
+          "Dried leaf substitution → completely different flavor profile — ห้ามแทน",
+          "Wrong species: C. aurantifolia leaf มี Limonene ต่ำกว่า, profile ไม่เหมือน"
+        ]
+      }
+    }
+
+  ]
+}

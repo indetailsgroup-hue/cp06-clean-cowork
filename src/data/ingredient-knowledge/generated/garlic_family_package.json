@@ -1,0 +1,314 @@
+{
+  "schema_version": "1.0",
+  "family_id": "GARLIC",
+  "family_name_th": "กระเทียม",
+  "family_name_en": "Thai Garlic",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Lawson 1996 (ACS Symposium) — Garlic allicin chemistry",
+    "Lanzotti 2006 (Phytochemistry) — Allium sulfur compounds review",
+    "BATCH-34 TCCK Research Session 2026-04-13"
+  ],
+  "nodes": [
+    {
+      "node_id": "GARLIC",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Thai Garlic",
+      "thai_name": "กระเทียม",
+      "synonyms": [
+        "garlic",
+        "Allium sativum"
+      ],
+      "species": "Allium sativum L.",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "clear",
+      "evidence_count": 12,
+      "source_domains": [
+        "food_chemistry",
+        "sensory_science",
+        "agricultural_research"
+      ],
+      "taxonomy_type": "Amaryllidaceae, Allium sativum — sativum group",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "กระเทียมไทย (Allium sativum) — หัวเล็กกว่ากระเทียมจีน/อเมริกัน แต่ Allicin content สูงกว่า กลิ่นฉุนแหลมเป็นเอกลักษณ์ สารหลักคือ Alliin (precursor) → Allicin (เมื่อเซลล์แตก ผ่าน Alliinase) → ต่อสู้กับจุลชีพ + กลิ่นเด่น",
+        "why_matters": "กระเทียมเป็น Base Note ของเครื่องแกงทุกสูตร ให้ความเข้มรสและกลิ่น ฆ่าเชื้อ และเป็น flavor anchor ของ Thai cuisine — การโขลกวิธีการต่างกัน (ทุบ vs สับหยาบ vs สับละเอียด) ให้ allicin levels ต่างกันมาก",
+        "subdivision_logic": "แบ่งตาม: (1) provenance — กระเทียมไทย vs จีน vs อินโดนีเซีย, (2) preparation — ทุบ (allicin max) vs สับหยาบ (CP-04 technique) vs สับละเอียด vs โขลก, (3) form — สด / แห้ง / ผง / roasted",
+        "key_variation_axes": [
+          "provenance — Thai (high allicin, small clove) vs Chinese (mild, large) vs Indonesian (medium)",
+          "preparation method — ทุบ → allicin max | สับหยาบ → moderate | ไม่ทุบ (CP-04) → allicin minimal",
+          "alliinase reaction — enzyme kinetics depend on cell disruption degree",
+          "allicin vs S-allylcysteine — different flavor profiles (sharp vs mild-sweet)",
+          "form — สด / แห้ง / ผง / roasted (roasted = 0 allicin, sweet caramel)"
+        ]
+      }
+    },
+    {
+      "node_id": "GARLIC-THAI",
+      "parent_id": "GARLIC",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "กระเทียมไทย",
+      "thai_name": "กระเทียมไทย",
+      "synonyms": [
+        "กระเทียมบ้านเรา",
+        "Thai garlic",
+        "small-clove garlic"
+      ],
+      "species": "Allium sativum var. sativum (small-clove Thai type)",
+      "classification_type": "regional",
+      "ambiguity_status": "clear",
+      "evidence_count": 8,
+      "source_domains": [
+        "food_chemistry",
+        "agricultural_research",
+        "sensory_science"
+      ],
+      "taxonomy_type": "Thai small-clove landrace",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        {
+          "role": "base_note",
+          "evidence": "evidence-based",
+          "notes": "Allicin + sulfide compounds form sharp depth base"
+        },
+        {
+          "role": "antimicrobial_support",
+          "evidence": "evidence-based",
+          "notes": "Allicin MIC vs Gram+ and Gram- bacteria"
+        },
+        {
+          "role": "flavor_bridge",
+          "evidence": "evidence-based",
+          "notes": "Bridges between heat (capsaicin) and umami (kapi) layers"
+        }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.85,
+        "umami": 0.05,
+        "sweetness": 0.1,
+        "saltiness": 0.0,
+        "sourness": 0.0,
+        "bitterness": 0.15,
+        "heat": 0.0,
+        "aroma_strength": 0.9,
+        "pungency": 0.8,
+        "astringency": 0.05,
+        "herbal_freshness": 0.2,
+        "sulfur_intensity": 0.85,
+        "fatty_richness": 0.0,
+        "color_impact": 0.05,
+        "confidence": "high",
+        "notes": "Thai garlic: more pungent, smaller cloves, higher allicin than imported. 8% yield loss from peeling."
+      },
+      "aroma_architecture": {
+        "top_note": "Allicin — sharp, immediate, unmistakable garlic burst",
+        "middle_note": "Diallyl disulfide (DADS) — persistent garlic body",
+        "base_note": "S-allylcysteine — mild, sweet-garlic backbone (ถ้าไม่ทุบ = CP-04 technique)",
+        "dominant_layer": "top",
+        "role_in_thai_system": "Depth anchor + antimicrobial — ทุกสูตรแกงไทยต้องมีกระเทียม",
+        "aroma_function": "backbone",
+        "key_volatile_compounds": [
+          "Allicin (diallyl thiosulfinate)",
+          "Diallyl disulfide (DADS)",
+          "S-allylcysteine"
+        ]
+      },
+      "processing_behavior": {
+        "heat_response": "Alliinase inactivated >60°C. Allicin decomposes >80°C → milder aroma compounds",
+        "volatility": "high",
+        "water_solubility": "medium",
+        "oil_behavior": "DADS lipophilic — extracts into oil phase",
+        "maillard_participation": true,
+        "enzymatic_release": "Alliinase + Alliin → Allicin (instantaneous on cell disruption). ห้ามทุบก่อนเวลา (CP-04 rule)",
+        "oxidation_sensitivity": "high",
+        "degradation_risks": [
+          "Allicin decomposes rapidly at room temp",
+          "Green color (chlorophyll-like) from old garlic"
+        ],
+        "bitterness_risks": [
+          "Over-mincing → excess Allicin → bitter-harsh",
+          "Green garlic sprout = bitter (กระเทียมงอก)"
+        ],
+        "color_changes": "White → golden (roasted) → brown-black (over-roasted)",
+        "texture_changes": "Firm → soft on heat",
+        "coconut_milk_compatibility": "Good — DADS disperses in fat phase",
+        "frying_roasting_simmering": "Roasting: sweetens (caramelisation), kills allicin → sweet garlic note"
+      },
+      "chemical_composition": {
+        "water_pct": 59,
+        "carbohydrate_pct": 33,
+        "protein_pct": 6.4,
+        "fat_pct": 0.5,
+        "fiber_pct": 2.1,
+        "ash_pct": 1.5,
+        "key_compounds": [
+          {
+            "compound": "Alliin",
+            "value": "5–14 mg/g FW",
+            "significance": "Allicin precursor — inactive until Alliinase acts",
+            "evidence": "evidence-based"
+          },
+          {
+            "compound": "Allicin (on disruption)",
+            "value": "3–8 mg/g",
+            "significance": "Primary bioactive — sharp aroma, antimicrobial",
+            "evidence": "evidence-based"
+          },
+          {
+            "compound": "Diallyl disulfide (DADS)",
+            "value": "Major volatile",
+            "significance": "Persistent garlic aroma, lipophilic",
+            "evidence": "evidence-based"
+          },
+          {
+            "compound": "S-allylcysteine (SAC)",
+            "value": "Present in aged garlic",
+            "significance": "Mild sweet garlic — forms when NOT crushed (CP-04)",
+            "evidence": "evidence-based"
+          },
+          {
+            "compound": "Quercetin, Kaempferol",
+            "value": "Trace",
+            "significance": "Antioxidant, minor",
+            "evidence": "evidence-based"
+          }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "800–2,000g per 10kg batch",
+        "practical_thai_range": "8–20% of paste weight [inferred]",
+        "overuse_effects": [
+          "Allicin dominance masks other flavors",
+          "Harsh metallic note"
+        ],
+        "sensory_overload_risks": [
+          "Raw garlic overload → TRPV1-like irritation"
+        ],
+        "bitterness_risks": [
+          "Over-mincing fresh garlic → oxidised allicin → bitter",
+          "Sprouted cloves"
+        ],
+        "instability_risks": [
+          "Allicin degrades within hours at room temp — โขลกแล้วใช้ทันที"
+        ],
+        "safety_concerns": [
+          "None significant at culinary doses"
+        ],
+        "allergen_concerns": [
+          "Allium sensitivity — rare"
+        ],
+        "storage_limits": "สด: 1–2 เดือน cool dry. ปอกแล้ว: 5–7 วัน chilled",
+        "lot_variability_notes": "Chinese import: milder 2-3× — always specify Thai in PO for TCCK standard",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "Immediate — allicin release on cell disruption",
+        "peak": "Immediate to 5s — sharp garlic burst",
+        "finish": "30–90s",
+        "lingering_effects": "DADS: persistent garlic note 2–5 minutes",
+        "aftertaste": "Sulfuric, slightly bitter if overused",
+        "trigeminal_persistence": "medium",
+        "aroma_persistence": "high"
+      },
+      "thai_system_fit": [
+        {
+          "system": "แกงส้มกลาง",
+          "fit_level": "essential",
+          "role": "Base Note รสเข้ม 1,500g/10kg (CP-01)",
+          "pairing_notes": "โขลกกับพริก+เกลือ step 2"
+        },
+        {
+          "system": "แกงมัสมั่น",
+          "fit_level": "essential",
+          "role": "Base — 1,200g สับหยาบ ห้ามทุบ (CP-04 CCP)",
+          "pairing_notes": "สับหยาบ ไม่ทุบ → S-allylcysteine instead of Allicin → รสหวานนวลกว่า",
+          "dominance_warning": "การทุบจะให้ Allicin มากเกินไปสำหรับมัสมั่น"
+        },
+        {
+          "system": "แกงเขียวหวาน",
+          "fit_level": "essential",
+          "role": "Base — 800g (CP-06 สูตรใช้น้อยกว่า)",
+          "pairing_notes": "โขลกรวมกับพริกเขียว ≤20°C"
+        }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "high",
+        "best_form_for_scale": "สด — specify Thai variety in PO. Pre-peel acceptable ถ้าใช้ภายใน 24h",
+        "prep_difficulty": "medium",
+        "process_losses": "8% peeling",
+        "aroma_stability": "low",
+        "storage_stability": "medium",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "สด peeled: 5 วัน chilled. Paste: ใช้ภายใน 24h",
+        "qc_checkpoints": [
+          "Smell test on cut — sharp allicin present = fresh",
+          "No green sprouts",
+          "Specify Thai in PO"
+        ],
+        "key_failure_modes": [
+          "Chinese import → mild paste → customer complaint",
+          "Green sprout garlic → bitter off-note",
+          "Pre-minced garlic oxidised → metallic",
+          "CP-04 CCP: ทุบกระเทียมทำให้ allicin excess → bitter mussaman"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "allicin_formation_smell",
+            "unit": "subjective",
+            "min": 3,
+            "max": 5,
+            "action_on_breach": "hold_and_test",
+            "test_method": "Sensory smell test on cut (scale 1-5)",
+            "source": "TCCK QC protocol — strong allicin smell on cutting = fresh"
+          },
+          {
+            "name": "sprout_present",
+            "unit": "boolean",
+            "max": 0,
+            "action_on_breach": "reject",
+            "test_method": "Visual inspection",
+            "source": "TCCK QC — sprouted garlic: alliinase compromised, bitter off-note"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": [
+            "Thai domestic small-clove",
+            "สุโขทัย/แม่ฮ่องสอน varieties"
+          ],
+          "provenance_spec": "Thai domestic only — Chinese import Allicin 2-3× lower",
+          "reject_on": [
+            "Green sprouts",
+            "Mold",
+            "Chinese import without provenance cert",
+            "Soft or spongy cloves"
+          ],
+          "hold_on": [
+            "Weak allicin smell on cutting — may be old stock",
+            "Large cloves (possibly Chinese type)"
+          ],
+          "lot_documentation": [
+            "Country of origin",
+            "Pesticide residue COA",
+            "Thai GAP certificate preferred"
+          ],
+          "receiving_temp_c": {
+            "min": 10,
+            "max": 25
+          },
+          "shelf_life_on_receipt_days": 30
+        }
+      }
+    }
+  ]
+}
