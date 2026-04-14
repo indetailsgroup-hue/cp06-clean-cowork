@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 const DEFAULT_PROJECT = 'chromium';
@@ -29,7 +29,7 @@ const specPath = readArgValue('--spec') || DEFAULT_SPEC_PATH;
 const runtimeSmokeReportPath = readArgValue('--report-file')
   || process.env.PILOT_RUNTIME_SMOKE_EVIDENCE_PATH?.trim()
   || null;
-const defaultMaxAttempts = process.env.CI ? 2 : 1;
+const defaultMaxAttempts = process.env.CI ? 3 : 1;
 const configuredMaxAttempts = Number.parseInt(
   readArgValue('--max-attempts')
     || process.env.RUNTIME_SMOKE_MAX_ATTEMPTS?.trim()
@@ -76,6 +76,20 @@ function runRuntimeSmoke(attempt) {
   });
 }
 
+async function prepareRetryAttempt(attempt) {
+  if (!process.env.CI || attempt <= 1) {
+    return;
+  }
+
+  const viteCachePath = resolve('node_modules/.vite');
+  try {
+    await rm(viteCachePath, { recursive: true, force: true });
+    console.warn(`Cleared Vite optimize cache before retry attempt ${attempt}: ${viteCachePath}`);
+  } catch (error) {
+    console.warn(`Unable to clear Vite optimize cache before retry attempt ${attempt}: ${getErrorMessage(error)}`);
+  }
+}
+
 async function main() {
   const report = {
     schemaVersion: 1,
@@ -96,6 +110,7 @@ async function main() {
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const startedAt = new Date().toISOString();
     try {
+      await prepareRetryAttempt(attempt);
       await runRuntimeSmoke(attempt);
       report.attempts.push({
         attempt,

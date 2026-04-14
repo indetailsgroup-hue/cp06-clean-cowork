@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-04-11T22:19:13.551Z",
+  "generatedAt": "2026-04-14T20:12:46.055Z",
   "rollout": {
     "type": "first-production-rollout",
     "branchSiteCode": "BKK-SILOM-01",
@@ -85,8 +85,8 @@
       "status": "ready",
       "path": "artifacts/auth-smoke-summary.json",
       "summary": {
-        "generatedAt": "2026-04-09T13:35:57.002Z",
-        "smokeRunCode": "mnrise3d",
+        "generatedAt": "2026-04-14T20:11:44.148Z",
+        "smokeRunCode": "mnz24mfu",
         "personaCount": 10,
         "rlsRehearsalEnabled": true,
         "cleanup": {
@@ -102,7 +102,7 @@
       "status": "ready",
       "path": "artifacts/control-plane-verification-summary.json",
       "summary": {
-        "generatedAt": "2026-04-09T13:37:04.144Z",
+        "generatedAt": "2026-04-14T20:12:45.784Z",
         "mode": "full",
         "includeSmoke": true,
         "overallStatus": "passed",
@@ -119,7 +119,7 @@
       "status": "ready",
       "path": "artifacts/runtime-tabs-smoke-summary.json",
       "summary": {
-        "generatedAt": "2026-04-11T22:18:35.872Z",
+        "generatedAt": "2026-04-14T20:11:51.628Z",
         "overallStatus": "passed",
         "project": "chromium",
         "spec": "e2e/runtimeTabs.smoke.spec.ts",
@@ -140,7 +140,7 @@
     }
   ],
   "authManifest": {
-    "generatedAt": "2026-04-11T22:19:13.551Z",
+    "generatedAt": "2026-04-14T20:12:46.055Z",
     "branchSiteCode": "BKK-SILOM-01",
     "governanceSiteCode": "BKK-HQ-01",
     "marketScope": "th",
@@ -592,8 +592,8 @@
     ]
   },
   "authSmokeReport": {
-    "generatedAt": "2026-04-09T13:35:57.002Z",
-    "smokeRunCode": "mnrise3d",
+    "generatedAt": "2026-04-14T20:11:44.148Z",
+    "smokeRunCode": "mnz24mfu",
     "branchSiteCode": "BKK-SILOM-01",
     "governanceSiteCode": "BKK-HQ-01",
     "otherSiteCode": "BKK-RAMA9-02",
