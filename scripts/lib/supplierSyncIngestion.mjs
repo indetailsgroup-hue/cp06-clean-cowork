@@ -790,7 +790,7 @@ async function fetchSupplierSource(source, fetchImpl, lookupImpl, signal) {
   }
 }
 
-export async function syncSupplierSources({ sources, fetchImpl = fetch, lookupImpl = dnsLookup, signal }) {
+export async function syncSupplierSources({ sources, fetchImpl = fetch, lookupImpl = dnsLookup, signal = undefined }) {
   const validatedSources = Array.isArray(sources)
     ? sources.map((source) => validateSupplierSyncSource(source)).filter((source) => source.active !== false)
     : [];

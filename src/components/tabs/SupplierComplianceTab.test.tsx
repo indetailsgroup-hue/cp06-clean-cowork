@@ -1233,7 +1233,7 @@ describe('SupplierComplianceTab', () => {
   it('keeps the newest supplier compliance snapshot when an earlier refresh resolves later', async () => {
     const firstLiveSnapshot = createDeferred<Awaited<ReturnType<typeof supplierComplianceBackend.loadSupplierComplianceLiveSnapshot>>>();
     const secondLiveSnapshot = createDeferred<Awaited<ReturnType<typeof supplierComplianceBackend.loadSupplierComplianceLiveSnapshot>>>();
-    let handleSessionChange: (() => void) | null = null;
+    let handleSessionChange: ((change: supplierComplianceBackend.SupplierComplianceSessionChange) => void) | null = null;
 
     vi.spyOn(supplierComplianceData, 'loadSupplierComplianceReleaseSource').mockResolvedValue({
       status: 'local-fallback',
@@ -1272,7 +1272,7 @@ describe('SupplierComplianceTab', () => {
     });
 
     act(() => {
-      handleSessionChange?.();
+      handleSessionChange?.({ event: 'SIGNED_IN', actor: null, hasSession: true });
     });
 
     await waitFor(() => {

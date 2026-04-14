@@ -505,7 +505,7 @@ export function DigitalLabelsTab() {
         input: {
           labelId: liveLabel.id,
           currentStatus: liveLabel.labelStatus,
-          nextStatus: labelActionState.selectedNextStatus,
+          nextStatus: labelActionState.selectedNextStatus as DigitalLabelStatus,
           supersededByLabelId: labelActionState.selectedSupersededByLabelId,
           expectedUpdatedAt: liveLabel.updatedAt,
         },

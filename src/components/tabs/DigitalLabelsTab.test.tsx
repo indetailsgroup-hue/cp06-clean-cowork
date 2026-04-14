@@ -422,7 +422,7 @@ describe('DigitalLabelsTab', () => {
   it('keeps the newest live snapshot when an earlier refresh resolves later', async () => {
     const firstLiveSnapshot = createDeferred<Awaited<ReturnType<typeof digitalLabelsBackend.loadDigitalLabelsLiveSnapshot>>>();
     const secondLiveSnapshot = createDeferred<Awaited<ReturnType<typeof digitalLabelsBackend.loadDigitalLabelsLiveSnapshot>>>();
-    let handleSessionChange: (() => void) | null = null;
+    let handleSessionChange: ((change: digitalLabelsBackend.DigitalLabelsSessionChange) => void) | null = null;
 
     vi.spyOn(digitalLabelsBackend, 'loadDigitalLabelsBackendSnapshot').mockResolvedValue({
       mode: 'supabase-ready',
@@ -453,7 +453,7 @@ describe('DigitalLabelsTab', () => {
     });
 
     act(() => {
-      handleSessionChange?.();
+      handleSessionChange?.({ event: 'SIGNED_IN', actor: null, hasSession: true });
     });
 
     await waitFor(() => {

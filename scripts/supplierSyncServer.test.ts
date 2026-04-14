@@ -65,7 +65,7 @@ describe('supplierSyncServer', () => {
 
   it('surfaces upstream supplier failures as 502 even when the message contains config-like words', async () => {
     const upstreamError = new Error('upstream parse error from supplier');
-    upstreamError.statusCode = 502;
+    (upstreamError as Error & { statusCode: number }).statusCode = 502;
     const syncSupplierSourcesImpl = vi.fn().mockRejectedValue(upstreamError);
     const app = createSupplierSyncServerApp({
       port: 0,

@@ -1116,13 +1116,8 @@ export async function verifySupplierComplianceCoa(
     };
   }
 
-  if (options.input.verificationStatus === 'superseded') {
-    return {
-      ok: false,
-      entityId: null,
-      message: 'current runtime ยังไม่รองรับ supplier COA supersede โดยไม่มี replacement-link contract',
-    };
-  }
+  // NOTE: 'superseded' is only a valid currentStatus, not a verificationStatus transition target.
+  // This guard is handled by the currentStatus check below.
 
   if (options.input.currentStatus === 'superseded') {
     return {

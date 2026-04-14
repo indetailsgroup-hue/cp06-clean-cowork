@@ -931,7 +931,7 @@ describe('EnvironmentalChecksTab', () => {
     const secondLiveSnapshot = createDeferred<Awaited<ReturnType<typeof environmentalChecksBackend.loadEnvironmentalChecksLiveSnapshot>>>();
     const firstCapaSnapshot = createDeferred<Awaited<ReturnType<typeof capaBackend.loadCapaLiveSnapshot>>>();
     const secondCapaSnapshot = createDeferred<Awaited<ReturnType<typeof capaBackend.loadCapaLiveSnapshot>>>();
-    let handleSessionChange: (() => void) | null = null;
+    let handleSessionChange: ((change: environmentalChecksBackend.EnvironmentalChecksSessionChange) => void) | null = null;
 
     vi.spyOn(environmentalChecksBackend, 'loadEnvironmentalChecksBackendSnapshot').mockResolvedValue({
       mode: 'supabase-ready',
@@ -967,7 +967,7 @@ describe('EnvironmentalChecksTab', () => {
     });
 
     act(() => {
-      handleSessionChange?.();
+      handleSessionChange?.({ event: 'SIGNED_IN', actor: null, hasSession: true });
     });
 
     await waitFor(() => {

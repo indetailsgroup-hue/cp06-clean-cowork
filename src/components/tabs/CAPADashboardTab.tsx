@@ -923,7 +923,7 @@ export function CAPADashboardTab() {
     const input = {
       caseId: capaCase.id,
       currentStatus: capaCase.status,
-      nextStatus: transitionState.selectedNextStatus,
+      nextStatus: transitionState.selectedNextStatus as CapaCaseStatus,
       rootCause: draft.rootCause,
       correctiveAction: draft.correctiveAction,
       preventiveAction: draft.preventiveAction,
@@ -1507,7 +1507,7 @@ export function CAPADashboardTab() {
             const transitionConstraint = transitionState.nextStatusIsValid
               ? getCapaTransitionConstraint({
                 caseId: capaCase.id,
-                nextStatus: transitionState.selectedNextStatus,
+                nextStatus: transitionState.selectedNextStatus as CapaCaseStatus,
                 rootCause: draft.rootCause,
                 correctiveAction: draft.correctiveAction,
                 preventiveAction: draft.preventiveAction,

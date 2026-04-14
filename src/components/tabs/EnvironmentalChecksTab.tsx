@@ -763,7 +763,7 @@ export function EnvironmentalChecksTab() {
 
     const transitionConstraint = getCapaTransitionConstraint({
       caseId: capaCase.id,
-      nextStatus: transitionState.selectedNextStatus,
+      nextStatus: transitionState.selectedNextStatus as CapaCaseStatus,
       rootCause: draft.rootCause,
       correctiveAction: draft.correctiveAction,
       preventiveAction: draft.preventiveAction,
@@ -781,7 +781,7 @@ export function EnvironmentalChecksTab() {
         input: {
           caseId: capaCase.id,
           currentStatus: capaCase.status,
-          nextStatus: transitionState.selectedNextStatus,
+          nextStatus: transitionState.selectedNextStatus as CapaCaseStatus,
           rootCause: draft.rootCause,
           correctiveAction: draft.correctiveAction,
           preventiveAction: draft.preventiveAction,
@@ -1545,7 +1545,7 @@ export function EnvironmentalChecksTab() {
                   const transitionConstraint = transitionState.nextStatusIsValid
                     ? getCapaTransitionConstraint({
                       caseId: capaCase.id,
-                      nextStatus: transitionState.selectedNextStatus,
+                      nextStatus: transitionState.selectedNextStatus as CapaCaseStatus,
                       rootCause: caseDraft.rootCause,
                       correctiveAction: caseDraft.correctiveAction,
                       preventiveAction: caseDraft.preventiveAction,

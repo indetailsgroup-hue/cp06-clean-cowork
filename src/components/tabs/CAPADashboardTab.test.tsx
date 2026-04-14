@@ -719,7 +719,7 @@ describe('CAPADashboardTab', () => {
   it('keeps the newest CAPA dashboard snapshot when an earlier refresh resolves later', async () => {
     const firstLiveSnapshot = createDeferred<Awaited<ReturnType<typeof capaDashboardBackend.loadCapaDashboardLiveSnapshot>>>();
     const secondLiveSnapshot = createDeferred<Awaited<ReturnType<typeof capaDashboardBackend.loadCapaDashboardLiveSnapshot>>>();
-    let handleSessionChange: (() => void) | null = null;
+    let handleSessionChange: ((change: capaDashboardBackend.CapaDashboardSessionChange) => void) | null = null;
 
     vi.spyOn(capaDashboardBackend, 'loadCapaDashboardBackendSnapshot').mockResolvedValue({
       mode: 'supabase-ready',
@@ -751,7 +751,7 @@ describe('CAPADashboardTab', () => {
     });
 
     act(() => {
-      handleSessionChange?.();
+      handleSessionChange?.({ event: 'SIGNED_IN', actor: null, hasSession: true });
     });
 
     await waitFor(() => {
