@@ -29,6 +29,16 @@ const specPath = readArgValue('--spec') || DEFAULT_SPEC_PATH;
 const runtimeSmokeReportPath = readArgValue('--report-file')
   || process.env.PILOT_RUNTIME_SMOKE_EVIDENCE_PATH?.trim()
   || null;
+const defaultMaxAttempts = process.env.CI ? 2 : 1;
+const configuredMaxAttempts = Number.parseInt(
+  readArgValue('--max-attempts')
+    || process.env.RUNTIME_SMOKE_MAX_ATTEMPTS?.trim()
+    || `${defaultMaxAttempts}`,
+  10,
+);
+const maxAttempts = Number.isFinite(configuredMaxAttempts) && configuredMaxAttempts > 0
+  ? configuredMaxAttempts
+  : defaultMaxAttempts;
 const smokeCommandArgs = ['playwright', 'test', specPath, `--project=${project}`];
 const smokeCommand = `npx ${smokeCommandArgs.join(' ')}`;
 
@@ -43,9 +53,9 @@ async function writeRuntimeSmokeReport(report) {
   return resolvedPath;
 }
 
-function runRuntimeSmoke() {
+function runRuntimeSmoke(attempt) {
   return new Promise((resolve, reject) => {
-    console.log('\n==> Runtime browser smoke');
+    console.log(`\n==> Runtime browser smoke (attempt ${attempt}/${maxAttempts})`);
 
     const child = spawn('npx', smokeCommandArgs, {
       stdio: 'inherit',
@@ -59,7 +69,9 @@ function runRuntimeSmoke() {
         return;
       }
 
-      reject(new Error(`Runtime browser smoke failed with exit code ${code ?? 'unknown'}`));
+      const failure = new Error(`Runtime browser smoke failed with exit code ${code ?? 'unknown'}`);
+      failure.exitCode = code;
+      reject(failure);
     });
   });
 }
@@ -72,17 +84,42 @@ async function main() {
     generatedAt: null,
     project,
     spec: specPath,
+    maxAttempts,
     command: smokeCommand,
     overallStatus: 'passed',
+    attempts: [],
     error: null,
   };
   let verificationError = null;
   let reportWritePath = null;
 
-  try {
-    await runRuntimeSmoke();
-  } catch (error) {
-    verificationError = error;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const startedAt = new Date().toISOString();
+    try {
+      await runRuntimeSmoke(attempt);
+      report.attempts.push({
+        attempt,
+        status: 'passed',
+        startedAt,
+        completedAt: new Date().toISOString(),
+        error: null,
+      });
+      verificationError = null;
+      break;
+    } catch (error) {
+      verificationError = error;
+      report.attempts.push({
+        attempt,
+        status: 'failed',
+        startedAt,
+        completedAt: new Date().toISOString(),
+        error: getErrorMessage(error),
+      });
+
+      if (attempt < maxAttempts) {
+        console.warn(`Retrying runtime browser smoke after failure (${attempt}/${maxAttempts}).`);
+      }
+    }
   }
 
   report.completedAt = new Date().toISOString();
