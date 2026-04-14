@@ -1,0 +1,42 @@
+{
+  "family_id": "PF-THAI-CHILI",
+  "generated_at": "2026-04-15T00:00:00.000Z",
+  "template_version": "2.0",
+  "release_candidate": {
+    "release_version": "2026.4.1",
+    "release_notes": "Initial frozen candidate for Thai Chili family with linked analytics, QC, and procurement policies.",
+    "tag": "v2026.4.1"
+  },
+  "required_files": [
+    "pepper_source_registry.json",
+    "pepper_node_relations.json",
+    "pepper_analytical_sample_records.json",
+    "pepper_qc_schema.json",
+    "pepper_procurement_rules.json",
+    "master_node_integration_template_v2.json"
+  ],
+  "assembly_candidates": [
+    {
+      "candidate_id": "ASM-TH-CHILI-001",
+      "node_id": "L4_KARIANG_DRY_POWDER",
+      "source_ids": [
+        "SRC-TH-CHILI-CLASS-2025",
+        "SRC-TH-CHILI-HPLC-2025",
+        "SRC-TH-CHILI-QC-2026",
+        "SRC-TH-CHILI-PROC-2026"
+      ],
+      "qc_rule_ids": [
+        "QC-TH-CHILI-001",
+        "QC-TH-CHILI-002"
+      ],
+      "procurement_rule_ids": [
+        "PRC-TH-CHILI-001"
+      ],
+      "analytical_record_ids": [
+        "ANL-TH-CHILI-001",
+        "ANL-TH-CHILI-002"
+      ],
+      "operational_required": true
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/chili-ontology/master_node_integration_template_v2.schema.json",
+  "title": "Master Node Integration Template V2",
+  "type": "object",
+  "required": [
+    "family_id",
+    "generated_at",
+    "template_version",
+    "release_candidate",
+    "required_files",
+    "assembly_candidates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "family_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "template_version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "release_candidate": {
+      "type": "object",
+      "required": [
+        "release_version",
+        "release_notes",
+        "tag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "release_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "release_notes": {
+          "type": "string",
+          "minLength": 3
+        },
+        "tag": {
+          "type": "string",
+          "pattern": "^v\\d+\\.\\d+\\.\\d+$"
+        }
+      }
+    },
+    "required_files": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    },
+    "assembly_candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "node_id",
+          "source_ids",
+          "qc_rule_ids",
+          "procurement_rule_ids",
+          "analytical_record_ids",
+          "operational_required"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "pattern": "^ASM-[A-Z0-9-]+$"
+          },
+          "node_id": {
+            "type": "string",
+            "pattern": "^L[1-4]_[A-Z0-9_]+$"
+          },
+          "source_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^SRC-[A-Z0-9-]+$"
+            }
+          },
+          "qc_rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^QC-[A-Z0-9-]+$"
+            }
+          },
+          "procurement_rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^PRC-[A-Z0-9-]+$"
+            }
+          },
+          "analytical_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ANL-[A-Z0-9-]+$"
+            }
+          },
+          "operational_required": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

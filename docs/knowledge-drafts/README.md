@@ -34,6 +34,8 @@ artifact ที่ importer สร้างในโฟลเดอร์นี�
 12. [docs/knowledge-drafts/mu-hong-phuket/PK01_PRODUCT_FORMULATION_TH.md](docs/knowledge-drafts/mu-hong-phuket/PK01_PRODUCT_FORMULATION_TH.md)
 13. [docs/knowledge-drafts/mu-hong-phuket/PK02_PROCESS_VALIDATION_TH.md](docs/knowledge-drafts/mu-hong-phuket/PK02_PROCESS_VALIDATION_TH.md)
 14. [docs/knowledge-drafts/mu-hong-phuket/PK03_PACKAGING_ASSEMBLY_CONTEXT_TH.md](docs/knowledge-drafts/mu-hong-phuket/PK03_PACKAGING_ASSEMBLY_CONTEXT_TH.md)
+15. [docs/knowledge-drafts/THAI_CHILI_FAMILY_MASTER_ONTOLOGY_FROZEN_RELEASE_WORKFLOW_TH.md](docs/knowledge-drafts/THAI_CHILI_FAMILY_MASTER_ONTOLOGY_FROZEN_RELEASE_WORKFLOW_TH.md)
+16. [docs/knowledge-drafts/INDEX-THAI-CHILI-ONTOLOGY-2026-04.md](docs/knowledge-drafts/INDEX-THAI-CHILI-ONTOLOGY-2026-04.md)
 
 ## หมายเหตุสำคัญ
 

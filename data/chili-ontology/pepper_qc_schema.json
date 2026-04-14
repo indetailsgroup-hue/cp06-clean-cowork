@@ -1,0 +1,30 @@
+{
+  "family_id": "PF-THAI-CHILI",
+  "generated_at": "2026-04-15T00:00:00.000Z",
+  "qc_rules": [
+    {
+      "qc_rule_id": "QC-TH-CHILI-001",
+      "applies_to_node_id": "L4_KARIANG_DRY_POWDER",
+      "checkpoint_metric": "SHU",
+      "comparison": "between",
+      "threshold_min": 30000,
+      "threshold_max": 120000,
+      "unit": "SHU",
+      "fail_action": "hold_and_test",
+      "severity": "high",
+      "source_id": "SRC-TH-CHILI-QC-2026"
+    },
+    {
+      "qc_rule_id": "QC-TH-CHILI-002",
+      "applies_to_node_id": "L4_KARIANG_DRY_POWDER",
+      "checkpoint_metric": "moisture",
+      "comparison": "<=",
+      "threshold_min": 0,
+      "threshold_max": 12,
+      "unit": "percent",
+      "fail_action": "reject",
+      "severity": "critical",
+      "source_id": "SRC-TH-CHILI-QC-2026"
+    }
+  ]
+}

@@ -19,6 +19,8 @@
     "preflight:pilot-rollout-review": "node scripts/checkControlPlaneEnv.mjs pilot-rollout-review",
     "verify:control-plane": "node scripts/verifyControlPlane.mjs",
     "verify:control-plane:full": "node scripts/verifyControlPlane.mjs --include-smoke",
+    "verify:chili-ontology": "node scripts/verifyChiliOntologyRelease.mjs",
+    "verify:chili-ontology:strict": "node scripts/verifyChiliOntologyRelease.mjs --strict-release",
     "verify:supplier-compliance": "node scripts/verifySupplierComplianceReadiness.mjs",
     "pilot:build-rollout-packet": "node scripts/buildPilotRolloutPacket.mjs",
     "pilot:verify-readiness": "node scripts/verifyPilotRolloutReadiness.mjs",

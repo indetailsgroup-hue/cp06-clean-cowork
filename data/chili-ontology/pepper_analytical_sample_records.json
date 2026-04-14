@@ -1,0 +1,36 @@
+{
+  "family_id": "PF-THAI-CHILI",
+  "generated_at": "2026-04-15T00:00:00.000Z",
+  "sample_records": [
+    {
+      "analytical_record_id": "ANL-TH-CHILI-001",
+      "sample_id": "SMP-TH-CHILI-240401",
+      "node_id": "L4_KARIANG_DRY_POWDER",
+      "metric": "SHU",
+      "value": 74250,
+      "unit": "SHU",
+      "method": "HPLC capsaicinoid conversion",
+      "source_id": "SRC-TH-CHILI-HPLC-2025",
+      "measured_at": "2026-04-01T07:00:00.000Z",
+      "sample_metadata": {
+        "lot_code": "LOT-KRG-0401",
+        "moisture_percent": 10.8
+      }
+    },
+    {
+      "analytical_record_id": "ANL-TH-CHILI-002",
+      "sample_id": "SMP-TH-CHILI-240401",
+      "node_id": "L4_KARIANG_DRY_POWDER",
+      "metric": "capsaicin",
+      "value": 2.1,
+      "unit": "mg/g",
+      "method": "HPLC UV detection",
+      "source_id": "SRC-TH-CHILI-HPLC-2025",
+      "measured_at": "2026-04-01T07:00:00.000Z",
+      "sample_metadata": {
+        "lot_code": "LOT-KRG-0401",
+        "solvent": "ethanol"
+      }
+    }
+  ]
+}
