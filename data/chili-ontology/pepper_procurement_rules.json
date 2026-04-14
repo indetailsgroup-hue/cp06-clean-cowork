@@ -1,0 +1,25 @@
+{
+  "family_id": "PF-THAI-CHILI",
+  "generated_at": "2026-04-15T00:00:00.000Z",
+  "procurement_rules": [
+    {
+      "procurement_rule_id": "PRC-TH-CHILI-001",
+      "applies_to_node_id": "L4_KARIANG_DRY_POWDER",
+      "accept_conditions": [
+        "COA present and signed by approved lab",
+        "Moisture report is less than or equal to 12 percent",
+        "No visible mold or foreign material"
+      ],
+      "reject_conditions": [
+        "Aflatoxin total exceeds plant threshold",
+        "Moisture exceeds 12 percent",
+        "Failed identity confirmation for Kariang subtype"
+      ],
+      "hold_conditions": [
+        "COA missing but incoming lot is required for urgent production"
+      ],
+      "escalation_path": "procurement_lead -> qa_manager -> operations_director",
+      "source_id": "SRC-TH-CHILI-PROC-2026"
+    }
+  ]
+}

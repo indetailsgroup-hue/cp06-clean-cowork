@@ -1,4 +1,4 @@
-import type { IngredientRow, RecipeRow, SupplierSyncItem } from '../../types';
+import type { IngredientRow, IngredientTaxonomyDefinition, RecipeRow, SupplierSyncItem } from '../../types';
 import { nextIngredientId } from '../../utils/ingredientCatalog';
 import { buildSupplierIngredientRow } from './buildSupplierIngredientRow';
 
@@ -6,9 +6,10 @@ type MergeSupplierItemsArgs = {
   previousRows: IngredientRow[];
   supplierItems: SupplierSyncItem[];
   recipeRows: RecipeRow[];
+  taxonomyDefinitions?: IngredientTaxonomyDefinition[];
 };
 
-export function mergeSupplierItems({ previousRows, supplierItems, recipeRows }: MergeSupplierItemsArgs) {
+export function mergeSupplierItems({ previousRows, supplierItems, recipeRows, taxonomyDefinitions }: MergeSupplierItemsArgs) {
   const nextRows = [...previousRows];
   const skuIndex = new Map<string, number>();
 
@@ -40,6 +41,7 @@ export function mergeSupplierItems({ previousRows, supplierItems, recipeRows }: 
         supplier_sku: supplierSku,
       },
       recipeRows,
+      taxonomyDefinitions,
       id: generateId(),
       existingRow: skuIndex.has(supplierSku) ? nextRows[skuIndex.get(supplierSku)!] : undefined,
     });

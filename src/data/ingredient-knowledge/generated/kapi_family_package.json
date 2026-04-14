@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0",
+  "family_id": "KAPI",
+  "family_name_th": "กะปิ",
+  "family_name_en": "Thai Shrimp Paste",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Lopetcharat et al. 2001 (Food Rev. Int.) — fermented shrimp paste review",
+    "Yongsawatdigul et al. 2004 (J. Food Sci.) — Thai shrimp paste volatile profile",
+    "Faithong et al. 2010 (Int. J. Food Microbiol.) — fermented shrimp paste microbiota",
+    "Dissaraphong et al. 2006 (Bioresour. Technol.) — kapi macronutrient and mineral",
+    "TCCK Knowledge Compilation 2026-04-14"
+  ],
+  "nodes": [
+
+    {
+      "node_id": "KAPI",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Thai Shrimp Paste (Kapi)",
+      "thai_name": "กะปิ",
+      "synonyms": ["kapi", "kha-pi", "shrimp paste", "belacan (Malaysian equiv.)", "bagoong alamang (Philippine equiv.)"],
+      "species": "Acetes japonicus, Mesopodopsis orientalis, Acetes erythraeus (varies by region/grade)",
+      "classification_type": "culinary",
+      "ambiguity_status": "semi-ambiguous",
+      "evidence_count": 11,
+      "source_domains": ["food_chemistry", "sensory_science", "fermentation_science", "postharvest_science"],
+      "taxonomy_type": "Fermented shrimp product — not a single species, varies by raw material and region",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "กะปิไทยคือผลิตภัณฑ์หมัก (fermented product) ที่ได้จากการผสมกุ้งเคย (krill/small shrimp) กับเกลือในสัดส่วน 1:3–1:15 แล้วหมักบ่มในที่ร่ม 3–6 เดือน ก่อน sun-drying — สารสำคัญคือ Umami peptides (glutamate, inosinate), Valeric acid, Trimethylamine (TMA), และ volatile sulfide compounds จากกระบวนการ microbial fermentation",
+        "why_matters": "กะปิเป็น Top Note + Umami anchor ของเครื่องแกงไทยทุกสูตร — ใส่ท้ายสุดเสมอเพื่อ trap Volatile sulfides ภายใน paste (CCP). วัตถุดิบต้นทาง (เคยตาดำ vs เคยตาแดง), สัดส่วนเกลือ, และระยะหมักต่างกันอย่างมีนัยสำคัญในด้าน aroma intensity, umami depth, และ salinity",
+        "subdivision_logic": "แบ่งตาม: (1) วัตถุดิบ — เคยตาดำ (premium) vs เคยตาแดง (intense) vs กุ้งฝอย (crude) vs กากน้ำปลา (industrial), (2) แหล่งผลิต — เพชรบุรี/สมุทรสาคร/สงขลา/ระนอง มีลักษณะต่างกัน, (3) เกลือ:เคย ratio — กำหนดความเค็มและ fermentation profile",
+        "key_variation_axes": [
+          "raw material — เคยตาดำ (Mesopodopsis) vs เคยตาแดง (Acetes) vs กุ้งฝอย",
+          "salt ratio — 5:1 (เพชรบุรี, เค็มมาก) to 15:1 (ระนอง, สมดุล)",
+          "fermentation duration — 3 months (mild) to 6+ months (deep umami)",
+          "regional identity — เพชรบุรี, สมุทรสาคร, สงขลา, ระนอง each has distinct profile",
+          "processing state — สด (raw paste) vs sun-dried vs roasted (เผาไฟ)"
+        ]
+      }
+    },
+
+    {
+      "node_id": "KAPI-KLAY-THADUM",
+      "parent_id": "KAPI",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "กะปิเคยตาดำ (Premium grade)",
+      "thai_name": "กะปิเคยตาดำ",
+      "synonyms": ["black-eye krill paste", "เคยตาดำ", "กะปิแม่กลอง"],
+      "species": "Mesopodopsis orientalis (เคยตาดำ, black-eye krill)",
+      "classification_type": "agricultural",
+      "ambiguity_status": "clear",
+      "evidence_count": 8,
+      "source_domains": ["food_chemistry", "fermentation_science", "sensory_science"],
+      "taxonomy_type": "Premium-grade fermented krill paste — Mesopodopsis orientalis + salt",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "high",
+      "research_depth": "medium",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "umami_support", "evidence": "evidence-based", "notes": "Free glutamate + umami peptides from fermentation proteolysis — depth umami anchor of Thai curry paste" },
+        { "role": "top_note", "evidence": "evidence-based", "notes": "Valeric acid + volatile sulfides = identity 'kapi note' — CCP: ใส่ท้ายสุดเพื่อ trap volatiles" },
+        { "role": "flavor_bridge", "evidence": "evidence-based", "notes": "Bridges allium pungency (garlic/shallot) to Capsanthin-Capsaicin base note in paste" },
+        { "role": "preservative_support", "evidence": "evidence-based", "notes": "High salt + low Aw (<0.80) + fermentation acids inhibit spoilage organisms" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.85,
+        "umami": 0.9,
+        "sweetness": 0.05,
+        "saltiness": 0.7,
+        "sourness": 0.1,
+        "bitterness": 0.05,
+        "heat": 0.0,
+        "aroma_strength": 0.9,
+        "pungency": 0.5,
+        "astringency": 0.0,
+        "herbal_freshness": 0.0,
+        "sulfur_intensity": 0.75,
+        "fatty_richness": 0.2,
+        "color_impact": 0.3,
+        "confidence": "high",
+        "notes": "Dominant umami + sulfur signature. Small quantity (800g/10kg CP-01) delivers outsized flavor impact."
+      },
+      "aroma_architecture": {
+        "top_note": "Volatile sulfides (DMS, DMDS) + TMA — sharp fermented shrimp identity note",
+        "middle_note": "Valeric acid + free fatty acids — persistent depth, rancid-savory",
+        "base_note": "Glutamate-driven umami backbone — no direct aroma, pure taste",
+        "dominant_layer": "top",
+        "role_in_thai_system": "Umami anchor + fermented identity — transforms raw paste into distinctly Thai profile",
+        "aroma_function": "backbone",
+        "key_volatile_compounds": ["Dimethyl sulfide (DMS)", "Dimethyl disulfide (DMDS)", "Trimethylamine (TMA)", "Valeric acid", "3-Methylbutanal"]
+      },
+      "processing_behavior": {
+        "heat_response": "Sulfide volatiles evaporate rapidly >60°C — ใส่ท้ายสุดเพื่อ trap กลิ่น (TCCK CCP)",
+        "volatility": "high",
+        "water_solubility": "high",
+        "oil_behavior": "Umami peptides water-soluble; fatty acids partition into oil phase",
+        "maillard_participation": true,
+        "enzymatic_release": "Proteolysis during fermentation generates free amino acids; no significant enzyme activity in finished paste",
+        "oxidation_sensitivity": "medium",
+        "degradation_risks": [
+          "Sulfide volatiles lost if added early in cooking process (CCP violation)",
+          "Histamine formation risk if raw material not properly salted/chilled before fermentation"
+        ],
+        "bitterness_risks": ["Excessive paste (>1,500g/10kg) → marine-bitter overload", "Improperly fermented material → astringent bitterness"],
+        "color_changes": "Pink-purple paste darkens to dark purple-brown in paste. No significant contribution to final dish color.",
+        "texture_changes": "Fine paste — no textural issue",
+        "coconut_milk_compatibility": "Excellent — umami peptides disperse into aqueous gati phase",
+        "frying_roasting_simmering": "เผาไฟ (roasting on charcoal): Maillard intensifies, sulfides partially lost, smoky-sweet note develops — used in น้ำพริกกะปิ"
+      },
+      "chemical_composition": {
+        "water_pct": 50,
+        "carbohydrate_pct": 2,
+        "protein_pct": 20,
+        "fat_pct": 3,
+        "fiber_pct": 0,
+        "ash_pct": 25,
+        "key_compounds": [
+          { "compound": "Free glutamate", "value": "500–2,500 mg/100g (varies by fermentation)", "significance": "Primary umami driver — taste-active", "evidence": "evidence-based" },
+          { "compound": "Valeric acid (pentanoic acid)", "value": "Major volatile acid", "significance": "Identity 'kapi note' — fermentation metabolite", "evidence": "evidence-based" },
+          { "compound": "Dimethyl sulfide (DMS) + DMDS", "value": "Major volatile sulfide fraction", "significance": "Sharp fermented shrimp aroma — CCP: trap by adding last", "evidence": "evidence-based" },
+          { "compound": "NaCl", "value": "20–35% by weight", "significance": "Preservation + taste modulation", "evidence": "evidence-based" },
+          { "compound": "Histamine", "value": "Varies — must be <40 mg/100g (HACCP limit)", "significance": "HACCP safety concern — biogenic amine", "evidence": "evidence-based" }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "600–1,000g per 10kg batch (TCCK CP-01 standard: 800g)",
+        "practical_thai_range": "6–10% of paste weight [inferred]",
+        "overuse_effects": ["Marine-sulfur dominance masks chili/allium notes", "Saltiness overload — lose GP control", "Histamine risk at extreme quantities"],
+        "sensory_overload_risks": ["Sulfide overload → 'rotten' perception if >1,500g/10kg and not properly trapped"],
+        "bitterness_risks": ["Poor-quality kapi → astringent bitter marine note"],
+        "instability_risks": [
+          "CRITICAL: ห้ามใส่ก่อนพริก — Volatile sulfides evaporate, loses identity aroma",
+          "Histamine increases on improper storage (warm, open container)"
+        ],
+        "safety_concerns": ["Histamine ≤ 40 mg/100g (HACCP limit)", "High salt — ควรตรวจ NaCl ทุก lot"],
+        "allergen_concerns": ["Crustacean shellfish allergen (shrimp/krill) — must declare on label"],
+        "storage_limits": "ปิดสนิท 4°C: 3–6 เดือน. Ambient sealed: 2–3 เดือน.",
+        "lot_variability_notes": "Umami intensity varies 3–5× between producers. Always specify producer + grade in PO.",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "Immediate — NaCl + glutamate hit tongue instantly",
+        "peak": "3–10s — umami bloom",
+        "finish": "Long — glutamate persistence 3–5 minutes",
+        "lingering_effects": "Savory umami aftertaste, mild sulfur",
+        "aftertaste": "Savory, slightly briny",
+        "trigeminal_persistence": "none",
+        "aroma_persistence": "high"
+      },
+      "thai_system_fit": [
+        { "system": "แกงส้มกลาง", "fit_level": "essential", "role": "Top Note umami anchor — 800g/10kg CP-01, ใส่ step 4 (สุดท้าย)", "pairing_notes": "โขลกพร้อม paste ขั้นตอนสุดท้าย ไม่โขลกก่อน" },
+        { "system": "แกงส้มใต้", "fit_level": "essential", "role": "กะปิแกงใต้ 1,800g/10kg CP-02 — สูตรใต้ใช้มากกว่า", "pairing_notes": "ระนองหรือสงขลากะปิ สัดส่วนสูงกว่า CP-01" },
+        { "system": "น้ำพริก", "fit_level": "essential", "role": "Backbone umami — น้ำพริกกะปิทุกชนิด", "pairing_notes": "เผาไฟ → Maillard note พิเศษ" },
+        { "system": "แกงเขียวหวาน", "fit_level": "medium", "role": "Minor umami support — CP-06 ใช้น้อยกว่า", "pairing_notes": "ใส่ท้ายสุดเช่นกัน" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "high",
+        "lot_variability": "high",
+        "best_form_for_scale": "กะปิสำเร็จรูปจากผู้ผลิตที่ผ่าน GMP — ระบุ producer + grade ใน PO",
+        "prep_difficulty": "low",
+        "process_losses": "0%",
+        "aroma_stability": "low",
+        "storage_stability": "high",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "4°C sealed: 3–6 เดือน. ห้าม freeze (texture changes)",
+        "qc_checkpoints": [
+          "Smell: pungent fermented shrimp, ไม่มีกลิ่นเน่าหรือ rancid",
+          "Color: สีม่วงอมน้ำตาล สม่ำเสมอ",
+          "Texture: เนื้อละเอียด ไม่มีก้อน ไม่มีเม็ดเกลือใหญ่",
+          "Histamine test ทุก lot (ต้อง ≤40 mg/100g)"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "histamine",
+            "unit": "mg/100g",
+            "max": 40,
+            "action_on_breach": "reject",
+            "test_method": "ELISA or HPLC",
+            "source": "CODEX STAN 193-1995 biogenic amine limit for fermented fishery products"
+          },
+          {
+            "name": "nacl_content",
+            "unit": "%",
+            "min": 15,
+            "max": 35,
+            "action_on_breach": "hold_and_test",
+            "test_method": "Argentometric titration (Mohr method)",
+            "source": "TCCK recipe balance — NaCl governs saltiness and Aw control"
+          },
+          {
+            "name": "water_activity_aw",
+            "unit": "aw",
+            "max": 0.80,
+            "action_on_breach": "hold_and_test",
+            "test_method": "Water activity meter",
+            "source": "Microbial safety — Aw <0.80 inhibits most spoilage organisms"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": ["ตราชั่ง (Premium, สมุทรสาคร)", "กะปิเทพา OTOP★ (สงขลา)", "เคยระนอง Premium"],
+          "provenance_spec": "ระบุ producer ใน PO — ห้ามรับ lot ที่ไม่ระบุแหล่งผลิต",
+          "reject_on": [
+            "Rancid/putrid smell (acrid, not fermented-pungent)",
+            "Visible mold",
+            "Histamine >40 mg/100g",
+            "Water-separated or liquid pooling in container"
+          ],
+          "hold_on": [
+            "Color inconsistency between lots",
+            "Unusual sourness beyond normal fermentation note"
+          ],
+          "lot_documentation": ["Producer certificate", "Histamine test COA", "NaCl content COA", "Crustacean allergen declaration"],
+          "receiving_temp_c": { "min": 4, "max": 25 },
+          "shelf_life_on_receipt_days": 60
+        },
+        "key_failure_modes": [
+          "CRITICAL CCP: ใส่กะปิก่อนพริก — Volatile sulfides ระเหยหมด → paste ไม่มีกลิ่นกะปิ",
+          "Lot variability: umami intensity แตกต่าง 3-5× ระหว่าง producer → saltiness/umami drift",
+          "Histamine spike ถ้าเก็บใน ambient ที่อุณหภูมิสูงหลังเปิดฝา",
+          "Crustacean allergen: ต้อง declare บนฉลากทุกสินค้าที่มีกะปิเป็นส่วนผสม"
+        ]
+      }
+    }
+
+  ]
+}

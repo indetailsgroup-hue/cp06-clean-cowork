@@ -18,6 +18,7 @@ const ingredientRows: IngredientRow[] = [
     storage: 'แช่เย็น (Chilled)',
     mainCategory: 'เนื้อไก่ (Poultry)',
     subCategory: 'Poultry | Fresh Poultry',
+    specificType: 'อกไก่สด',
     gpcBrickCode: '10005818',
     defaultYieldPct: 0.85,
     refinedYieldPct: 0.86,
@@ -37,6 +38,7 @@ const ingredientRows: IngredientRow[] = [
     storage: 'แช่เย็น (Chilled)',
     mainCategory: 'นม ไข่และชีส (Dairy, Egg & Cheese)',
     subCategory: 'ชีสผสม (Mixed Cheese) / นมสด',
+    specificType: 'นมสดพาสเจอร์ไรส์',
     gpcBrickCode: '10000025',
     defaultYieldPct: 0.96,
   },
@@ -52,6 +54,7 @@ const ingredientRows: IngredientRow[] = [
     storage: 'ห้อง (Room Temp)',
     mainCategory: 'เครื่องปรุงและเครื่องเทศ',
     subCategory: 'เครื่องเทศบด / เครื่องปรุง (Spices / Condiment)',
+    specificType: 'น้ำปลา',
     ledgerCode: '5190-COGS-SEASONING',
     cogsPerUse: 0.2,
   },
@@ -62,6 +65,7 @@ describe('ingredientCatalogView helpers', () => {
     const result = deriveIngredientCatalogOptions(ingredientRows, {
       storage: 'แช่เย็น (Chilled)',
       main: 'เนื้อไก่ (Poultry)',
+      sub: 'Poultry | Fresh Poultry',
     });
 
     expect(result.ingredientStorageOptions).toEqual(['แช่เย็น (Chilled)', 'ห้อง (Room Temp)']);
@@ -70,6 +74,7 @@ describe('ingredientCatalogView helpers', () => {
       'นม ไข่และชีส (Dairy, Egg & Cheese)',
     ]);
     expect(result.ingredientSubOptions).toEqual(['Poultry | Fresh Poultry']);
+    expect(result.ingredientSpecificOptions).toEqual(['อกไก่สด']);
   });
 
   it('calculates phase coverage counts from ingredient catalog enrichment fields', () => {

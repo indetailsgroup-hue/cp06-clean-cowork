@@ -3,10 +3,11 @@ import {
   clearPersistedAppCollections,
   createSeedAppCollections,
   loadAppCollectionsState,
+  normalizeAppCollectionsConfigRows,
   syncAppCollectionsState,
   type AppCollectionsStorageState,
 } from '../../data/appCollectionsStore';
-import type { AppDataPatch } from '../../utils/appDataCrud';
+import type { AppDataCollections, AppDataPatch } from '../../utils/appDataCrud';
 import type { IngredientRow } from '../../types';
 
 export function useAppCollectionsState() {
@@ -49,7 +50,7 @@ export function useAppCollectionsState() {
     if (patch.masterSauceRows) setMasterSauceRows(patch.masterSauceRows);
     if (patch.salesRows) setSalesRows(patch.salesRows);
     if (patch.expenseRows) setExpenseRows(patch.expenseRows);
-    if (patch.configRows) setConfigRows(patch.configRows);
+    if (patch.configRows) setConfigRows(normalizeAppCollectionsConfigRows(patch.configRows));
   };
 
   useEffect(() => {
@@ -76,8 +77,8 @@ export function useAppCollectionsState() {
     configRows,
   ]);
 
-  const restoreSeedCollections = () => {
-    const seedCollections = createSeedAppCollections();
+  const restoreSeedCollections = (nextSeedCollections: AppDataCollections = createSeedAppCollections()) => {
+    const seedCollections = nextSeedCollections;
     seedCollectionsRef.current = seedCollections;
     clearPersistedAppCollections();
     setIngredientRows(seedCollections.ingredientRows);
@@ -88,7 +89,17 @@ export function useAppCollectionsState() {
     setMasterSauceRows(seedCollections.masterSauceRows);
     setSalesRows(seedCollections.salesRows);
     setExpenseRows(seedCollections.expenseRows);
-    setConfigRows(seedCollections.configRows);
+    setConfigRows(normalizeAppCollectionsConfigRows(seedCollections.configRows));
+    setPersistenceState({ source: 'seed', savedAt: null });
+  };
+
+  const adoptSeedIngredientRows = (nextIngredientRows: IngredientRow[]) => {
+    seedCollectionsRef.current = {
+      ...seedCollectionsRef.current,
+      ingredientRows: nextIngredientRows,
+    };
+    clearPersistedAppCollections();
+    setIngredientRows(nextIngredientRows);
     setPersistenceState({ source: 'seed', savedAt: null });
   };
 
@@ -106,6 +117,7 @@ export function useAppCollectionsState() {
     configRows,
     persistenceState,
     restoreSeedCollections,
+    adoptSeedIngredientRows,
     applyPatch,
   };
 }

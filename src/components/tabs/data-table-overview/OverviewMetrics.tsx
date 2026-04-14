@@ -5,6 +5,8 @@ type OverviewMetricsProps = {
   filteredIngredientCount: number;
   ingredientMainCount: number;
   supplierSyncAudit: SupplierSyncAudit | null;
+  runtimeSourceLabel: string;
+  projectionId: string | null;
   phase2Coverage: number;
   phase3Coverage: number;
   phase4Coverage: number;
@@ -15,6 +17,8 @@ export function OverviewMetrics({
   filteredIngredientCount,
   ingredientMainCount,
   supplierSyncAudit,
+  runtimeSourceLabel,
+  projectionId,
   phase2Coverage,
   phase3Coverage,
   phase4Coverage,
@@ -50,11 +54,26 @@ export function OverviewMetrics({
         <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3 mb-4">
           <p className="text-[11px] text-blue-600 font-bold uppercase tracking-wider mb-1">Sync Audit (ล่าสุด)</p>
           <p className="text-sm font-bold text-blue-900">
-            ดึงได้ {supplierSyncAudit.pulledUnique.toLocaleString()} / Makro Found {supplierSyncAudit.makroFound.toLocaleString()}
+            ดึงได้ {supplierSyncAudit.pulledUnique.toLocaleString()} SKU จาก {supplierSyncAudit.sourceCount.toLocaleString()} แหล่งข้อมูล
           </p>
           <p className="text-xs text-blue-700 mt-1">
-            Raw pulled: {supplierSyncAudit.pulled.toLocaleString()} รายการ
+            พบทั้งหมด {supplierSyncAudit.totalFound.toLocaleString()} รายการ · Raw pulled {supplierSyncAudit.pulled.toLocaleString()} รายการ
           </p>
+          {supplierSyncAudit.sourceLabels.length > 0 ? (
+            <p className="text-xs text-blue-700 mt-1">
+              แหล่งที่ sync: {supplierSyncAudit.sourceLabels.join(', ')}
+            </p>
+          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-semibold text-blue-700">
+            <span className="rounded-full bg-white/80 px-2 py-1">
+              Taxonomy authority: {runtimeSourceLabel}
+            </span>
+            {projectionId ? (
+              <span className="rounded-full bg-white/80 px-2 py-1">
+                Projection {projectionId}
+              </span>
+            ) : null}
+          </div>
         </div>
       )}
 

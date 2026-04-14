@@ -1,7 +1,19 @@
 import { getSupabaseClient } from '../../../lib/supabaseClient';
+import { searchNodes, nodeToShortResponse } from '../../../data/ingredient-knowledge/ingredientKnowledgeStore';
 import { AI_RESPONSES } from './aiSopKnowledgeBase';
 import { FALLBACK_AI_REPLY, INITIAL_AI_MESSAGE } from './aiSopMessages';
 import { PDI_ASSETS, SAFETY_LIMITS, SOUS_VIDE_ROWS } from './aiSopReferenceData';
+
+/** Ingredient knowledge store lookup — ESM-safe, returns null on miss */
+function findIngredientStoreReply(input: string): string | null {
+  try {
+    const matches = searchNodes(input);
+    if (matches.length > 0) return nodeToShortResponse(matches[0]);
+  } catch {
+    // store unavailable — degrade gracefully
+  }
+  return null;
+}
 
 export { AI_RESPONSES } from './aiSopKnowledgeBase';
 export { FALLBACK_AI_REPLY, INITIAL_AI_MESSAGE } from './aiSopMessages';
@@ -204,11 +216,17 @@ export async function loadAiSopReleaseSource(
 
 export function findAiSopReply(input: string, bundle: AiSopRuntimeBundle = FALLBACK_AI_SOP_BUNDLE) {
   const lower = input.toLowerCase();
+
+  // 1. Check hand-crafted + vault knowledge base first
   for (const [key, value] of Object.entries(bundle.responses)) {
     if (lower.includes(key)) {
       return value;
     }
   }
+
+  // 2. Fallback: search ingredient knowledge store (hierarchical node system)
+  const ingredientReply = findIngredientStoreReply(input);
+  if (ingredientReply) return ingredientReply;
 
   return bundle.fallbackAiReply;
 }

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/chili-ontology/pepper_source_registry.schema.json",
+  "title": "Pepper Source Registry",
+  "type": "object",
+  "required": [
+    "package_id",
+    "version",
+    "generated_at",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "package_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "title",
+          "year",
+          "reliability_tier",
+          "claim_domains"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "url_or_doi": {
+            "type": "string",
+            "minLength": 3
+          },
+          "reliability_tier": {
+            "type": "string",
+            "enum": [
+              "tier_1",
+              "tier_2",
+              "tier_3"
+            ]
+          },
+          "claim_domains": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "taxonomy",
+                "analytical",
+                "qc",
+                "procurement",
+                "integration",
+                "release"
+              ]
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

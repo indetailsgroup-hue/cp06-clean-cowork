@@ -322,6 +322,47 @@ describe('appDataCrud', () => {
     expect(deletedConfigPatch.configRows).toEqual([]);
   });
 
+  it('blocks supplier sync source rows from the generic config CRUD path', () => {
+    const baseCollections = createCrudCollections();
+    const collections = {
+      ...baseCollections,
+      configRows: [
+        ...baseCollections.configRows,
+        {
+          category: 'supplier_sync_source:vendor_a',
+          value: '{"label":"Vendor A"}',
+        },
+      ],
+    };
+
+    const createdConfigPatch = upsertDataRecord({
+      activeTab: 'config',
+      formData: { category: 'supplier_sync_source:vendor_b', values: '{"label":"Vendor B"}' },
+      editData: null,
+      collections,
+    });
+    expect(createdConfigPatch).toEqual({});
+
+    const editedConfigPatch = upsertDataRecord({
+      activeTab: 'config',
+      formData: { category: 'supplier_sync_source:vendor_a', value: '{"label":"Edited"}' },
+      editData: { category: 'supplier_sync_source:vendor_a' },
+      collections,
+    });
+    expect(editedConfigPatch).toEqual({});
+
+    const renamedIntoSupplierPatch = upsertDataRecord({
+      activeTab: 'config',
+      formData: { category: 'supplier_sync_source:vendor_c', value: '{"label":"Vendor C"}' },
+      editData: { category: 'หมวดหมู่เมนู' },
+      collections,
+    });
+    expect(renamedIntoSupplierPatch).toEqual({});
+
+    const deletedConfigPatch = deleteDataRecord('config', { category: 'supplier_sync_source:vendor_a' }, collections);
+    expect(deletedConfigPatch).toEqual({});
+  });
+
   it('deletes inventory and sales rows by id', () => {
     const collections = createCrudCollections();
 

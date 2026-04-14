@@ -11,8 +11,16 @@ import {
   menuData as initialMenuData,
   recipeData as initialRecipeData,
 } from './catalogData';
+import {
+  getIngredientTaxonomyRuntimeSource,
+  getIngredientTaxonomyRuntimeSourceLabel,
+} from './app-config/ingredientTaxonomyRuntime';
 import type { AppDataCollections } from '../utils/appDataCrud';
-import { normalizeLocalIngredient } from '../utils/ingredientCatalog';
+import {
+  alignIngredientRowsToRuntimeTaxonomy,
+  normalizeLocalIngredient,
+} from '../utils/ingredientCatalog';
+import { sanitizeSupplierSyncSourceRows } from '../hooks/supplier-sync/sourceConfigs';
 
 export const APP_COLLECTIONS_STORAGE_KEY = 'thai-curry-app-collections';
 export const APP_COLLECTIONS_HISTORY_STORAGE_KEY = 'thai-curry-app-collections-history';
@@ -23,9 +31,25 @@ type PersistedAppCollectionsState = {
   version: number;
   savedAt: string;
   collections: AppDataCollections;
+  ingredientTaxonomyMetadata: AppCollectionsIngredientTaxonomyMetadata | null;
 };
 
 export type AppCollectionsSnapshot = PersistedAppCollectionsState;
+
+export type AppCollectionsIngredientTaxonomyMetadata = {
+  status: 'local-fallback' | 'release-projection' | 'supabase-error';
+  runtimeSourceLabel: string;
+  projectionId: string | null;
+  releasedAt: string | null;
+  detail: string | null;
+};
+
+export type AppCollectionsIngredientTaxonomyComparison = {
+  tone: 'success' | 'warning' | 'info';
+  summary: string;
+  snapshotMetadata: AppCollectionsIngredientTaxonomyMetadata | null;
+  currentMetadata: AppCollectionsIngredientTaxonomyMetadata;
+};
 
 export type AppCollectionsStorageSource = 'seed' | 'local-storage';
 
@@ -222,6 +246,10 @@ const APP_COLLECTION_KEYS = Object.keys(APP_COLLECTION_LABELS) as AppCollections
 
 const cloneRows = <Row extends object>(rows: readonly Row[]): Row[] => rows.map((row) => ({ ...row }));
 
+export function normalizeAppCollectionsConfigRows(configRows: AppDataCollections['configRows']): AppDataCollections['configRows'] {
+  return sanitizeSupplierSyncSourceRows(cloneRows(configRows));
+}
+
 const normalizeCollections = (collections: AppDataCollections): AppDataCollections => ({
   ingredientRows: cloneRows(collections.ingredientRows),
   inventoryRows: cloneRows(collections.inventoryRows),
@@ -231,12 +259,101 @@ const normalizeCollections = (collections: AppDataCollections): AppDataCollectio
   masterSauceRows: cloneRows(collections.masterSauceRows),
   salesRows: cloneRows(collections.salesRows),
   expenseRows: cloneRows(collections.expenseRows),
-  configRows: cloneRows(collections.configRows),
+  configRows: normalizeAppCollectionsConfigRows(collections.configRows),
 });
+
+const repairCollectionsToCurrentRuntime = (collections: AppDataCollections): {
+  collections: AppDataCollections;
+  repaired: boolean;
+} => {
+  const normalizedCollections = normalizeCollections(collections);
+  const repairedIngredientRows = alignIngredientRowsToRuntimeTaxonomy(
+    normalizedCollections.ingredientRows,
+    normalizedCollections.recipeRows,
+  );
+
+  if (repairedIngredientRows === normalizedCollections.ingredientRows) {
+    return {
+      collections: normalizedCollections,
+      repaired: false,
+    };
+  }
+
+  return {
+    collections: {
+      ...normalizedCollections,
+      ingredientRows: repairedIngredientRows,
+    },
+    repaired: true,
+  };
+};
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> => (
   typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype
 );
+
+function createAppCollectionsIngredientTaxonomyMetadata(): AppCollectionsIngredientTaxonomyMetadata {
+  const runtimeSource = getIngredientTaxonomyRuntimeSource();
+
+  return {
+    status: runtimeSource.status,
+    runtimeSourceLabel: getIngredientTaxonomyRuntimeSourceLabel(runtimeSource),
+    projectionId: runtimeSource.projectionId,
+    releasedAt: runtimeSource.releasedAt,
+    detail: runtimeSource.detail,
+  };
+}
+
+function normalizeAppCollectionsIngredientTaxonomyMetadata(
+  value: unknown,
+): AppCollectionsIngredientTaxonomyMetadata | null {
+  if (!isPlainObject(value)) {
+    return null;
+  }
+
+  const status = value.status;
+  const runtimeSourceLabel = value.runtimeSourceLabel;
+  const projectionId = value.projectionId;
+  const releasedAt = value.releasedAt;
+  const detail = value.detail;
+
+  if (
+    status !== 'local-fallback'
+    && status !== 'release-projection'
+    && status !== 'supabase-error'
+  ) {
+    return null;
+  }
+
+  if (typeof runtimeSourceLabel !== 'string') {
+    return null;
+  }
+
+  if (projectionId !== null && typeof projectionId !== 'string') {
+    return null;
+  }
+
+  if (releasedAt !== null && typeof releasedAt !== 'string') {
+    return null;
+  }
+
+  if (detail !== null && typeof detail !== 'string') {
+    return null;
+  }
+
+  const normalizedStatus = status;
+  const normalizedProjectionId = projectionId as string | null;
+  const normalizedReleasedAt = releasedAt as string | null;
+  const normalizedDetail = detail as string | null;
+
+  return {
+    status: normalizedStatus,
+    runtimeSourceLabel,
+    projectionId: normalizedProjectionId,
+    releasedAt: normalizedReleasedAt,
+    detail: normalizedDetail,
+  };
+}
 
 const sortForComparison = (value: unknown): unknown => {
   if (Array.isArray(value)) {
@@ -423,7 +540,10 @@ const isCollectionsShape = (value: unknown): value is AppDataCollections => {
   ].every((key) => Array.isArray(value[key]));
 };
 
-const normalizePersistedState = (value: unknown): PersistedAppCollectionsState | null => {
+const normalizePersistedState = (
+  value: unknown,
+  options?: { repairCollectionsToRuntime?: boolean },
+): PersistedAppCollectionsState | null => {
   if (!isPlainObject(value)) {
     return null;
   }
@@ -431,15 +551,22 @@ const normalizePersistedState = (value: unknown): PersistedAppCollectionsState |
   const version = value.version;
   const savedAt = value.savedAt;
   const collections = value.collections;
+  const ingredientTaxonomyMetadata = normalizeAppCollectionsIngredientTaxonomyMetadata(value.ingredientTaxonomyMetadata);
 
   if (version !== APP_COLLECTIONS_STORAGE_VERSION || typeof savedAt !== 'string' || !isCollectionsShape(collections)) {
     return null;
   }
 
+  const normalizedCollections = normalizeCollections(collections);
+  const nextCollections = options?.repairCollectionsToRuntime
+    ? repairCollectionsToCurrentRuntime(normalizedCollections).collections
+    : normalizedCollections;
+
   return {
     version,
     savedAt,
-    collections: normalizeCollections(collections),
+    collections: nextCollections,
+    ingredientTaxonomyMetadata,
   };
 };
 
@@ -491,7 +618,9 @@ const createAppCollectionsHistoryEntryId = (savedAt: string) => (
 
 export function createSeedAppCollections(): AppDataCollections {
   return {
-    ingredientRows: initialIngredientsData.map((row) => normalizeLocalIngredient(row, initialRecipeData)),
+    ingredientRows: initialIngredientsData.map((row) => normalizeLocalIngredient(row, initialRecipeData, {
+      forceRuntimeTaxonomy: true,
+    })),
     inventoryRows: cloneRows(initialInventoryData),
     purchaseRows: cloneRows(initialPurchaseData),
     menuRows: cloneRows(initialMenuData),
@@ -511,6 +640,53 @@ export function createAppCollectionsSnapshot(
     version: APP_COLLECTIONS_STORAGE_VERSION,
     savedAt,
     collections: normalizeCollections(collections),
+    ingredientTaxonomyMetadata: createAppCollectionsIngredientTaxonomyMetadata(),
+  };
+}
+
+export function getCurrentAppCollectionsIngredientTaxonomyMetadata(): AppCollectionsIngredientTaxonomyMetadata {
+  return createAppCollectionsIngredientTaxonomyMetadata();
+}
+
+export function compareAppCollectionsSnapshotIngredientTaxonomy(
+  snapshot: AppCollectionsSnapshot,
+): AppCollectionsIngredientTaxonomyComparison {
+  const currentMetadata = createAppCollectionsIngredientTaxonomyMetadata();
+  const snapshotMetadata = snapshot.ingredientTaxonomyMetadata;
+
+  if (!snapshotMetadata) {
+    return {
+      tone: 'info',
+      summary: 'snapshot นี้ไม่มี taxonomy runtime metadata จึงยืนยัน authority ที่ใช้ตอน export ไม่ได้',
+      snapshotMetadata: null,
+      currentMetadata,
+    };
+  }
+
+  if (
+    snapshotMetadata.status === currentMetadata.status
+    && snapshotMetadata.projectionId === currentMetadata.projectionId
+  ) {
+    return {
+      tone: 'success',
+      summary: 'snapshot นี้สร้างจาก ingredient taxonomy runtime เดียวกับ session ปัจจุบัน',
+      snapshotMetadata,
+      currentMetadata,
+    };
+  }
+
+  const snapshotProjectionLabel = snapshotMetadata.projectionId
+    ? `${snapshotMetadata.runtimeSourceLabel} · Projection ${snapshotMetadata.projectionId}`
+    : snapshotMetadata.runtimeSourceLabel;
+  const currentProjectionLabel = currentMetadata.projectionId
+    ? `${currentMetadata.runtimeSourceLabel} · Projection ${currentMetadata.projectionId}`
+    : currentMetadata.runtimeSourceLabel;
+
+  return {
+    tone: 'warning',
+    summary: `snapshot นี้สร้างจาก ${snapshotProjectionLabel} แต่ session ปัจจุบันใช้ ${currentProjectionLabel}`,
+    snapshotMetadata,
+    currentMetadata,
   };
 }
 
@@ -693,7 +869,10 @@ export function loadAppCollectionsHistory(): AppCollectionsHistoryEntry[] {
       .filter((entry): entry is AppCollectionsHistoryEntry => entry !== null)
       .slice(0, APP_COLLECTIONS_HISTORY_LIMIT);
 
-    if (normalizedEntries.length !== parsedValue.length) {
+    if (
+      normalizedEntries.length !== parsedValue.length
+      || JSON.stringify(parsedValue.slice(0, APP_COLLECTIONS_HISTORY_LIMIT)) !== JSON.stringify(normalizedEntries)
+    ) {
       persistAppCollectionsHistory(normalizedEntries);
     }
 
@@ -860,7 +1039,9 @@ export function loadAppCollectionsState(seedCollections = createSeedAppCollectio
       };
     }
 
-    const persistedState = normalizePersistedState(JSON.parse(storedValue) as unknown);
+    const persistedState = normalizePersistedState(JSON.parse(storedValue) as unknown, {
+      repairCollectionsToRuntime: true,
+    });
     if (!persistedState) {
       clearPersistedAppCollections();
       return {
@@ -868,6 +1049,10 @@ export function loadAppCollectionsState(seedCollections = createSeedAppCollectio
         source: 'seed',
         savedAt: null,
       };
+    }
+
+    if (JSON.stringify(persistedState) !== JSON.stringify(JSON.parse(storedValue) as unknown)) {
+      window.localStorage.setItem(APP_COLLECTIONS_STORAGE_KEY, JSON.stringify(persistedState));
     }
 
     return {

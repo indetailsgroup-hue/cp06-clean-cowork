@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0",
+  "family_id": "LEMONGRASS",
+  "family_name_th": "ตะไคร้",
+  "family_name_en": "Lemongrass",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Cheel et al. 2005 (J. Agric. Food Chem.) — C. citratus essential oil composition",
+    "Boukhatem et al. 2014 (Libyan J. Med.) — lemongrass antimicrobial review",
+    "Mirghani et al. 2012 (J. Med. Plants Res.) — citral stability and processing",
+    "Ravindran et al. 2002 (Spices, Herbs and Edible Fungi, Elsevier) — Cymbopogon",
+    "BATCH-34 TCCK Research Session 2026-04-13"
+  ],
+  "nodes": [
+
+    {
+      "node_id": "LEMONGRASS",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Lemongrass",
+      "thai_name": "ตะไคร้",
+      "synonyms": ["lemongrass", "ta-khrai", "citronella grass (C. nardus — different spp.)", "fever grass"],
+      "species": "Cymbopogon citratus (DC.) Stapf",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "semi-ambiguous",
+      "evidence_count": 10,
+      "source_domains": ["food_chemistry", "sensory_science", "agricultural_research", "postharvest_science"],
+      "taxonomy_type": "Poaceae family, Cymbopogon genus — West Indian type (C. citratus) is standard Thai culinary material",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "ตะไคร้ (Cymbopogon citratus) เป็นหญ้าเขตร้อนที่มีน้ำมันหอมระเหยสูง สารหลักคือ Citral (~60–80% ของ EO) ซึ่งเป็นผลรวมของ Geranial (Citral a) และ Neral (Citral b) — ให้กลิ่นมะนาว-ดอกไม้เป็น identity หลัก ส่วน Geraniol, Linalool, β-Myrcene เป็น supporting compounds",
+        "why_matters": "ตะไคร้เป็น Middle Note ที่ขาดไม่ได้ใน CP-06 แกงเขียวหวาน (2,000g/10kg) และ Tom Kha — Citral จับคู่กับ Chlorophyll ของพริกเขียว, Galangin ของข่า และ Limonene ของใบมะกรูดสร้าง VOC matrix ที่เป็น signature ของแกงไทยภาคกลาง ⚠️ Citral ไม่เสถียรใน pH ต่ำมาก (<4.0) และอุณหภูมิสูง",
+        "subdivision_logic": "แบ่งตาม: (1) species — C. citratus (culinary standard) vs C. nardus (citronella, NOT culinary), (2) maturity — young tender vs mature fibrous, (3) part used — ลำต้นอ่อน (ไส้ขาว) vs ลำต้นแก่ vs ใบ, (4) form — สดหั่น / ตำ / บด / แช่แข็ง / extract",
+        "key_variation_axes": [
+          "species — C. citratus (Citral สูง, culinary) vs C. nardus (citronellal dominant, NOT for food)",
+          "maturity — อ่อน (citral เข้มข้นกว่า) vs แก่ (ใยมาก, citral เจือจาง)",
+          "anatomical part — ไส้ขาวอ่อน (Citral max) vs ส่วนเขียว (lower Citral) vs ใบ (ต่ำสุด)",
+          "processing — สดหั่น (full spectrum) vs frozen (moderate loss) vs dried (>50% Citral loss)",
+          "pH environment — Citral stable 4.5–7.0, degrades <4.0 → off-flavors (menthol-like)"
+        ]
+      }
+    },
+
+    {
+      "node_id": "LEMONGRASS-THAI",
+      "parent_id": "LEMONGRASS",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "Thai culinary lemongrass (C. citratus)",
+      "thai_name": "ตะไคร้สด",
+      "synonyms": ["West Indian lemongrass", "ตะไคร้กอ", "ta-khrai"],
+      "species": "Cymbopogon citratus (DC.) Stapf",
+      "classification_type": "culinary",
+      "ambiguity_status": "clear",
+      "evidence_count": 9,
+      "source_domains": ["food_chemistry", "sensory_science", "agricultural_research"],
+      "taxonomy_type": "Standard culinary lemongrass — Poaceae, Cymbopogon citratus",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "middle_note", "evidence": "evidence-based", "notes": "Citral (Geranial + Neral) 60-80% EO — lemon-floral Middle Note identity of Thai curry" },
+        { "role": "aroma_source", "evidence": "evidence-based", "notes": "Geraniol, Linalool, β-Myrcene supporting compounds" },
+        { "role": "flavor_bridge", "evidence": "evidence-based", "notes": "Bridges green chili freshness (Capsaicin, Chlorophyll) with galangal earthiness (1,8-Cineole) and kaffir lime top note (Limonene)" },
+        { "role": "antimicrobial_support", "evidence": "evidence-based", "notes": "Citral MIC vs E. coli 0.1-0.5 µL/mL; vs S. aureus 0.1-0.3 µL/mL (Boukhatem et al. 2014)" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.75,
+        "umami": 0.0,
+        "sweetness": 0.1,
+        "saltiness": 0.0,
+        "sourness": 0.05,
+        "bitterness": 0.05,
+        "heat": 0.0,
+        "aroma_strength": 0.9,
+        "pungency": 0.1,
+        "astringency": 0.05,
+        "herbal_freshness": 0.85,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.0,
+        "confidence": "high",
+        "notes": "Aroma is the primary contribution — highest among Thai curry Middle Note ingredients. Essentially no heat, umami, or color."
+      },
+      "aroma_architecture": {
+        "top_note": "β-Myrcene — initial green-citrus flash, fast-dissipating",
+        "middle_note": "Citral (Geranial:Neral 60:40) — persistent lemon-floral body, identity compound of Thai curry",
+        "base_note": "Geraniol — rose-like sweet undertone, anchors persistence",
+        "dominant_layer": "middle",
+        "role_in_thai_system": "Middle Note identity compound — ตะไคร้ ร่วมกับ ข่า และ ใบมะกรูด = Thai curry VOC signature",
+        "aroma_function": "backbone",
+        "key_volatile_compounds": ["Citral (Geranial + Neral)", "Geraniol", "Linalool", "β-Myrcene", "Citronellal", "α-Terpineol"]
+      },
+      "processing_behavior": {
+        "heat_response": "Citral volatile at 229°C — partially survives simmering ≤30 min. >60 min simmering: significant Citral loss, aroma flattens",
+        "volatility": "high",
+        "water_solubility": "low",
+        "oil_behavior": "Citral and Geraniol lipophilic — extract efficiently into coconut milk fat phase",
+        "maillard_participation": false,
+        "enzymatic_release": "Cell disruption (cutting/bruising) releases EO — mechanical action critical for extraction",
+        "oxidation_sensitivity": "medium",
+        "degradation_risks": [
+          "Citral degradation at pH <4.0 → menthol-like off-flavors (Minthiaceae-like)",
+          "Prolonged simmering (>45 min) → Citral evaporation → flat, 'cooked-out' aroma",
+          "UV light degrades Citral"
+        ],
+        "bitterness_risks": ["None from lemongrass itself at culinary doses"],
+        "color_changes": "No color contribution",
+        "texture_changes": "Fibrous — slice thin (2-3mm) for paste, slice diagonal for Tom Kha",
+        "drying_behavior": "Drying at 40-50°C: >50% Citral loss. Air-drying: better retention (~30% loss)",
+        "rehydration_behavior": "Dried: Citral partially recovered on rehydration — use 2× dry weight vs fresh",
+        "coconut_milk_compatibility": "Excellent — Citral fully extracted into gati fat. กลิ่นพุ่งชัดใน Tom Kha",
+        "frying_roasting_simmering": "Light bruising + short simmer optimal. Avoid prolonged high-heat."
+      },
+      "chemical_composition": {
+        "water_pct": 78,
+        "carbohydrate_pct": 15,
+        "protein_pct": 1.8,
+        "fat_pct": 0.5,
+        "fiber_pct": 5,
+        "ash_pct": 1.0,
+        "key_compounds": [
+          { "compound": "Citral (Geranial + Neral)", "value": "60–80% of essential oil; EO yield 0.2–0.5% FW", "significance": "Identity aroma compound — Middle Note backbone", "evidence": "evidence-based" },
+          { "compound": "Geranial (Citral a)", "value": "~35–45% of EO", "significance": "Stronger lemon note, sharp", "evidence": "evidence-based" },
+          { "compound": "Neral (Citral b)", "value": "~25–35% of EO", "significance": "Softer floral-lemon, rounder", "evidence": "evidence-based" },
+          { "compound": "Geraniol", "value": "5–10% of EO", "significance": "Rose-like persistence note", "evidence": "evidence-based" },
+          { "compound": "β-Myrcene", "value": "5–8% of EO", "significance": "Green-citrus top note flash", "evidence": "evidence-based" },
+          { "compound": "Linalool", "value": "1–3% of EO", "significance": "Floral-lavender undertone", "evidence": "evidence-based" }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "1,500–2,500g per 10kg batch (TCCK CP-06 standard: 2,000g หั่นบาง)",
+        "practical_thai_range": "15–25% of paste weight for green curry systems [inferred]",
+        "overuse_effects": ["Citral dominance → medicinal/cleaning fluid note", "Can flatten other aromatics"],
+        "sensory_overload_risks": [">3,000g/10kg → soapy-medicinal Citral overload"],
+        "bitterness_risks": ["None at normal culinary doses"],
+        "instability_risks": [
+          "Citral degrades at pH <4.0 — do NOT use in high-acid systems without buffering",
+          "Prolonged simmering destroys Citral completely"
+        ],
+        "safety_concerns": ["Citral: GRAS in culinary doses. High-concentration EO: potential skin irritant."],
+        "allergen_concerns": ["None significant at culinary doses"],
+        "storage_limits": "สด: 1–2 สัปดาห์ chilled. Frozen whole stalk: 3 เดือน (>30% aroma loss)",
+        "lot_variability_notes": "Citral content varies by season and provenance. Monsoon season: lower Citral. Specify Thai domestic grown.",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "3–8s — slower release, requires heat to volatilise Citral",
+        "peak": "10–30s in hot liquid",
+        "finish": "1–3 minutes",
+        "lingering_effects": "Geraniol floral persistence 2–4 minutes",
+        "aftertaste": "Clean lemon-floral, pleasant",
+        "trigeminal_persistence": "none",
+        "aroma_persistence": "high",
+        "notes": "Best experienced in hot systems — gati extraction maximises aroma release"
+      },
+      "form_comparisons": [
+        {
+          "form": "สดหั่นบาง 2-3mm",
+          "aroma_change": "Full Citral spectrum intact",
+          "taste_change": "Mild lemon-herbal body",
+          "chemistry_change": "Full EO profile — Citral + Geraniol + Myrcene",
+          "function_change": "Optimal for paste and Tom Kha — TCCK standard",
+          "process_suitability": "Excellent — use immediately after cutting",
+          "evidence": "evidence-based"
+        },
+        {
+          "form": "แช่แข็ง (frozen whole stalk)",
+          "aroma_change": "~30–40% Citral loss, flatter aroma",
+          "taste_change": "Muted lemon note",
+          "chemistry_change": "Cell wall damage on freezing → enzyme-mediated Citral degradation",
+          "function_change": "Emergency backup — increase quantity 1.3-1.5×",
+          "process_suitability": "Fair — acceptable if fresh not available",
+          "evidence": "inferred"
+        },
+        {
+          "form": "แห้ง/ผง",
+          "aroma_change": ">50% Citral loss, mostly Geraniol remains",
+          "taste_change": "Dried herbal note, less lemon-fresh",
+          "chemistry_change": "Myrcene gone, Citral reduced, oxidised compounds present",
+          "function_change": "Not recommended for TCCK paste systems — use 2× if unavoidable",
+          "process_suitability": "Poor for fresh paste — acceptable for dried spice blend only",
+          "evidence": "evidence-based"
+        }
+      ],
+      "thai_system_fit": [
+        {
+          "system": "แกงเขียวหวาน",
+          "fit_level": "essential",
+          "role": "Middle Note identity — 2,000g/10kg CP-06, หั่นบาง 2-3mm",
+          "pairing_notes": "โขลกหลังพริกเขียว ≤20°C CCP — Citral stable ที่ temperature นี้",
+          "dominance_warning": "ห้ามสับละเอียดเกินไป — ใย fibrous ต้องโขลกให้แตก"
+        },
+        {
+          "system": "ต้ม",
+          "fit_level": "essential",
+          "role": "Tom Kha identity — slice 2-3cm diagonal, ไม่โขลก",
+          "pairing_notes": "ใส่เป็น slice เพื่อ visual identity + slow Citral release ใน coconut milk"
+        },
+        {
+          "system": "แกงส้มใต้",
+          "fit_level": "medium",
+          "role": "Supporting Middle Note — ใช้ร่วมกับขมิ้นชัน",
+          "pairing_notes": "ปริมาณน้อยกว่า CP-06 — 800-1,000g/10kg"
+        },
+        {
+          "system": "พะแนง",
+          "fit_level": "medium",
+          "role": "Middle Note — lighter usage vs green curry",
+          "pairing_notes": "600-800g/10kg"
+        },
+        {
+          "system": "marinade",
+          "fit_level": "high",
+          "role": "Citral → antimicrobial + aroma in chicken/fish marinade",
+          "pairing_notes": "ตำหยาบ ไม่ต้องละเอียด — ให้กลิ่นซึมเข้าเนื้อ",
+          "dominance_warning": "ห้าม marinate ใน pH <4.0 (lime-heavy marinade) — Citral degrades"
+        }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "medium",
+        "best_form_for_scale": "สดหั่นบาง 2-3mm — ระบุ Thai domestic ใน PO",
+        "prep_difficulty": "low",
+        "process_losses": "10–15% (remove outer leaves, tough base)",
+        "aroma_stability": "medium",
+        "storage_stability": "medium",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "สด: 1–2 สัปดาห์ chilled. หลังตัด: ใช้ภายใน 4h ที่อุณหภูมิห้อง",
+        "qc_checkpoints": [
+          "Smell test on cut cross-section: strong lemon-citral = fresh",
+          "Visual: สีขาว-เหลืองอ่อน ไม่ซีดหรือเหลืองเข้ม",
+          "No mold on outer leaves",
+          "Specify Thai domestic in PO (seasonal citral variation control)"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "citral_eo_pct",
+            "unit": "% of EO",
+            "min": 60,
+            "action_on_breach": "hold_and_test",
+            "test_method": "GC-MS or steam distillation + refractive index",
+            "source": "Cheel et al. 2005 — standard Thai C. citratus 60–80% Citral"
+          },
+          {
+            "name": "moisture_max",
+            "unit": "%",
+            "max": 82,
+            "action_on_breach": "reject",
+            "test_method": "moisture meter",
+            "source": "TCCK QC standard — >82% moisture = over-watered, flavor diluted"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": ["Thai domestic certified farms", "ตลาดไท premium grade"],
+          "provenance_spec": "Thai domestic C. citratus only — imported C. nardus (citronella) MUST be rejected",
+          "reject_on": [
+            "Yellow-brown color on inner stalk (over-mature)",
+            "Musty or fermented smell",
+            "Mold on any surface",
+            "Label: citronella grass / C. nardus"
+          ],
+          "hold_on": [
+            "Weak lemon aroma on cut — test EO Citral content",
+            "Unusual softness suggesting excess moisture"
+          ],
+          "lot_documentation": ["Country of origin", "Species certificate (C. citratus confirmed)", "Pesticide residue COA"],
+          "receiving_temp_c": { "min": 4, "max": 15 },
+          "shelf_life_on_receipt_days": 7
+        },
+        "key_failure_modes": [
+          "C. nardus (citronella) ส่งมาแทน C. citratus — กลิ่นผิด, reject",
+          "Monsoon season: Citral ต่ำกว่ามาตรฐาน → เพิ่มปริมาณ 15%",
+          "ใส่ใน pH <4.0 system → Citral degradation → off-flavor",
+          "Prolonged simmering >45min → Citral lost → flat Tom Kha"
+        ]
+      }
+    },
+
+    {
+      "node_id": "LEMONGRASS-THAI-FRESH-SLICED",
+      "parent_id": "LEMONGRASS-THAI",
+      "node_level": 4,
+      "node_status": "confirmed",
+      "canonical_name": "ตะไคร้สดหั่นบาง (2-3mm)",
+      "thai_name": "ตะไคร้หั่นบาง",
+      "synonyms": [],
+      "species": "Cymbopogon citratus",
+      "classification_type": "processing",
+      "ambiguity_status": "clear",
+      "form_type": "processing_form",
+      "evidence_count": 7,
+      "source_domains": ["food_chemistry", "sensory_science"],
+      "taxonomy_type": "Fresh prepared form — standard TCCK prep",
+      "thai_culinary_priority": "critical",
+      "commercial_importance": "critical",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "middle_note", "evidence": "evidence-based", "notes": "Citral fully intact — optimal extraction in gati" },
+        { "role": "flavor_bridge", "evidence": "evidence-based" }
+      ],
+      "thai_system_fit": [
+        { "system": "แกงเขียวหวาน", "fit_level": "essential", "role": "Standard prep for CP-06 2,000g/10kg — โขลกให้แตกก่อน paste", "pairing_notes": "≤20°C ขณะโขลก" },
+        { "system": "ต้ม", "fit_level": "essential", "role": "Slice 2-3cm diagonal — Tom Kha identity", "pairing_notes": "ไม่ต้องโขลก ใส่เป็น slice" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "low",
+        "lot_variability": "medium",
+        "best_form_for_scale": "หั่นบาง 2-3mm ก่อน batch ≤4h",
+        "prep_difficulty": "low",
+        "process_losses": "12%",
+        "aroma_stability": "medium",
+        "storage_stability": "low",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "หั่นแล้ว: ใช้ภายใน 4h ที่ ambient หรือ 48h chilled sealed",
+        "qc_checkpoints": ["Citral smell on cut: fresh lemon-floral", "สีขาวอมเหลืองอ่อน"],
+        "key_failure_modes": ["หั่นแล้วทิ้งค้างคืน: Citral evaporation", "หั่นหนาเกิน: extraction ไม่สมบูรณ์"]
+      }
+    }
+
+  ]
+}

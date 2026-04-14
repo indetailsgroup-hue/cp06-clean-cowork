@@ -30,6 +30,15 @@ const profiles = {
       ['SUPABASE_BOOTSTRAP_USER_PASSWORD'],
     ],
   },
+  'pilot-rollout-review': {
+    label: 'pilot rollout review',
+    requirements: [
+      ['SUPABASE_PROJECT_URL', 'VITE_SUPABASE_URL'],
+      ['VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY'],
+      ['SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
+      ['SUPABASE_BOOTSTRAP_USER_PASSWORD'],
+    ],
+  },
 };
 
 function normalizeValue(name) {
@@ -91,7 +100,7 @@ function readArgValue(prefix) {
 }
 
 function printUsage() {
-  console.error('Usage: node scripts/checkControlPlaneEnv.mjs <browser-e2e|smoke-control-plane> [--format=text|json|github-output] [--soft-fail] [--require-flag-env=NAME] [--require-flag-value=value]');
+  console.error('Usage: node scripts/checkControlPlaneEnv.mjs <browser-e2e|smoke-control-plane|pilot-rollout-review> [--format=text|json|github-output] [--soft-fail] [--require-flag-env=NAME] [--require-flag-value=value]');
 }
 
 const profileName = process.argv[2] ?? 'browser-e2e';

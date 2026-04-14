@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/chili-ontology/pepper_node_relations.schema.json",
+  "title": "Pepper Node Relations",
+  "type": "object",
+  "required": [
+    "family_id",
+    "generated_at",
+    "nodes",
+    "relations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "family_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "node_id",
+          "node_level",
+          "label",
+          "node_scope",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "pattern": "^L[1-4]_[A-Z0-9_]+$"
+          },
+          "node_level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 2
+          },
+          "node_scope": {
+            "type": "string",
+            "enum": [
+              "master_identity",
+              "market_group",
+              "subtype",
+              "form_state"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "draft",
+              "deprecated"
+            ]
+          },
+          "parent_node_id": {
+            "type": "string",
+            "pattern": "^L[1-4]_[A-Z0-9_]+$"
+          }
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "relation_id",
+          "from_node_id",
+          "relation_type",
+          "to_node_id",
+          "source_id",
+          "confidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "relation_id": {
+            "type": "string",
+            "pattern": "^REL-[A-Z0-9-]+$"
+          },
+          "from_node_id": {
+            "type": "string",
+            "pattern": "^L[1-4]_[A-Z0-9_]+$"
+          },
+          "relation_type": {
+            "type": "string",
+            "enum": [
+              "has_subtype",
+              "has_form",
+              "optimized_for",
+              "requires_qc_rule",
+              "requires_procurement_rule"
+            ]
+          },
+          "to_node_id": {
+            "type": "string",
+            "pattern": "^L[1-4]_[A-Z0-9_]+$"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

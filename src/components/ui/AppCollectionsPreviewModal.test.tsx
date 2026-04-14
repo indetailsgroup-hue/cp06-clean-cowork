@@ -16,6 +16,24 @@ describe('AppCollectionsPreviewModal', () => {
         description="จะเขียนทับข้อมูล operational ใน browser นี้"
         confirmLabel="นำเข้าข้อมูล"
         savedAt="2026-04-07T08:00:00.000Z"
+        ingredientTaxonomyComparison={{
+          tone: 'warning',
+          summary: 'snapshot นี้สร้างจาก Runtime source · active release projection · Projection ingredient-taxonomy-v2 แต่ session ปัจจุบันใช้ Runtime source · local fallback bundle',
+          snapshotMetadata: {
+            status: 'release-projection',
+            runtimeSourceLabel: 'Runtime source · active release projection',
+            projectionId: 'ingredient-taxonomy-v2',
+            releasedAt: '2026-04-07T07:50:00.000Z',
+            detail: null,
+          },
+          currentMetadata: {
+            status: 'local-fallback',
+            runtimeSourceLabel: 'Runtime source · local fallback bundle',
+            projectionId: null,
+            releasedAt: null,
+            detail: 'runtime-reset',
+          },
+        }}
         diffSummary={{
           changedCollectionCount: 2,
           totalAdded: 3,
@@ -97,6 +115,12 @@ describe('AppCollectionsPreviewModal', () => {
     );
 
     expect(screen.getByRole('dialog', { name: /ตรวจสอบก่อนนำเข้า branch-ops.json/i })).toBeTruthy();
+    expect(screen.getByText('Ingredient Taxonomy Runtime')).toBeTruthy();
+    expect(screen.getByText(/snapshot นี้สร้างจาก Runtime source/i)).toBeTruthy();
+    expect(screen.getByText('Snapshot Authority')).toBeTruthy();
+    expect(screen.getByText('Current Session Authority')).toBeTruthy();
+    expect(screen.getByText('Projection ingredient-taxonomy-v2')).toBeTruthy();
+    expect(screen.getByText('เมื่อยืนยัน ระบบจะปรับ ingredient taxonomy ของวัตถุดิบให้ตรงกับ authority ของ session ปัจจุบันก่อนบันทึกลง browser นี้')).toBeTruthy();
     expect(screen.getByText('Tables Changed')).toBeTruthy();
     expect(screen.getByText('สต็อก')).toBeTruthy();
     expect(screen.getByText('ค่าใช้จ่าย')).toBeTruthy();

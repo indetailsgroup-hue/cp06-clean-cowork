@@ -1,6 +1,9 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { AppCollectionsDiffSummary } from '../../data/appCollectionsStore';
+import type {
+  AppCollectionsDiffSummary,
+  AppCollectionsIngredientTaxonomyComparison,
+} from '../../data/appCollectionsStore';
 
 const PREVIEW_GROUP_VISIBLE_LIMIT = 2;
 
@@ -35,6 +38,7 @@ type AppCollectionsPreviewModalProps = {
   confirmLabel: string;
   savedAt: string | null;
   diffSummary: AppCollectionsDiffSummary | null;
+  ingredientTaxonomyComparison?: AppCollectionsIngredientTaxonomyComparison | null;
   cancelLabel?: string;
   showCancelButton?: boolean;
   onClose: () => void;
@@ -48,6 +52,7 @@ export function AppCollectionsPreviewModal({
   confirmLabel,
   savedAt,
   diffSummary,
+  ingredientTaxonomyComparison = null,
   cancelLabel = 'ยกเลิก',
   showCancelButton = true,
   onClose,
@@ -192,6 +197,43 @@ export function AppCollectionsPreviewModal({
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
+          {ingredientTaxonomyComparison ? (
+            <div className={[
+              'rounded-[1.5rem] border px-4 py-4 shadow-sm',
+              ingredientTaxonomyComparison.tone === 'success'
+                ? 'border-emerald-200 bg-emerald-50/80'
+                : ingredientTaxonomyComparison.tone === 'warning'
+                  ? 'border-amber-200 bg-amber-50/80'
+                  : 'border-stone-200 bg-stone-50/90',
+            ].join(' ')}>
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-stone-500">Ingredient Taxonomy Runtime</p>
+              <p className="mt-2 text-sm font-bold text-stone-800">{ingredientTaxonomyComparison.summary}</p>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <div className="rounded-2xl border border-white/80 bg-white/90 px-3 py-3">
+                  <p className="text-[10px] font-black uppercase tracking-[0.16em] text-stone-400">Snapshot Authority</p>
+                  <p className="mt-2 text-sm font-semibold text-stone-700">
+                    {ingredientTaxonomyComparison.snapshotMetadata?.runtimeSourceLabel ?? 'metadata unavailable'}
+                  </p>
+                  {ingredientTaxonomyComparison.snapshotMetadata?.projectionId ? (
+                    <p className="mt-1 text-xs text-stone-500">Projection {ingredientTaxonomyComparison.snapshotMetadata.projectionId}</p>
+                  ) : null}
+                </div>
+                <div className="rounded-2xl border border-white/80 bg-white/90 px-3 py-3">
+                  <p className="text-[10px] font-black uppercase tracking-[0.16em] text-stone-400">Current Session Authority</p>
+                  <p className="mt-2 text-sm font-semibold text-stone-700">{ingredientTaxonomyComparison.currentMetadata.runtimeSourceLabel}</p>
+                  {ingredientTaxonomyComparison.currentMetadata.projectionId ? (
+                    <p className="mt-1 text-xs text-stone-500">Projection {ingredientTaxonomyComparison.currentMetadata.projectionId}</p>
+                  ) : null}
+                </div>
+              </div>
+              {ingredientTaxonomyComparison.tone !== 'success' ? (
+                <p className="mt-3 text-xs font-medium leading-relaxed text-stone-500">
+                  เมื่อยืนยัน ระบบจะปรับ ingredient taxonomy ของวัตถุดิบให้ตรงกับ authority ของ session ปัจจุบันก่อนบันทึกลง browser นี้
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="grid gap-3 md:grid-cols-4">
             <div className="rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm">
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-stone-400">Tables Changed</p>

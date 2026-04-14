@@ -21,7 +21,7 @@ const previousRows: IngredientRow[] = [
     storage: 'แช่เย็น (Chilled)',
     mainCategory: 'เนื้อไก่ (Poultry)',
     subCategory: 'Poultry | Fresh Poultry',
-    source: 'Makro Pro',
+    source: 'Makro Search API',
     gpcBrickCode: '10005818',
     defaultYieldPct: 0.85,
     refinedYieldPct: 0.8,
@@ -45,6 +45,7 @@ const supplierItems: SupplierSyncItem[] = [
     unit: 'kg',
     ap_price: 120,
     yield_percentage: 0.9,
+    source_name: 'Makro Search API',
   },
   {
     ingredient_id: '2',
@@ -58,6 +59,7 @@ const supplierItems: SupplierSyncItem[] = [
     unit: 'kg',
     ap_price: 100,
     yield_percentage: 0.88,
+    source_name: 'Makro Search API',
   },
   {
     ingredient_id: '3',
@@ -70,6 +72,7 @@ const supplierItems: SupplierSyncItem[] = [
     },
     unit: 'kg',
     ap_price: 100,
+    source_name: 'Makro Search API',
   },
 ];
 
@@ -96,6 +99,11 @@ describe('mergeSupplierItems', () => {
         id: 'RM-007',
         supplierSku: 'SKU-NEW',
         name: 'น่องไก่',
+        source: 'Makro Search API',
+        lifecycleStage: 'วัตถุดิบและสินค้าพร้อมปรุง (Ingredients & Ready-to-Cook)',
+        mainCategory: 'เนื้อไก่และสัตว์ปีก (Poultry)',
+        subCategory: 'เนื้อไก่แช่เย็น',
+        specificType: 'ชิ้นส่วนไก่แช่เย็น',
         refinementCount: 1,
         linkedRecipes: 1,
       }),

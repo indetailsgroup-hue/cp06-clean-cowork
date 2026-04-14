@@ -1,5 +1,6 @@
 import { DataTableIngredientsOverview } from './DataTableIngredientsOverview';
 import { DataTableRecordsCard } from './DataTableRecordsCard';
+import { SupplierSyncSourcesManager } from './config/SupplierSyncSourcesManager';
 import type { DataTableTabProps } from './dataTableTypes';
 
 export type { DataTableTabProps } from './dataTableTypes';
@@ -10,6 +11,7 @@ export function DataTableTab({
   overview,
   records,
   handlers,
+  config,
 }: DataTableTabProps) {
   return (
     <div className="space-y-6">
@@ -19,6 +21,15 @@ export function DataTableTab({
           onIngredientStorageFilterChange={handlers.onIngredientStorageFilterChange}
           onIngredientMainFilterChange={handlers.onIngredientMainFilterChange}
           onIngredientSubFilterChange={handlers.onIngredientSubFilterChange}
+          onIngredientSpecificFilterChange={handlers.onIngredientSpecificFilterChange}
+        />
+      )}
+
+      {activeTab === 'config' && (
+        <SupplierSyncSourcesManager
+          configRows={config.configRows}
+          onUpsertSupplierSyncSource={config.onUpsertSupplierSyncSource}
+          onDeleteSupplierSyncSource={config.onDeleteSupplierSyncSource}
         />
       )}
 
@@ -29,6 +40,7 @@ export function DataTableTab({
         onIngredientStorageFilterChange={handlers.onIngredientStorageFilterChange}
         onIngredientMainFilterChange={handlers.onIngredientMainFilterChange}
         onIngredientSubFilterChange={handlers.onIngredientSubFilterChange}
+        onIngredientSpecificFilterChange={handlers.onIngredientSpecificFilterChange}
         onToggleUnlinkedMenu={handlers.onToggleUnlinkedMenu}
         onToggleUnlinkedRecipe={handlers.onToggleUnlinkedRecipe}
         onEditRow={handlers.onEditRow}

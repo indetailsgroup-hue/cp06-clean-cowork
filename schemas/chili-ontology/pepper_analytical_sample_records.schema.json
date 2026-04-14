@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/chili-ontology/pepper_analytical_sample_records.schema.json",
+  "title": "Pepper Analytical Sample Records",
+  "type": "object",
+  "required": [
+    "family_id",
+    "generated_at",
+    "sample_records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "family_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sample_records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "analytical_record_id",
+          "sample_id",
+          "node_id",
+          "metric",
+          "value",
+          "unit",
+          "method",
+          "source_id",
+          "measured_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "analytical_record_id": {
+            "type": "string",
+            "pattern": "^ANL-[A-Z0-9-]+$"
+          },
+          "sample_id": {
+            "type": "string",
+            "pattern": "^SMP-[A-Z0-9-]+$"
+          },
+          "node_id": {
+            "type": "string",
+            "pattern": "^L[1-4]_[A-Z0-9_]+$"
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 2
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "type": "string",
+            "minLength": 2
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          },
+          "measured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sample_metadata": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

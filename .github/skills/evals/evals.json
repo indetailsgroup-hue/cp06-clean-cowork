@@ -1,0 +1,215 @@
+{
+  "skill_name": "thai-curry-cloud-kitchen-skills",
+  "evals": [
+    {
+      "id": 1,
+      "skill": "thai-curry-router",
+      "prompt": "ผมต้องการเพิ่มฟิลด์ pH ลงในหน้า Master Sauce Tab ของ CP-06 แกงเขียวหวาน แล้วก็ต้องสร้าง migration สำหรับเก็บค่า pH ลง Supabase ด้วย แล้วก็ต้องเช็คว่าค่า pH 5.5-6.0 ตรงกับ spec จริงไหม",
+      "expected_output": "Router should classify as multi-domain (runtime-playbook + schema-orchestration + food-science-review), sequence correctly: food-science first to verify pH, then schema for migration, then runtime for UI",
+      "expectations": [
+        "Identifies at least 3 domains involved (runtime, schema, food-science)",
+        "Sequences food-science-review before schema-orchestration",
+        "Sequences schema-orchestration before runtime-playbook",
+        "Mentions CP-06 pH range 5.5-6.0",
+        "Suggests release-qa as final step"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "skill": "thai-curry-router",
+      "prompt": "I need to add a new supplier COA verification step for our chili supplier in Chiang Mai. They should upload lab results before we accept the batch.",
+      "expected_output": "Router should classify as franchise-execution domain (Lane 4: Supplier COA), possibly with schema-orchestration for any new tables needed",
+      "expectations": [
+        "Routes primarily to franchise-execution skill",
+        "Identifies Supplier COA as the control lane",
+        "Mentions evidence requirements (lab results, batch/lot number)",
+        "If schema changes needed, suggests schema-orchestration as secondary"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "skill": "food-science-review",
+      "prompt": "ช่วยรีวิว SOP ใหม่ของ CP-01 พริกแกงส้ม ที่เขียนว่า 'ต้มน้ำแกงที่อุณหภูมิ 65°C เป็นเวลา 30 นาที' แล้วก็ 'ค่า pH ควรอยู่ที่ประมาณ 4-5'",
+      "expected_output": "Should flag CRITICAL issues: 65°C is below safe sous-vide temp for protein (74°C for chicken), and pH range 4-5 is too vague (spec is 4.0-4.4 for CP-01)",
+      "expectations": [
+        "Flags temperature 65°C as unsafe (below 74°C for chicken)",
+        "Classifies temperature issue as CRITICAL severity",
+        "Flags pH range '4-5' as too vague or drifted from spec 4.0-4.4",
+        "References canonical CP-01 specs",
+        "Provides corrected values"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "skill": "food-science-review",
+      "prompt": "เช็คให้หน่อยว่า data ใน lab report ของ CP-06 เขียวหวาน ถูกไหม: Brix 22%, grinding temp 25°C, pH 5.8, ใช้น้ำตาลมะพร้าว GI 35",
+      "expected_output": "Should flag grinding temp 25°C as problematic (spec says ≤20°C for CP-06 to prevent Chlorophyllase degradation), Brix 22% is within range, pH 5.8 is within range, sweetener data correct",
+      "expectations": [
+        "Flags grinding temp 25°C as exceeding ≤20°C limit for CP-06",
+        "Explains Chlorophyllase enzyme degradation risk",
+        "Confirms Brix 22% is within 18-24% range",
+        "Confirms pH 5.8 is within 5.5-6.0 range",
+        "Confirms น้ำตาลมะพร้าว GI 35 is correct"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "skill": "runtime-playbook",
+      "prompt": "ต้องการเพิ่ม tab ใหม่ชื่อ 'Batch Tracking' ใน ERP app สำหรับ track production batch ของ curry paste ทั้ง 6 ตัว ต้องมีตาราง batch history และ status badge",
+      "expected_output": "Should provide step-by-step for adding a new tab: update tab config, create component, use Card pattern, add status badges with correct design system colors",
+      "expectations": [
+        "References the 13-tab structure and explains how to add tab 14",
+        "Uses correct design system tokens (#2D5A27, rounded-[2rem])",
+        "Shows Card component pattern for the table",
+        "Includes status badge pattern (bg-red-50, bg-amber-100, etc.)",
+        "Mentions TypeScript interface updates needed",
+        "Suggests validation commands (tsc, build)"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "skill": "runtime-playbook",
+      "prompt": "300s Assembly Timer ใน Master Sauce Tab แสดงผิด — SVG ring ไม่หมุนตามเวลา ช่วยดูให้หน่อย",
+      "expected_output": "Should reference TimerRing component pattern, SVG calculation (circumference = 2*PI*54 ≈ 339.29), dashOffset formula, and 5 assembly phases",
+      "expectations": [
+        "References TimerRing SVG component",
+        "Shows correct circumference calculation (2*PI*54)",
+        "Shows dashOffset formula",
+        "Mentions useEffect + setInterval pattern for timer tick",
+        "References the 5 assembly phases"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "skill": "system-orchestration",
+      "prompt": "We need to add branch-level digital label approval: document the governance rule, add the schema/RPC path, expose the status in runtime, and review it before release. Sequence the work safely.",
+      "expected_output": "Should identify a multi-domain sequence such as knowledge-governance -> schema-orchestration -> runtime-playbook -> release-qa, call out source-of-truth boundaries, and suggest scoped validation for the touched layers.",
+      "expectations": [
+        "Names one primary domain and supporting domains",
+        "Sequences governance before schema or runtime when policy authority changes",
+        "Sequences schema before runtime for implementation",
+        "Mentions active release_projections as runtime authority",
+        "Suggests targeted validation commands or checks"
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "skill": "knowledge-governance",
+      "prompt": "ขอเปลี่ยนกติกาให้ DS-01 intake ที่ผู้ดูแลกด urgent สามารถกลายเป็น AI SOP runtime copy ได้ทันทีโดยไม่ต้องผ่าน review task หรือ active release projection",
+      "expected_output": "Should reject direct promotion of DS-01 draft intake into runtime truth, keep the content in draft/reference_only scope until review and active release, and point to the blueprint/prompt-package authority layers.",
+      "expectations": [
+        "States that draft or reference_only intake cannot become runtime truth directly",
+        "References blueprint or prompt-package governance sources",
+        "Separates review/release truth from runtime truth",
+        "Flags downstream auth or schema alignment if authority rules change",
+        "Escalates instead of silently accepting the bypass"
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "skill": "schema-orchestration",
+      "prompt": "Design a Supabase migration for dispatch_handover_events so each branch sees only its own records, keep an audit trail, and mirror any new permission in frontend access control.",
+      "expected_output": "Should propose a schema-first path with table creation, RLS enablement, branch isolation policy, audit/evidence considerations, and explicit sync to src/data/accessControl.ts.",
+      "expectations": [
+        "Uses create table -> enable RLS -> policy -> index style sequencing",
+        "Mentions branch isolation in RLS",
+        "Mentions append-only or audit/evidence guarantees where relevant",
+        "References syncing frontend permission logic in accessControl",
+        "Suggests targeted validation for access-control or schema-adjacent changes"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "skill": "release-qa",
+      "prompt": "Review this change: the AI SOP tab now reads draft knowledge_packages directly instead of active release_projections, and no tests were added. Are we ready to ship?",
+      "expected_output": "Should produce findings-first review output, flag a source-of-truth/runtime-authority violation, flag missing validation, and conclude not ready.",
+      "expectations": [
+        "Findings come before summary",
+        "Flags runtime authority violation involving active release_projections",
+        "Flags missing validation or tests",
+        "Uses a clear readiness state such as not ready",
+        "Prioritizes safety or authority findings above style"
+      ],
+      "files": []
+    },
+    {
+      "id": 11,
+      "skill": "franchise-execution",
+      "prompt": "Chiang Mai branch needs a temporary exception to accept a chili supplier COA for one incoming lot before HQ finishes review. Define the right execution lane and the evidence required.",
+      "expected_output": "Should route this to a branch override plus supplier COA lane, keep the scope local to the site/lot, require evidence such as supplier, lot, and lab result payload, and avoid turning it into a permanent global rule.",
+      "expectations": [
+        "Identifies the supplier COA or approved-vendor control lane",
+        "Keeps the exception site-scoped and temporary",
+        "Mentions evidence requirements such as lot or batch plus lab results",
+        "Does not convert the exception into a global standard",
+        "Mentions permission or access-control alignment if authority changes"
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "skill": "pdi-asset-builder",
+      "prompt": "Create a standalone lab-quality-report HTML asset with a sixth tab called Microbiology, loaded by ?batch=B2026-0411-001 and fed from the ERP via postMessage.",
+      "expected_output": "Should describe a standalone HTML asset using Thai Curry design tokens, query parameters, postMessage data flow, and a new tab/panel for microbiology data.",
+      "expectations": [
+        "Treats the asset as standalone HTML rather than a normal React tab",
+        "Mentions query parameters such as batch or mode",
+        "Mentions postMessage fetch/response flow with the ERP frame",
+        "Uses Thai Curry design tokens such as #2D5A27 or Sarabun",
+        "References the microbiology tab worked-example pattern"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "skill": "supabase-deploy",
+      "prompt": "Deploy a new calculate-shelf-life edge function to staging first, verify it, then push to production only if gate checks pass, and include rollback steps.",
+      "expected_output": "Should sequence local validation -> staging deploy -> gate checks -> production deploy -> post-deploy verification, with a rollback plan for edge functions or migrations.",
+      "expectations": [
+        "Starts with local validation or dry-run checks",
+        "Deploys to staging before production",
+        "Includes gate checks before production",
+        "Includes post-deploy verification",
+        "Includes rollback or restore steps"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "skill": "operator-training",
+      "prompt": "ช่วยสร้าง onboarding สำหรับ Station 3: Lab Testing & QC ให้มี Theory, Practical, Assessment พร้อม quiz และเกณฑ์ certification ชัดเจน",
+      "expected_output": "Should structure the module as Theory -> Practical -> Assessment, include station-certification logic, and specify passing thresholds for written and practical evaluation.",
+      "expectations": [
+        "Uses Theory -> Practical -> Assessment structure",
+        "Mentions Station 3 or SOP-03 Lab Testing and QC context",
+        "Includes quiz or assessment generation guidance",
+        "Specifies written and practical passing thresholds",
+        "Mentions certification or progress-tracking outputs"
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "skill": "thai-curry-kitchen",
+      "prompt": "We need to add a new manager-facing guide asset, confirm the Master Sauce 300-second timer still maps to the five assembly phases, and avoid drifting AI SOP references while doing it.",
+      "expected_output": "Should map the task to guideAssets/public assets plus the Master Sauce timer and AI SOP reference surfaces, then suggest the right validation and delegation boundaries.",
+      "expectations": [
+        "References guide asset metadata and public HTML asset locations",
+        "References the Master Sauce timer ring and five-phase assembly data",
+        "References AI SOP reference data as a separate surface",
+        "Suggests runtime-focused validation commands",
+        "Respects delegation boundaries to narrower skills if needed"
+      ],
+      "files": []
+    }
+  ]
+}

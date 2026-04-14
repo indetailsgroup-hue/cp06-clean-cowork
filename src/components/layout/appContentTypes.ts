@@ -11,6 +11,8 @@ import type {
   SalesRecordRow,
   SupplierSyncAudit,
 } from '../../types';
+import type { IngredientTaxonomyReleaseSource } from '../../data/app-config/ingredientTaxonomyReleases';
+import type { SupplierSyncSourceConfigUpsert } from '../../hooks/supplier-sync/sourceConfigs';
 
 export type AppContentViewProps = {
   activeTab: string;
@@ -23,6 +25,7 @@ export type AppContentViewProps = {
   ingredientStorageFilter: string;
   ingredientMainFilter: string;
   ingredientSubFilter: string;
+  ingredientSpecificFilter: string;
   menuUnlinkedCount: number;
   recipeUnlinkedCount: number;
   editRowIdx: number | null;
@@ -44,12 +47,14 @@ export type AppContentDataProps = {
 export type AppContentCatalogProps = {
   filteredIngredientRows: IngredientRow[];
   ingredientMainOptions: string[];
+  ingredientTaxonomySource: IngredientTaxonomyReleaseSource;
   supplierSyncAudit: SupplierSyncAudit | null;
   phase2Coverage: number;
   phase3Coverage: number;
   phase4Coverage: number;
   ingredientStorageOptions: string[];
   ingredientSubOptions: string[];
+  ingredientSpecificOptions: string[];
 };
 
 export type AppContentHandlers = {
@@ -60,6 +65,7 @@ export type AppContentHandlers = {
   onIngredientStorageFilterChange: (value: string) => void;
   onIngredientMainFilterChange: (value: string) => void;
   onIngredientSubFilterChange: (value: string) => void;
+  onIngredientSpecificFilterChange: (value: string) => void;
   onToggleUnlinkedMenu: () => void;
   onToggleUnlinkedRecipe: () => void;
   onEditRow: (index: number, rawData: FormRecord[]) => void;
@@ -67,6 +73,9 @@ export type AppContentHandlers = {
   onDeleteRequest: (index: number) => void;
   onDeleteCancel: () => void;
   onDeleteConfirm: (rawData: FormRecord[]) => void;
+  onUpsertSupplierSyncSource: (payload: SupplierSyncSourceConfigUpsert) => void;
+  onDeleteSupplierSyncSource: (category: string) => void;
+  onRefreshIngredientTaxonomyRuntime: () => Promise<IngredientTaxonomyReleaseSource>;
 };
 
 export type AppContentProps = {

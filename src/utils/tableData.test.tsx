@@ -160,4 +160,18 @@ describe('buildTableData', () => {
     expect(result.rawData).toEqual([]);
     expect(result.data).toEqual([['กรุณาเพิ่มข้อมูล']]);
   });
+
+  it('filters supplier sync source rows out of the generic config table', () => {
+    const result = buildTableData(createBuildTableDataArgs({
+      activeTab: 'config',
+      configData: [
+        { category: 'หมวดหมู่เมนู', value: 'อาหารหลัก' },
+        { category: 'supplier_sync_source:vendor_a', value: '{"label":"Vendor A"}' },
+      ],
+    }));
+
+    expect(result.rawData).toEqual([
+      { category: 'หมวดหมู่เมนู', value: 'อาหารหลัก' },
+    ]);
+  });
 });

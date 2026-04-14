@@ -88,7 +88,11 @@ describe('useAppDataManager', () => {
   it('initializes normalized ingredient rows and base data collections from the seed data modules', () => {
     const { result } = renderHook(() => useAppDataManager('menu'));
 
-    expect(mocks.normalizeLocalIngredient).toHaveBeenCalledWith(mocks.ingredientRow, mocks.recipeData);
+    expect(mocks.normalizeLocalIngredient).toHaveBeenCalledWith(
+      mocks.ingredientRow,
+      mocks.recipeData,
+      { forceRuntimeTaxonomy: true },
+    );
     expect(result.current.ingredientRows).toEqual([mocks.normalizedIngredientRow]);
     expect(result.current.inventoryRows).toEqual(mocks.inventoryData);
     expect(result.current.menuRows).toEqual(mocks.menuData);

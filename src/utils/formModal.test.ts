@@ -146,4 +146,24 @@ describe('formModal utilities', () => {
     expect(result.hasInvalidMenuPrice).toBe(true);
     expect(result.isSubmitDisabled).toBe(true);
   });
+
+  it('blocks generic config submits for supplier sync source categories', () => {
+    const config: FormConfig = {
+      title: 'ตั้งค่า',
+      fields: [
+        { name: 'category', label: 'หมวดหมู่', type: 'text' },
+        { name: 'values', label: 'ค่า', type: 'text' },
+      ],
+    };
+
+    const result = getFormValidationState({
+      activeTab: 'config',
+      config,
+      formData: { category: 'supplier_sync_source:vendor_a', values: '{"label":"Vendor A"}' },
+      dynIng: [{ ingredient: '', qty: '', unit: 'g' }],
+    });
+
+    expect(result.configCrudConstraint).toBe('supplier sync source rows ต้องจัดการผ่าน Supplier Sync Sources manager เท่านั้น');
+    expect(result.isSubmitDisabled).toBe(true);
+  });
 });

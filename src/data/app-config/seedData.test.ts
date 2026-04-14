@@ -30,8 +30,9 @@ describe('seedData', () => {
     expect(expenseData).toHaveLength(2);
     expect(expenseData[0]).toMatchObject({ id: 'EX-001', category: 'ค่าแรง' });
 
-    expect(configData).toHaveLength(3);
+    expect(configData).toHaveLength(4);
     expect(configData[1]).toMatchObject({ category: 'หมวดหมู่เมนู' });
+    expect(configData[3]).toMatchObject({ category: 'supplier_sync_source:makro_search_api' });
   });
 
   it('keeps ids unique within each seeded collection', () => {

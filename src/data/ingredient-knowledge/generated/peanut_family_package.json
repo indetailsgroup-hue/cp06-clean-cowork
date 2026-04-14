@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "family_id": "PEANUT",
+  "family_name_th": "ถั่วลิสง",
+  "family_name_en": "Thai Peanut",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Boldoni & Morales 2018 (J. Food Comp. Analysis) — roasted peanut volatile profile",
+    "Bao et al. 2019 (Food Chem.) — peanut resveratrol and polyphenols",
+    "IARC 2012 (Monograph 100F) — aflatoxin B1 carcinogenicity",
+    "Prakash et al. 1999 (Food Microbiol.) — Aspergillus contamination in groundnut",
+    "TCCK Knowledge Compilation 2026-04-14"
+  ],
+  "nodes": [
+
+    {
+      "node_id": "PEANUT",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Thai Peanut (Groundnut)",
+      "thai_name": "ถั่วลิสง",
+      "synonyms": ["peanut", "groundnut", "Arachis hypogaea", "ถั่วดิน"],
+      "species": "Arachis hypogaea L.",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "clear",
+      "evidence_count": 10,
+      "source_domains": ["food_chemistry", "sensory_science", "food_safety", "agricultural_research"],
+      "taxonomy_type": "Fabaceae family, Arachis genus — groundnut/peanut",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "ถั่วลิสง (Arachis hypogaea) เป็น legume ที่มีโปรตีน ~25% DW, ไขมัน ~50% DW (ส่วนใหญ่ Oleic + Linoleic acid), Resveratrol (stilbenoid antioxidant), และ pyrazines (กลิ่นคั่วถั่วจาก Maillard) — ทำหน้าที่ให้ Body + ความมัน + นัว ใน CP-05 พะแนง (2,500g/10kg)",
+        "why_matters": "ถั่วลิสงคั่วเป็น Middle Note ที่ให้ความมัน-นัวและ body หนาของพะแนง — HACCP สำคัญมาก: Aflatoxin B1 ≤ 20 ppb (CODEX), ต้องมี COA ทุก lot, ห้ามรับถั่วที่มีเชื้อราหรือชื้น",
+        "subdivision_logic": "แบ่งตาม: (1) roasting state — ดิบ vs คั่ว (คั่วเองที่ 150°C/12min = TCCK standard), (2) form — เม็ดคั่ว vs โขลก vs ผง vs เนยถั่ว, (3) variety — Spanish (เม็ดเล็ก, oil สูง) vs Virginia (เม็ดใหญ่)",
+        "key_variation_axes": [
+          "roasting — ดิบ (bland, no Maillard) vs คั่วเอง 150°C/12min (TCCK optimal) vs over-roasted (char bitterness)",
+          "fat profile — high Oleic (stable, less oxidation) vs standard (Linoleic, more oxidation risk)",
+          "aflatoxin risk — direct function of storage conditions and harvest year",
+          "form — เม็ดคั่ว vs โขลก vs เนยถั่ว (texture/application difference)"
+        ]
+      }
+    },
+
+    {
+      "node_id": "PEANUT-ROASTED",
+      "parent_id": "PEANUT",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "ถั่วลิสงคั่ว (Self-roasted, 150°C/12min)",
+      "thai_name": "ถั่วลิสงคั่ว",
+      "synonyms": ["roasted peanut", "ถั่วคั่ว"],
+      "species": "Arachis hypogaea L.",
+      "classification_type": "processing",
+      "ambiguity_status": "clear",
+      "evidence_count": 9,
+      "source_domains": ["food_chemistry", "food_safety", "sensory_science"],
+      "taxonomy_type": "Self-roasted peanut — TCCK standard process: 150°C dry-roast 12 min to golden",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "middle_note", "evidence": "evidence-based", "notes": "2-Acetyl-1-pyrroline (roasted nut aroma), pyrazines = Maillard-generated roasted note", "source_ref": "Boldoni & Morales 2018 (J. Food Comp. Analysis)" },
+        { "role": "curry_paste_body", "evidence": "evidence-based", "notes": "2,500g/10kg CP-05 — fat + protein gives thick body and mouthfeel" },
+        { "role": "antioxidant_source", "evidence": "evidence-based", "notes": "Resveratrol (stilbenoid) 0.1–5 µg/g — moderate ORAC", "source_ref": "Bao et al. 2019 (Food Chem.)" },
+        { "role": "fatty_richness", "evidence": "evidence-based", "notes": "Oleic + Linoleic acid matrix — richness and mouthfeel contributor" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.65,
+        "umami": 0.1,
+        "sweetness": 0.15,
+        "saltiness": 0.0,
+        "sourness": 0.0,
+        "bitterness": 0.1,
+        "heat": 0.0,
+        "aroma_strength": 0.7,
+        "pungency": 0.0,
+        "astringency": 0.05,
+        "herbal_freshness": 0.0,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.75,
+        "color_impact": 0.05,
+        "confidence": "high",
+        "notes": "Roasted peanut: dominant fatty_richness + roasted nut aroma. Bitterness 0.1 = slight, acceptable. Over-roasting (>160°C/15min) → char bitterness 0.4+"
+      },
+      "aroma_architecture": {
+        "top_note": "Pyrazines (2-ethylpyrazine, 2,5-dimethylpyrazine) — roasted nut flash, Maillard-generated",
+        "middle_note": "2-Acetyl-1-pyrroline + methyl pyrazines — persistent roasted nut depth",
+        "base_note": "Oleic + Linoleic fatty acid matrix — no direct aroma, richness mouthfeel",
+        "dominant_layer": "middle",
+        "role_in_thai_system": "Middle Note richness + roasted body ของ CP-05 พะแนง",
+        "aroma_function": "body",
+        "key_volatile_compounds": ["Pyrazines (multiple)", "2-Acetyl-1-pyrroline", "Furfural", "Methylfurans"]
+      },
+      "processing_behavior": {
+        "heat_response": "Maillard begins at ~140°C. Optimal: 150°C/12 min (golden color, no char). >165°C → char bitterness.",
+        "volatility": "low",
+        "water_solubility": "low",
+        "oil_behavior": "High fat content — peanut oil disperses throughout paste, carries flavor",
+        "maillard_participation": true,
+        "enzymatic_release": "Lipase active in raw peanuts — inactivated by roasting. Post-roast: lipid oxidation risk on prolonged storage.",
+        "oxidation_sensitivity": "high",
+        "degradation_risks": [
+          "Linoleic acid oxidises → rancid (TBARS endpoint)",
+          "Aflatoxin if stored in warm/humid conditions post-harvest",
+          "Over-roasting → Acrylamide formation (>175°C) + char bitterness"
+        ],
+        "bitterness_risks": ["Over-roasting beyond golden color", "Using commercial roasted peanuts with hydrogenated oil additives"],
+        "color_changes": "Raw: pale cream → Roasted: golden brown (Maillard). Over-roasted: dark brown-black.",
+        "texture_changes": "Raw: hard, rubbery → Roasted: crisp, breakable → Paste: granular-creamy",
+        "coconut_milk_compatibility": "Excellent — peanut oil emulsifies into gati creating thick, creamy เนื้อพะแนง",
+        "frying_roasting_simmering": "Dry roast 150°C/12 min optimal. DO NOT deep-fry — oil absorption distorts fat profile"
+      },
+      "chemical_composition": {
+        "water_pct": 5,
+        "carbohydrate_pct": 15,
+        "protein_pct": 26,
+        "fat_pct": 50,
+        "fiber_pct": 8,
+        "ash_pct": 2.4,
+        "key_compounds": [
+          { "compound": "Oleic acid (C18:1)", "value": "45–55% of fatty acids", "significance": "Monounsaturated — stable, mild rancidity risk", "evidence": "evidence-based" },
+          { "compound": "Linoleic acid (C18:2)", "value": "25–35% of fatty acids", "significance": "PUFA — oxidation risk, off-flavor on rancidity", "evidence": "evidence-based" },
+          { "compound": "Resveratrol", "value": "0.1–5 µg/g DW", "significance": "Antioxidant stilbenoid — minor contribution", "evidence": "evidence-based" },
+          { "compound": "Pyrazines (Maillard)", "value": "ppb-ppm range in roasted", "significance": "Identity roasted-nut aroma", "evidence": "evidence-based" },
+          { "compound": "Aflatoxin B1", "value": "Variable — must be ≤20 ppb", "significance": "⚠️ HACCP CRITICAL — potent hepatocarcinogen", "evidence": "evidence-based" }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "2,000–3,000g per 10kg batch (TCCK CP-05: 2,500g, 5% yield loss from trimming)",
+        "practical_thai_range": "20–30% of paste weight [inferred]",
+        "overuse_effects": ["Paste too thick/dense", "Fatty richness masks chili and kaffir lime top note"],
+        "sensory_overload_risks": [">3,500g/10kg → 'peanut sauce' not 'curry paste'"],
+        "bitterness_risks": ["Over-roasting beyond golden color", "Old/rancid stock — TBARS elevated"],
+        "instability_risks": [
+          "Linoleic acid oxidation on storage (rancidity) — sealed container, cool dark storage",
+          "Aflatoxin contamination if stored in warm/humid conditions"
+        ],
+        "safety_concerns": [
+          "⚠️ HACCP: Aflatoxin B1 ≤ 20 ppb (CODEX) — COA REQUIRED EVERY LOT",
+          "Peanut allergen (Ara h 1-17) — MUST declare on all products containing peanut"
+        ],
+        "allergen_concerns": ["Peanut — top 14 allergen (EU/CODEX) — full allergen declaration required on all menus and packaging"],
+        "storage_limits": "คั่วแล้ว: sealed cool dark ≤25°C: 1 เดือน. แช่แข็ง: 3 เดือน. ดิบ: 6 เดือน sealed dark cool.",
+        "lot_variability_notes": "Aflatoxin risk varies greatly by harvest year, storage, and supplier. Never skip COA verification.",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "3–8s — roasted nut note",
+        "peak": "10–30s — pyrazine-fatty richness peak",
+        "finish": "1–3 minutes — fatty richness persists",
+        "lingering_effects": "Oleic acid mouthcoating — lingering richness",
+        "aftertaste": "Nutty-rich, mild, pleasant (if not over-roasted)",
+        "trigeminal_persistence": "none",
+        "aroma_persistence": "medium"
+      },
+      "thai_system_fit": [
+        {
+          "system": "พะแนง",
+          "fit_level": "essential",
+          "role": "Middle Note body + richness — 2,500g/10kg CP-05, คั่วเองที่ 150°C/12min",
+          "pairing_notes": "ห้ามใช้เนยถั่วสำเร็จรูป — ต้องคั่วเองเพื่อควบคุม Maillard"
+        },
+        {
+          "system": "แกงมัสมั่น",
+          "fit_level": "medium",
+          "role": "Minor body contribution — บางสูตรมัสมั่นใส่ถั่ว",
+          "pairing_notes": "ใส่ถั่วทั้งเม็ด ไม่โขลก — texture contrast"
+        }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "low",
+        "lot_variability": "medium",
+        "best_form_for_scale": "คั่วเอง 150°C/12 min — ห้ามใช้สำเร็จรูป",
+        "prep_difficulty": "low",
+        "process_losses": "2–3% roasting weight loss",
+        "aroma_stability": "medium",
+        "storage_stability": "medium",
+        "batching_suitability": "excellent",
+        "chilled_frozen_suitability": "คั่วแล้ว: sealed cool dark 1 เดือน. Paste: chilled 3 วัน",
+        "qc_checkpoints": [
+          "⚠️ MANDATORY: Aflatoxin B1 COA ≤ 20 ppb ทุก lot ก่อนรับเข้า",
+          "Visual: เม็ดสม่ำเสมอ ไม่มีเชื้อรา ไม่มีสีดำเขียว",
+          "Roasting QC: สีทองสม่ำเสมอ ไม่มีจุดดำ — Maillard optimal",
+          "Smell: nutty-roasted, ไม่มีกลิ่น rancid (เหม็นหืน)",
+          "Peanut allergen declaration: ต้องระบุบน label ทุกชิ้น"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "aflatoxin_b1",
+            "unit": "ppb",
+            "max": 20,
+            "action_on_breach": "reject",
+            "test_method": "ELISA or HPLC-MS/MS (mandatory per lot)",
+            "source": "CODEX STAN 193-1995 — Aflatoxin B1 in peanuts"
+          },
+          {
+            "name": "aflatoxin_total",
+            "unit": "ppb",
+            "max": 20,
+            "action_on_breach": "reject",
+            "test_method": "ELISA or HPLC-MS/MS",
+            "source": "CODEX — total aflatoxin (B1+B2+G1+G2)"
+          },
+          {
+            "name": "tbars_rancidity",
+            "unit": "mg MDA/kg",
+            "max": 2.0,
+            "action_on_breach": "reject",
+            "test_method": "TBARS assay",
+            "source": "TCCK QC — rancidity endpoint for roasted peanut"
+          },
+          {
+            "name": "roast_color_lightness",
+            "unit": "CIELab* L*",
+            "min": 45,
+            "max": 65,
+            "action_on_breach": "reprocess",
+            "test_method": "Colorimeter on batch sample",
+            "source": "TCCK QC — golden color range. L* <45 = over-roasted, >65 = under-roasted"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": ["Thai domestic certified GMP peanuts", "ผู้จำหน่ายที่มี Aflatoxin COA ทุก lot"],
+          "provenance_spec": "ต้องมี Aflatoxin COA ทุก lot — ไม่มี COA = ห้ามรับ",
+          "reject_on": [
+            "ไม่มี Aflatoxin COA",
+            "Aflatoxin >20 ppb",
+            "Visible mold (any color)",
+            "Shriveled/discolored kernels",
+            "Rancid smell",
+            "Commercial pre-roasted with hydrogenated oil additives"
+          ],
+          "hold_on": [
+            "COA อายุ >3 เดือน — request fresh test",
+            "Unusual discoloration on surface"
+          ],
+          "lot_documentation": [
+            "Aflatoxin B1 + total aflatoxin COA (mandatory, per lot)",
+            "Country of origin",
+            "GMP certificate",
+            "Peanut allergen declaration"
+          ],
+          "receiving_temp_c": {"min": 15, "max": 30},
+          "shelf_life_on_receipt_days": 90
+        },
+        "key_failure_modes": [
+          "⚠️ CRITICAL: รับถั่วโดยไม่มี Aflatoxin COA — regulatory violation + consumer safety risk",
+          "Over-roasting >160°C: char bitterness, Acrylamide risk",
+          "Rancid stock: TBARS elevated → off-flavor ใน paste ทั้ง batch",
+          "ลืม declare peanut allergen บน label — allergen non-compliance"
+        ]
+      }
+    }
+
+  ]
+}

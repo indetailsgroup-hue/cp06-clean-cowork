@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-04-11T22:18:23.694Z",
+  "completedAt": "2026-04-11T22:18:35.872Z",
+  "generatedAt": "2026-04-11T22:18:35.872Z",
+  "project": "chromium",
+  "spec": "e2e/runtimeTabs.smoke.spec.ts",
+  "command": "npx playwright test e2e/runtimeTabs.smoke.spec.ts --project=chromium",
+  "overallStatus": "passed",
+  "error": null
+}

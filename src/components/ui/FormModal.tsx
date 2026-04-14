@@ -25,6 +25,7 @@ export function FormModal({
 }: FormModalProps) {
   const {
     dynIng,
+    configCrudConstraint,
     invalidDynamicRows,
     isEdit,
     isSubmitDisabled,
@@ -62,6 +63,7 @@ export function FormModal({
         <FormModalActions
           isEdit={isEdit}
           isSubmitDisabled={isSubmitDisabled}
+          submitConstraint={configCrudConstraint}
           onClose={onClose}
           onSubmit={handleSubmit}
         />

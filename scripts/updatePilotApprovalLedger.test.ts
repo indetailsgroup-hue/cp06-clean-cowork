@@ -29,6 +29,7 @@ describe('updatePilotApprovalLedger CLI', () => {
           fixturesSeeded: true,
           fixturesCleanedUp: true,
         },
+        personas: Array.from({ length: 10 }, (_, index) => ({ role: `role-${index + 1}` })),
       });
       await writeJsonFile(join(tempDir, 'artifacts', 'control-plane-verification-summary.json'), {
         generatedAt: '2026-04-08T04:05:00.000Z',
@@ -44,6 +45,13 @@ describe('updatePilotApprovalLedger CLI', () => {
           attempted: true,
           status: 'passed',
         },
+      });
+      await writeJsonFile(join(tempDir, 'artifacts', 'runtime-tabs-smoke-summary.json'), {
+        generatedAt: '2026-04-08T04:04:00.000Z',
+        overallStatus: 'passed',
+        project: 'chromium',
+        spec: 'e2e/runtimeTabs.smoke.spec.ts',
+        command: 'npx playwright test e2e/runtimeTabs.smoke.spec.ts --project=chromium',
       });
       await writeJsonFile(join(tempDir, 'artifacts', 'pilot-rollout-approval-ledger.json'), {
         generatedAt: '2026-04-08T04:10:00.000Z',
@@ -88,6 +96,10 @@ describe('updatePilotApprovalLedger CLI', () => {
         status: 'ready',
         path: 'artifacts/control-plane-verification-summary.json',
       });
+      expect(packet.evidence.find((item) => item.key === 'runtime_smoke')).toMatchObject({
+        status: 'ready',
+        path: 'artifacts/runtime-tabs-smoke-summary.json',
+      });
       expect(packet.evidence.find((item) => item.key === 'approval_ledger')).toMatchObject({
         status: 'ready',
         path: 'artifacts/pilot-rollout-approval-ledger.json',
@@ -114,6 +126,7 @@ describe('updatePilotApprovalLedger CLI', () => {
           fixturesSeeded: true,
           fixturesCleanedUp: true,
         },
+        personas: Array.from({ length: 10 }, (_, index) => ({ role: `role-${index + 1}` })),
       });
       await writeJsonFile(join(tempDir, 'artifacts', 'control-plane-verification-summary.json'), {
         generatedAt: '2026-04-08T04:13:00.000Z',
@@ -129,6 +142,13 @@ describe('updatePilotApprovalLedger CLI', () => {
           attempted: true,
           status: 'passed',
         },
+      });
+      await writeJsonFile(join(tempDir, 'artifacts', 'runtime-tabs-smoke-summary.json'), {
+        generatedAt: '2026-04-08T04:13:30.000Z',
+        overallStatus: 'passed',
+        project: 'chromium',
+        spec: 'e2e/runtimeTabs.smoke.spec.ts',
+        command: 'npx playwright test e2e/runtimeTabs.smoke.spec.ts --project=chromium',
       });
       await writeJsonFile(join(tempDir, 'artifacts', 'pilot-rollout-approval-ledger.json'), {
         generatedAt: '2026-04-08T04:14:00.000Z',
@@ -194,6 +214,7 @@ describe('updatePilotApprovalLedger CLI', () => {
           fixturesSeeded: true,
           fixturesCleanedUp: true,
         },
+        personas: Array.from({ length: 10 }, (_, index) => ({ role: `role-${index + 1}` })),
       });
       await writeJsonFile(join(tempDir, 'artifacts', 'control-plane-verification-summary.json'), {
         generatedAt: '2026-04-08T04:25:00.000Z',
@@ -209,6 +230,13 @@ describe('updatePilotApprovalLedger CLI', () => {
           attempted: true,
           status: 'passed',
         },
+      });
+      await writeJsonFile(join(tempDir, 'artifacts', 'runtime-tabs-smoke-summary.json'), {
+        generatedAt: '2026-04-08T04:24:00.000Z',
+        overallStatus: 'passed',
+        project: 'chromium',
+        spec: 'e2e/runtimeTabs.smoke.spec.ts',
+        command: 'npx playwright test e2e/runtimeTabs.smoke.spec.ts --project=chromium',
       });
       await writeJsonFile(join(tempDir, 'artifacts', 'pilot-rollout-approval-ledger.json'), {
         generatedAt: '2026-04-08T04:30:00.000Z',

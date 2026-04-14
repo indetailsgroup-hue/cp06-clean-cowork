@@ -10,6 +10,7 @@ import type {
   SalesRecordRow,
   TableDataResult,
 } from '../types';
+import { filterGenericConfigRows } from '../data/configCrudGuards';
 import { buildIngredientTable } from './table-data/ingredientTable';
 import {
   buildMasterSauceTable,
@@ -71,7 +72,7 @@ export function buildTableData({
     case 'expenses':
       return buildExpenseTable(expenseData);
     case 'config':
-      return buildConfigTable(configData);
+      return buildConfigTable(filterGenericConfigRows(configData));
     default:
       return { columns: ['ข้อมูล'], rawData: [], data: [['กรุณาเพิ่มข้อมูล']] };
   }

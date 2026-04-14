@@ -12,6 +12,7 @@ import { createAppModalConfig } from '../../utils/appModalConfig';
 import { MasterSauceCatalogSection } from './master-sauce/MasterSauceCatalogSection';
 import { MasterSauceDetailsColumn } from './master-sauce/MasterSauceDetailsColumn';
 import { MasterSauceHeroCard } from './master-sauce/MasterSauceHeroCard';
+import { IngredientKnowledgePanel } from './master-sauce/IngredientKnowledgePanel';
 import { MasterSaucePasteSelector } from './master-sauce/MasterSaucePasteSelector';
 import { MasterSauceProductionManualSection } from './master-sauce/MasterSauceProductionManualSection';
 import { MasterSauceSidebar } from './master-sauce/MasterSauceSidebar';
@@ -78,6 +79,7 @@ export function MasterSauceTab({
   const [timerElapsed, setTimerElapsed] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [manualVersion, setManualVersion] = useState(0);
+  const [knowledgePanelIngredient, setKnowledgePanelIngredient] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [referenceSource, setReferenceSource] = useState<MasterSauceReferenceReleaseSource>(() => ({
     status: 'local-fallback',
@@ -241,7 +243,10 @@ export function MasterSauceTab({
             onOpenSop={() => window.open(`../assets/master-sop-card.html?recipe=${paste.id}`, '_blank')}
             onOpenLabReport={() => window.open(`../assets/lab-quality-report.html?recipe=${paste.id}`, '_blank')}
           />
-          <MasterSauceDetailsColumn paste={paste} />
+          <MasterSauceDetailsColumn
+            paste={paste}
+            onIngredientClick={(name) => setKnowledgePanelIngredient(name)}
+          />
         </div>
 
         <MasterSauceSidebar
@@ -279,6 +284,12 @@ export function MasterSauceTab({
         onDeleteRequest={onDeleteRequest}
         onDeleteCancel={onDeleteCancel}
         onDeleteConfirm={onDeleteConfirm}
+      />
+
+      {/* Ingredient Knowledge Panel (slide-over) */}
+      <IngredientKnowledgePanel
+        ingredientName={knowledgePanelIngredient}
+        onClose={() => setKnowledgePanelIngredient(null)}
       />
     </div>
   );

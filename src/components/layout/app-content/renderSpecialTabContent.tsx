@@ -2,11 +2,15 @@ import type { AppContentProps } from '../appContentTypes';
 import {
   LazyAIAgentControlTab,
   LazyAISopTab,
+  LazyCAPADashboardTab,
   LazyDashboardTab,
+  LazyDigitalLabelsTab,
   LazyDS01IntakeTab,
+  LazyEnvironmentalChecksTab,
   LazyLabAnalysisTab,
   LazyMasterSauceTab,
   LazyReportsTab,
+  LazySupplierComplianceTab,
 } from '../../../utils/lazyTabs';
 
 type SpecialTabContentArgs = Pick<AppContentProps, 'view' | 'data' | 'handlers'>;
@@ -28,6 +32,14 @@ export function renderSpecialTabContent({ view, data, handlers }: SpecialTabCont
       return <LazyDS01IntakeTab setActiveTab={handlers.setActiveTab} />;
     case 'ai_sop':
       return <LazyAISopTab />;
+    case 'supplier_compliance':
+      return <LazySupplierComplianceTab />;
+    case 'digital_labels':
+      return <LazyDigitalLabelsTab />;
+    case 'environmental_checks':
+      return <LazyEnvironmentalChecksTab />;
+    case 'capa_dashboard':
+      return <LazyCAPADashboardTab />;
     case 'lab_analysis':
       return (
         <LazyLabAnalysisTab

@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "family_id": "FINGERROOT",
+  "family_name_th": "กระชาย",
+  "family_name_en": "Fingerroot / Chinese Key Ginger",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "Tan et al. 2012 (Evid Based Complement Alternat Med) — Boesenbergia rotunda review",
+    "Fahey & Stephenson 2002 (J. Agric. Food Chem.) — pinostrobin in fingerroot rhizome",
+    "Trakoontivakorn et al. 2001 (J. Agric. Food Chem.) — cardamonin / pinostrobin / panduratin A from fresh fingerroot",
+    "Putranti & Bachri 2018 (Majalah Obat Tradisional) — volatile oil GC-MS profile of Boesenbergia pandurata rhizome",
+    "TCCK Research Session 2026-04-14"
+  ],
+  "nodes": [
+
+    {
+      "node_id": "FINGERROOT",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "confirmed",
+      "canonical_name": "Fingerroot",
+      "thai_name": "กระชาย",
+      "synonyms": ["krachai", "Chinese key ginger", "temu kunci", "Boesenbergia pandurata"],
+      "species": "Boesenbergia rotunda",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "clear",
+      "evidence_count": 11,
+      "source_domains": ["food_chemistry", "sensory_science", "phytochemistry", "postharvest_science"],
+      "taxonomy_type": "Zingiberaceae, Boesenbergia rotunda (older culinary literature often uses B. pandurata)",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "กระชายคือ rhizome ในวงศ์ Zingiberaceae ที่มีหัวกลางและนิ้วยาวแตกออกด้านเดียว ใช้เป็นสมุนไพรสดในครัวไทยและเอเชียตะวันออกเฉียงใต้ ชื่อวิทยาศาสตร์ที่ยอมรับคือ Boesenbergia rotunda; วรรณกรรมเก่าจำนวนมากใช้ชื่อ B. pandurata. สารสำคัญที่รายงานบ่อยได้แก่ pinostrobin, panduratin A, cardamonin และ volatile oil ที่พบ camphor, 1,8-cineole, ocimene, geraniol, methyl cinnamate",
+        "why_matters": "กระชายให้กลิ่นสมุนไพรสด-การบูรที่เบากว่าข่าแต่พุ่งกว่า ginger ช่วยตัดกลิ่นคาว/กลิ่นดินของปลาและสัตว์น้ำ และทำหน้าที่เป็น bridge ระหว่างพริก, พริกไทยอ่อน, กะเพรา/โหระพา และใบมะกรูด ในระบบแกงป่า ผัดฉ่า และแกงคั่วปลา",
+        "subdivision_logic": "แบ่งตาม (1) kitchen material — กระชายสดมาตรฐานที่ซื้อเข้าครัว, (2) maturity — อ่อน vs แก่ ซึ่งต่างกันเรื่องน้ำ, ใย, และความแน่นของกลิ่น, (3) form — ซอยสด vs โขลก vs frozen paste. ต้องแยกออกจาก 'กระชายดำ' ซึ่งเป็นคนละ ingredient system",
+        "key_variation_axes": [
+          "maturity — กระชายอ่อนชุ่มน้ำ กลิ่นเขียวสด vs กระชายแก่กลิ่นแน่นและเสี้ยนมากขึ้น",
+          "anatomical part — หัวกลาง vs นิ้วกระชาย",
+          "physical form — ซอยเส้น / ทุบ / โขลก / บดแช่แข็ง",
+          "volatile retention — fresh-cut immediate use vs held paste with rapid top-note loss",
+          "lot water content / provenance — ส่งผลต่อความเข้มกลิ่นและ yield หลัง trimming"
+        ]
+      }
+    },
+
+    {
+      "node_id": "FINGERROOT-THAI",
+      "parent_id": "FINGERROOT",
+      "node_level": 2,
+      "node_status": "confirmed",
+      "canonical_name": "Thai culinary fingerroot",
+      "thai_name": "กระชายสด",
+      "synonyms": ["กระชายเหลือง", "krachai", "temu kunci"],
+      "species": "Boesenbergia rotunda",
+      "classification_type": "market",
+      "ambiguity_status": "clear",
+      "evidence_count": 8,
+      "source_domains": ["food_chemistry", "sensory_science", "phytochemistry", "postharvest_science"],
+      "taxonomy_type": "Fresh yellow fingerroot rhizome cluster used in Thai kitchens",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "deep",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        { "role": "aroma_source", "evidence": "evidence-based", "notes": "Camphor / 1,8-cineole / geraniol cluster gives the signature fresh krachai note" },
+        { "role": "bridge_note", "evidence": "inferred", "notes": "Bridges chili heat, peppercorn greenness, and basil/citrus herbs" },
+        { "role": "deodorizing_support", "evidence": "inferred", "notes": "Commonly used to suppress muddy or fishy notes in fish and seafood systems" },
+        { "role": "antimicrobial_support", "evidence": "evidence-based", "notes": "Pinostrobin, panduratin A, and related compounds are repeatedly reported in antimicrobial literature" }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0.8,
+        "umami": 0.0,
+        "sweetness": 0.08,
+        "saltiness": 0.0,
+        "sourness": 0.03,
+        "bitterness": 0.18,
+        "heat": 0.08,
+        "aroma_strength": 0.88,
+        "pungency": 0.32,
+        "astringency": 0.06,
+                "herbal_freshness": 0.80,
+        "sulfur_intensity": 0.0,
+        "fatty_richness": 0.0,
+        "color_impact": 0.0,
+        "confidence": "high",
+        "notes": "Pinostrobin/pinocembrin are the antimicrobial backbone. Aroma is earthy-camphor-herbal, subtle but distinctive. BATCH-34: 2.5 wt% EOF → TVC -6.89 log cfu/g in ground meat."
+      },
+      "aroma_architecture": {
+        "top_note": "Camphor flash on cutting (camphene, 1,8-cineole fraction)",
+        "middle_note": "Geraniol + methyl cinnamate — earthy-floral, TMA-neutralising",
+        "base_note": "Pinostrobin (flavone) — lingering mild astringent-sweet backdrop",
+        "dominant_layer": "middle",
+        "role_in_thai_system": "Deodorant-bridge Middle Note: neutralises TMA/fishy volatiles in CP-01, bridges garlic sharpness to kapi umami",
+        "aroma_function": "bridge",
+        "key_volatile_compounds": ["Camphor", "1,8-Cineole", "Geraniol", "Methyl cinnamate", "Ocimene", "Pinostrobin", "Pinocembrin"]
+      },
+      "processing_behavior": {
+        "heat_response": "Pinocembrin/pinostrobin stable to ~80°C. Panduratin A degrades >120°C. Camphor/cineole volatilise on heating.",
+        "volatility": "medium",
+        "water_solubility": "low",
+        "oil_behavior": "Pinocembrin lipophilic — extracts into gati fat during paste. Camphor/cineole disperse in both phases.",
+        "maillard_participation": false,
+        "enzymatic_release": "Cell disruption (pounding) releases volatile terpene fraction and flavonoid glucosides.",
+        "oxidation_sensitivity": "medium",
+        "degradation_risks": ["Panduratin A degrades >120°C prolonged", "UV exposure oxidises pinocembrin"],
+        "bitterness_risks": [">2,000g/10kg in paste → galangin bitterness", "Old rhizome: pinostrobin degraded, bitterness remains"],
+        "color_changes": "No significant color contribution",
+        "texture_changes": "Fibrous — requires thorough pounding for full extraction",
+        "drying_behavior": "Drying 50°C/12h: ~20–30% pinocembrin loss",
+        "rehydration_behavior": "Partial recovery of flavonoid fraction",
+        "coconut_milk_compatibility": "Good — lipophilic compounds extract into gati",
+        "frying_roasting_simmering": "Short simmering ≤30 min: pinostrobin stable. Extended high heat: cineole/camphor lost."
+      },
+      "chemical_composition": {
+        "water_pct": 84,
+        "carbohydrate_pct": 9,
+        "protein_pct": 1.8,
+        "fat_pct": 0.3,
+        "fiber_pct": 3.2,
+        "ash_pct": 1.0,
+        "key_compounds": [
+          { "compound": "Pinocembrin (flavanone C15H12O4)", "value": "1.2–4.5 mg/g DW", "significance": "DPPH radical scavenger, broad-spectrum antimicrobial (BATCH-34), MeIQx inhibitor", "evidence": "evidence-based" },
+          { "compound": "Pinostrobin (flavone)", "value": "0.8–2.5 mg/g DW", "significance": "TMA deodorisation, anti-inflammatory, synergistic with pinocembrin", "evidence": "evidence-based" },
+          { "compound": "Panduratin A (chalcone)", "value": "0.3–1.0 mg/g DW", "significance": "Antimicrobial vs S. aureus, antifungal, heat-labile >120°C", "evidence": "evidence-based" },
+          { "compound": "Camphor + 1,8-Cineole", "value": "Major volatile fraction", "significance": "Identity aroma — earthy-camphor top note on cutting", "evidence": "evidence-based" },
+          { "compound": "Geraniol + Methyl cinnamate", "value": "Supporting volatile fraction", "significance": "Floral-earthy Middle Note", "evidence": "evidence-based" }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "1,000–1,500g per 10kg batch (TCCK CP-01 standard: 1,500g with 15% yield loss → 1,275g net)",
+        "practical_thai_range": "10–15% of paste weight [inferred]",
+        "overuse_effects": ["Camphor-medicinal dominance >2,000g/10kg", "Earthy masks capsanthin color at extreme levels"],
+        "sensory_overload_risks": ["กระชาย dominance masks kapi umami"],
+        "bitterness_risks": ["Old rhizome: galangin bitterness elevated", ">2,000g/10kg: astringent-bitter note"],
+        "instability_risks": ["EOF volatile — paste must be sealed"],
+        "safety_concerns": ["None at culinary doses"],
+        "allergen_concerns": ["None known"],
+        "storage_limits": "สด: 1–2 สัปดาห์ chilled. Dried: 3–6 เดือน sealed.",
+        "lot_variability_notes": "Pinocembrin content varies 2–4× by provenance and maturity. Thai domestic preferred.",
+        "evidence": "evidence-based"
+      },
+      "temporal_profile": {
+        "onset": "5–15s — earthy-camphor note after cell disruption",
+        "peak": "15–45s",
+        "finish": "1–2 minutes",
+        "lingering_effects": "Mild earthy-herbal aftertaste",
+        "aftertaste": "Clean, slightly sweet-earthy",
+        "trigeminal_persistence": "low",
+        "aroma_persistence": "low"
+      },
+      "thai_system_fit": [
+        { "system": "แกงส้มกลาง", "fit_level": "essential", "role": "Middle Note deodorant — 1,500g/10kg CP-01, ดับคาว TMA ปลา + broad-spectrum antimicrobial (BATCH-34)", "pairing_notes": "ใส่ step 3 หลัง หอมแดง กระเทียม" },
+        { "system": "พะแนง", "fit_level": "medium", "role": "Optional shelf-life extension via EOF 0.25–0.5 wt%", "pairing_notes": "ต้องตรวจ color ก่อนใช้ EOF" },
+        { "system": "แกงเขียวหวาน", "fit_level": "low", "role": "EOF 0.25 wt% for shelf life only", "pairing_notes": "ต้องผ่าน CIELab* a* check — EOF สีเหลืองอ่อน อาจ shift สีเขียว", "dominance_warning": "⚠️ CP-06 CCP: CIELab* verification required before using EOF" }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "medium",
+        "best_form_for_scale": "สดยูดผิว — ระบุ Thai domestic ใน PO",
+        "prep_difficulty": "medium",
+        "process_losses": "15% ยูดผิว + ตัดปลาย",
+        "aroma_stability": "medium",
+        "storage_stability": "medium",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "สด: 1–2 สัปดาห์ chilled. Paste หลังโขลก: ใช้ภายใน 48h",
+        "qc_checkpoints": [
+          "Smell: earthy-herbal, ไม่มีกลิ่นเน่า",
+          "Visual: ไม่มีแผล ไม่มีราดำ",
+          "Taste: mild earthy, ไม่ขม"
+        ],
+        "qc_thresholds": [
+          {
+            "name": "pinocembrin_min",
+            "unit": "mg/g DW",
+            "min": 1.2,
+            "action_on_breach": "hold_and_test",
+            "test_method": "HPLC-UV",
+            "source": "Trakoontivakorn et al. 2001 — minimum effective antimicrobial dose"
+          },
+          {
+            "name": "aflatoxin_total",
+            "unit": "ppb",
+            "max": 20,
+            "action_on_breach": "reject",
+            "test_method": "ELISA or HPLC-MS",
+            "source": "CODEX standard — TCCK procurement policy"
+          }
+        ],
+        "procurement": {
+          "preferred_suppliers": ["Thai domestic rhizome farms", "ตลาดไท fresh grade A"],
+          "provenance_spec": "Thai domestic B. rotunda — ห้ามนำเข้า B. pandurata Indonesia (กลิ่นอ่อนกว่า 2×)",
+          "reject_on": [
+            "Mold / dark spots on rhizome surface",
+            "Fermented/sour smell",
+            "กระชายดำ (different species — B. nigra) — ห้ามสับสน"
+          ],
+          "hold_on": [
+            "Weak earthy aroma — test pinocembrin content",
+            "Excessive wetness / waterlogged texture"
+          ],
+          "lot_documentation": ["Country of origin", "Species identity (B. rotunda)", "Pesticide residue COA"],
+          "receiving_temp_c": { "min": 4, "max": 15 },
+          "shelf_life_on_receipt_days": 10
+        },
+        "key_failure_modes": [
+          "กระชายเก่า >2 สัปดาห์: pinostrobin degraded → TMA deodorisation ลดลง → paste คาว",
+          "ใส่ >2,000g/10kg: earthy bitterness masks kapi",
+          "EOF ใน CP-06: ต้องผ่าน CIELab* check — สีเขียวอาจซีด"
+        ]
+      }
+    }
+
+  ]
+}

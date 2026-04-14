@@ -18,6 +18,9 @@
   รัน browser flow เฉพาะ release projection rollback / restore / re-activate path
 - `npm run e2e:control-plane`
   รัน browser flows ทั้งสามชุด
+- `npm run e2e:runtime-smoke`
+  รัน browser smoke สำหรับ special tabs, supplier sync notice, และ supplier source manager preview path
+  ถ้าเติม `-- --report-file artifacts/runtime-tabs-smoke-summary.json` จะเขียน JSON summary สำหรับแนบ rollout packet ได้
 - `npm run verify:control-plane`
   รัน `lint -> test:control-plane -> preflight:e2e -> e2e:control-plane -> cleanup`
 - `npm run verify:control-plane:full`
@@ -56,22 +59,32 @@ optional แต่มีประโยชน์:
 npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json
 ```
 
-ถ้าต้องการรวม auth bootstrap, auth smoke summary, และ packet rebuild เข้ารอบเดียวกัน ให้เรียก `npm run pilot:verify-readiness` จาก README/provisioning checklist แทน โดย script นั้นจะใช้ report file นี้ต่อเป็น evidence input ของ rollout packet อัตโนมัติ
+ถ้าต้องการรวม auth bootstrap, auth smoke summary, runtime smoke summary, และ packet rebuild เข้ารอบเดียวกัน ให้เรียก `npm run pilot:verify-readiness` จาก README/provisioning checklist แทน โดย script นั้นจะใช้ report file ชุดนี้ต่อเป็น evidence input ของ rollout packet อัตโนมัติ
+
+ถ้าต้องการให้ flow เดียวตัดสิน packet gate ต่อทันทีหลัง rebuild ให้เติม `--check-gate` และใช้ `--gate-mode review` สำหรับรอบ evidence review หรือ `--gate-mode go-no-go` เมื่อ approval ledger พร้อมแล้ว
+
+ถ้าต้องการรัน flow เดียวกันนี้บน GitHub Actions แบบ manual ให้ใช้ workflow `Pilot Rollout Review` ซึ่งจะรัน combined readiness + gate path เดียวกัน และอัปโหลด packet/evidence artifacts ทั้งชุดกลับออกมาเป็น workflow artifact ให้อ่านต่อได้โดยไม่ต้องประกอบ command เองบน runner
 
 ## ลำดับแนะนำสำหรับ GitHub Actions
 
 workflow อยู่ที่ `.github/workflows/control-plane-ci.yml`
+
+workflow rollout review แยกอยู่ที่ `.github/workflows/pilot-rollout-review.yml`
 
 ถ้ากำลังตั้ง repo ใหม่ครั้งแรก ให้ทำตาม `docs/GITHUB_ACTIONS_REPOSITORY_SETUP_TH.md` ควบคู่กันไปก่อน
 
 - `quality` job รันเสมอ:
   - `npm run lint`
   - `npm run test:control-plane`
+  - `npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json`
 - `live-control-plane-gate` จะ evaluate preflight ผ่าน `node scripts/checkControlPlaneEnv.mjs ...`
 - `live-control-plane` จะรันเฉพาะเมื่อ:
   - repository variable `CI_ENABLE_LIVE_CONTROL_PLANE=true`
   - secrets/env ที่จำเป็นครบ
 - ก่อนรัน smoke หรือ browser e2e, workflow จะ bootstrap auth personas ผ่าน `npm run supabase:bootstrap-auth-users` เพื่อให้ admin/branch identities ที่ test ใช้มีอยู่จริงบน Supabase project
+- `Pilot Rollout Review` เป็น `workflow_dispatch` only และจะรัน `npm run pilot:verify-readiness -- --check-gate` แบบเต็มชุดทันที โดย input `gate_mode` default เป็น `review` และเปิด `include_supplier_compliance=true` ได้เมื่อ packet รอบนั้นต้องแนบ supplier readiness report ด้วย
+- ก่อน `Pilot Rollout Review` จะเริ่ม `npm ci`, workflow จะ evaluate `npm run preflight:pilot-rollout-review -- --format=github-output --soft-fail` ก่อนเสมอ เพื่อ block ตั้งแต่ต้นน้ำถ้า Supabase secrets หลักยังไม่ครบ
+- หลัง preflight ผ่าน workflow จะล้าง tracked report/artifact paths ใต้ `artifacts/`, `playwright-report`, และ `test-results/playwright` ก่อนเริ่ม readiness flow เพื่อกัน stale evidence จาก checkout ไม่ให้หลุดเข้า step summary หรือ artifact upload ของรอบใหม่
 
 live browser matrix ถูกตั้งใจให้เป็น verification path สำหรับ:
 
@@ -100,6 +113,12 @@ manual rerun ผ่าน `workflow_dispatch` สามารถเลือก 
 
 และสามารถตั้ง `include_smoke=true` เพื่อให้ workflow รัน `live-control-plane-smoke` job เพิ่มอีกตัวสำหรับ smoke path จริงบน Supabase
 
+สำหรับ rollout review workflow ค่าแนะนำของ manual run คือ:
+
+- `gate_mode = review` สำหรับรอบ evidence review ปกติ
+- `include_supplier_compliance = false` ถ้ายังไม่ใช้ supplier readiness เป็น go/no-go evidence
+- เปลี่ยน `gate_mode = go-no-go` เมื่อ approval ledger ของ evidence รอบนั้นพร้อมแล้วจริง
+
 ## Cleanup behavior
 
 ทั้ง smoke script และ browser e2e ใช้ runtime key prefix กลุ่ม `control-plane-smoke-*` ทำให้ cleanup script ตัวเดียวจัดการ residue ได้
@@ -118,6 +137,8 @@ manual rerun ผ่าน `workflow_dispatch` สามารถเลือก 
 - `SUPABASE_PROJECT_URL|VITE_SUPABASE_URL`
 - `SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY`
 - `CI_ENABLE_LIVE_CONTROL_PLANE`
+
+ถ้าอาการเกิดใน workflow `Pilot Rollout Review` โดยเฉพาะ ให้รัน `npm run preflight:pilot-rollout-review` เพิ่มอีกตัว เพราะ profile นี้สะท้อน manual rollout review path โดยไม่ผูกกับ `CI_ENABLE_LIVE_CONTROL_PLANE`
 
 ### CI gate skip live browser e2e
 

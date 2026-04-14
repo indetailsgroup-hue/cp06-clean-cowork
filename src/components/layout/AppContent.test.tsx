@@ -64,6 +64,22 @@ vi.mock('../tabs/AISopTab', () => ({
   AISopTab: () => <div>ai-sop-tab</div>,
 }));
 
+vi.mock('../tabs/SupplierComplianceTab', () => ({
+  SupplierComplianceTab: () => <div>supplier-compliance-tab</div>,
+}));
+
+vi.mock('../tabs/DigitalLabelsTab', () => ({
+  DigitalLabelsTab: () => <div>digital-labels-tab</div>,
+}));
+
+vi.mock('../tabs/EnvironmentalChecksTab', () => ({
+  EnvironmentalChecksTab: () => <div>environmental-checks-tab</div>,
+}));
+
+vi.mock('../tabs/CAPADashboardTab', () => ({
+  CAPADashboardTab: () => <div>capa-dashboard-tab</div>,
+}));
+
 vi.mock('../tabs/LabAnalysisTab', () => ({
   LabAnalysisTab: ({ calcItem }: { calcItem: string }) => <div>lab-analysis-{calcItem}</div>,
 }));
@@ -128,7 +144,7 @@ describe('AppContent', () => {
     expect(props.handlers.setActiveTab).toHaveBeenCalledWith('reports');
   });
 
-  it('renders specialized tabs for ai_agents, ds01_intake, ai_sop, lab_analysis, master_sauce, and reports', async () => {
+  it('renders specialized tabs for ai_agents, ds01_intake, ai_sop, supplier_compliance, digital_labels, environmental_checks, capa_dashboard, lab_analysis, master_sauce, and reports', async () => {
     const user = userEvent.setup();
     const { props, rerender } = renderAppContent('ai_agents');
     expect(await screen.findByText('ai-agent-control-tab')).not.toBeNull();
@@ -140,6 +156,18 @@ describe('AppContent', () => {
 
     rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'ai_sop' }} />);
     expect(await screen.findByText('ai-sop-tab')).not.toBeNull();
+
+    rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'supplier_compliance' }} />);
+    expect(await screen.findByText('supplier-compliance-tab')).not.toBeNull();
+
+    rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'digital_labels' }} />);
+    expect(await screen.findByText('digital-labels-tab')).not.toBeNull();
+
+    rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'environmental_checks' }} />);
+    expect(await screen.findByText('environmental-checks-tab')).not.toBeNull();
+
+    rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'capa_dashboard' }} />);
+    expect(await screen.findByText('capa-dashboard-tab')).not.toBeNull();
 
     rerender(<AppContent {...props} view={{ ...props.view, activeTab: 'lab_analysis' }} />);
     expect(await screen.findByText('lab-analysis-chili')).not.toBeNull();

@@ -1,0 +1,87 @@
+{
+  "family_id": "PF-THAI-CHILI",
+  "generated_at": "2026-04-15T00:00:00.000Z",
+  "nodes": [
+    {
+      "node_id": "L1_THAI_CHILI_FAMILY",
+      "node_level": 1,
+      "label": "Thai Chili Family",
+      "node_scope": "master_identity",
+      "status": "active"
+    },
+    {
+      "node_id": "L2_BIRD_CHILI",
+      "node_level": 2,
+      "label": "Bird Chili Market Group",
+      "node_scope": "market_group",
+      "status": "active",
+      "parent_node_id": "L1_THAI_CHILI_FAMILY"
+    },
+    {
+      "node_id": "L3_KARIANG",
+      "node_level": 3,
+      "label": "Kariang Chili Subtype",
+      "node_scope": "subtype",
+      "status": "active",
+      "parent_node_id": "L2_BIRD_CHILI"
+    },
+    {
+      "node_id": "L4_KARIANG_DRY_POWDER",
+      "node_level": 4,
+      "label": "Kariang Dry Powder",
+      "node_scope": "form_state",
+      "status": "active",
+      "parent_node_id": "L3_KARIANG"
+    },
+    {
+      "node_id": "L4_KARIANG_FRESH",
+      "node_level": 4,
+      "label": "Kariang Fresh Pod",
+      "node_scope": "form_state",
+      "status": "active",
+      "parent_node_id": "L3_KARIANG"
+    }
+  ],
+  "relations": [
+    {
+      "relation_id": "REL-TH-CHILI-001",
+      "from_node_id": "L2_BIRD_CHILI",
+      "relation_type": "has_subtype",
+      "to_node_id": "L3_KARIANG",
+      "source_id": "SRC-TH-CHILI-CLASS-2025",
+      "confidence": 0.95
+    },
+    {
+      "relation_id": "REL-TH-CHILI-002",
+      "from_node_id": "L3_KARIANG",
+      "relation_type": "has_form",
+      "to_node_id": "L4_KARIANG_DRY_POWDER",
+      "source_id": "SRC-TH-CHILI-REL-2026",
+      "confidence": 0.9
+    },
+    {
+      "relation_id": "REL-TH-CHILI-003",
+      "from_node_id": "L3_KARIANG",
+      "relation_type": "has_form",
+      "to_node_id": "L4_KARIANG_FRESH",
+      "source_id": "SRC-TH-CHILI-REL-2026",
+      "confidence": 0.9
+    },
+    {
+      "relation_id": "REL-TH-CHILI-004",
+      "from_node_id": "L4_KARIANG_DRY_POWDER",
+      "relation_type": "requires_qc_rule",
+      "to_node_id": "L4_KARIANG_DRY_POWDER",
+      "source_id": "SRC-TH-CHILI-QC-2026",
+      "confidence": 0.88
+    },
+    {
+      "relation_id": "REL-TH-CHILI-005",
+      "from_node_id": "L4_KARIANG_DRY_POWDER",
+      "relation_type": "requires_procurement_rule",
+      "to_node_id": "L4_KARIANG_DRY_POWDER",
+      "source_id": "SRC-TH-CHILI-PROC-2026",
+      "confidence": 0.88
+    }
+  ]
+}

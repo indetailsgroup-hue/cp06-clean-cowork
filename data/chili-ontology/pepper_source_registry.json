@@ -1,0 +1,66 @@
+{
+  "package_id": "thai-chili-family-master-ontology",
+  "version": "2026.4.1",
+  "generated_at": "2026-04-15T00:00:00.000Z",
+  "sources": [
+    {
+      "source_id": "SRC-TH-CHILI-CLASS-2025",
+      "title": "Thai Chili Classification Baseline",
+      "year": 2025,
+      "url_or_doi": "internal://knowledge/chili/classification-baseline",
+      "reliability_tier": "tier_1",
+      "claim_domains": [
+        "taxonomy",
+        "integration"
+      ],
+      "notes": "Used for hierarchy and node identity."
+    },
+    {
+      "source_id": "SRC-TH-CHILI-HPLC-2025",
+      "title": "Thai Chili HPLC and SHU Analytical Dataset",
+      "year": 2025,
+      "url_or_doi": "internal://knowledge/chili/hplc-shu",
+      "reliability_tier": "tier_1",
+      "claim_domains": [
+        "analytical",
+        "integration"
+      ]
+    },
+    {
+      "source_id": "SRC-TH-CHILI-QC-2026",
+      "title": "Thai Chili Frozen Release QC Rules",
+      "year": 2026,
+      "url_or_doi": "internal://knowledge/chili/qc-rules",
+      "reliability_tier": "tier_2",
+      "claim_domains": [
+        "qc",
+        "integration",
+        "release"
+      ]
+    },
+    {
+      "source_id": "SRC-TH-CHILI-PROC-2026",
+      "title": "Thai Chili Procurement Acceptance Policy",
+      "year": 2026,
+      "url_or_doi": "internal://knowledge/chili/procurement-rules",
+      "reliability_tier": "tier_2",
+      "claim_domains": [
+        "procurement",
+        "integration",
+        "release"
+      ]
+    },
+    {
+      "source_id": "SRC-TH-CHILI-REL-2026",
+      "title": "Thai Chili Node Relation Review Notes",
+      "year": 2026,
+      "url_or_doi": "internal://knowledge/chili/node-relations",
+      "reliability_tier": "tier_2",
+      "claim_domains": [
+        "taxonomy",
+        "integration",
+        "release"
+      ]
+    }
+  ]
+}

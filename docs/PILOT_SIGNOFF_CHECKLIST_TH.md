@@ -37,7 +37,7 @@
 ## 5. Phase-2B Cut Line Sign-Off
 
 - [ ] ตกลงแล้วว่า `approved_vendors` และ `supplier_coa_records` แบบ MVP เป็น must-do ก่อน pilot
-- [ ] ตกลงแล้วว่า sensory/environmental/CAPA/training-module write path/digital label runtime/origin claims อยู่ใน defer list
+- [ ] ตกลงแล้วว่า sensory/automatic CAPA owner-SLA orchestration + CAPA analytics/training-module write path/consumer-facing digital label rendering/origin claims อยู่ใน defer list
 - [ ] ตกลงแล้วว่า `verification_events`, `waste_events`, multi-market label policy, และ model auto-blocking อยู่นอก pilot
 - [ ] มี owner ชัดเจนว่าถ้าจะ reopen item จาก defer/not-in-pilot ต้องผ่าน rule ใน [docs/FRANCHISE_EXECUTION_PHASE2B_BACKLOG_CUT_LIST_TH.md](docs/FRANCHISE_EXECUTION_PHASE2B_BACKLOG_CUT_LIST_TH.md)
 
@@ -52,9 +52,11 @@
 
 - [ ] `npm run lint` ผ่านบน revision ที่จะปล่อย
 - [ ] focused tests ที่เกี่ยวกับ pilot scope ผ่าน
+- [ ] `npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json` ผ่าน เพื่อยืนยัน special-tab navigation, supplier sync notice, และ supplier source manager preview path ใน browser จริง พร้อมมี JSON summary สำหรับ packet; ถ้าใช้ source manager ให้ยืนยันด้วยว่า endpoint ที่บันทึกเป็น public `https://` path ตาม ingestion contract
 - [ ] control-plane preflight ผ่าน
 - [ ] live smoke หรือ browser e2e ตาม scope ที่ตกลงผ่านใน lower environment
 - [ ] มีหลักฐานการ verify auth claims, RLS boundary, และ live control-plane access แยกจาก local simulator
+- [ ] ถ้า supplier MVP ถูกใช้เป็น go/no-go evidence ในรอบนี้ มี supplier compliance readiness summary สำหรับ recent source lots แนบกับ packet และ review แล้วว่า approved vendor link + latest COA decision ครบตามขอบเขต pilot
 
 ## 8. Go/No-Go Decision
 
@@ -83,6 +85,10 @@
 
 หลังอัปเดต approval แล้วสามารถใช้ `npm run pilot:check-gate -- --mode review` หรือ `npm run pilot:check-gate -- --mode go-no-go` เพื่อตัดสินจาก packet ปัจจุบันได้ทันทีโดยไม่ต้องอ่าน markdown เอง
 
+ถ้าต้องการเริ่มจาก evidence verification แล้วจบที่ gate ใน command เดียว ให้ใช้ `npm run pilot:verify-readiness -- --check-gate --gate-mode review` สำหรับรอบ review หรือเปลี่ยนเป็น `--gate-mode go-no-go` เมื่อ approval ledger ในรอบนั้นพร้อมแล้ว
+
+ถ้าต้องการรัน flow เดียวกันนี้ผ่าน GitHub Actions ให้ใช้ workflow `Pilot Rollout Review` โดยค่าเริ่มต้นควรใช้ `gate_mode=review` และค่อยเปลี่ยนเป็น `go-no-go` เมื่อ approval ledger ของ evidence รอบนั้นพร้อมจริง
+
 ## 9. Release Packet ที่ต้องแนบ
 
 - [ ] packet ล่าสุดจาก `npm run pilot:build-rollout-packet`
@@ -91,7 +97,8 @@
 - [ ] auth claim matrix ที่ approve แล้ว
 - [ ] phase-2b cut list ที่ approve แล้ว
 - [ ] environment/provisioning evidence
-- [ ] verification evidence จาก `npm run pilot:verify-readiness` หรืออย่างน้อย `npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json` พร้อม auth smoke summary ที่ตรวจสอบย้อนกลับได้
+- [ ] verification evidence จาก `npm run pilot:verify-readiness` หรืออย่างน้อย `npm run e2e:runtime-smoke -- --report-file artifacts/runtime-tabs-smoke-summary.json` + `npm run verify:control-plane:full -- --report-file artifacts/control-plane-verification-summary.json` พร้อม auth smoke summary ที่ตรวจสอบย้อนกลับได้
+- [ ] supplier compliance readiness summary เมื่อรอบ rollout นี้ต้องใช้ `approved_vendors` / `supplier_coa_records` เป็นหลักฐาน go/no-go (`npm run verify:supplier-compliance -- --report-file artifacts/supplier-compliance-readiness-summary.json`)
 - [ ] rollback plan และ cleanup plan อ้างอิง [docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md](docs/PILOT_ROLLOUT_TROUBLESHOOTING_TH.md) และ [docs/RELEASE_PROJECTION_ROLLBACK_UAT_TH.md](docs/RELEASE_PROJECTION_ROLLBACK_UAT_TH.md)
 - [ ] defer register หลัง pilot
 

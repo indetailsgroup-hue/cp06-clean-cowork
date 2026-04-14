@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0",
+  "family_id": "FISH-SAUCE",
+  "family_name_th": "น้ำปลา",
+  "family_name_en": "Thai Fish Sauce",
+  "generated_at": "2026-04-14",
+  "author": "TCCK Knowledge System",
+  "source_refs": [
+    "⚠️ TODO: Add peer-reviewed sources",
+    "TCCK Research Session"
+  ],
+  "nodes": [
+    {
+      "node_id": "FISH-SAUCE",
+      "parent_id": null,
+      "node_level": 1,
+      "node_status": "provisional",
+      "canonical_name": "Thai Fish Sauce",
+      "thai_name": "น้ำปลา",
+      "synonyms": [
+        "⚠️ TODO: Add synonyms"
+      ],
+      "species": "⚠️ TODO: Add Linnean binomial",
+      "classification_type": "taxonomic",
+      "ambiguity_status": "clear",
+      "evidence_count": 0,
+      "source_domains": [
+        "food_chemistry",
+        "sensory_science"
+      ],
+      "taxonomy_type": "⚠️ TODO: Add taxonomy",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "shallow",
+      "last_updated": "2026-04-14",
+      "family_overview": {
+        "definition": "⚠️ TODO: Define น้ำปลา — species, key compounds, sensory signature",
+        "why_matters": "⚠️ TODO: Why does น้ำปลา matter in Thai food systems?",
+        "subdivision_logic": "⚠️ TODO: How to subdivide? (cultivar / maturity / form / region)",
+        "key_variation_axes": [
+          "⚠️ TODO: Axis 1 (e.g., cultivar / regional variety)",
+          "⚠️ TODO: Axis 2 (e.g., maturity stage)",
+          "⚠️ TODO: Axis 3 (e.g., processing form)"
+        ]
+      }
+    },
+    {
+      "node_id": "FISH-SAUCE-MAIN",
+      "parent_id": "FISH-SAUCE",
+      "node_level": 2,
+      "node_status": "provisional",
+      "canonical_name": "Thai Fish Sauce (Main Type)",
+      "thai_name": "น้ำปลา (หลัก)",
+      "synonyms": [],
+      "species": null,
+      "classification_type": "culinary",
+      "ambiguity_status": "clear",
+      "evidence_count": 0,
+      "source_domains": [
+        "food_chemistry",
+        "sensory_science"
+      ],
+      "taxonomy_type": "⚠️ TODO",
+      "thai_culinary_priority": "high",
+      "commercial_importance": "high",
+      "research_depth": "shallow",
+      "last_updated": "2026-04-14",
+      "functional_roles": [
+        {
+          "role": "⚠️ TODO: primary_role",
+          "evidence": "inferred",
+          "notes": "⚠️ TODO"
+        }
+      ],
+      "intensity_profile": {
+        "overall_impact": 0,
+        "umami": 0,
+        "sweetness": 0,
+        "saltiness": 0,
+        "sourness": 0,
+        "bitterness": 0,
+        "heat": 0,
+        "aroma_strength": 0,
+        "pungency": 0,
+        "astringency": 0,
+        "herbal_freshness": 0,
+        "sulfur_intensity": 0,
+        "fatty_richness": 0,
+        "color_impact": 0,
+        "confidence": "low",
+        "notes": "⚠️ TODO: Fill in 0.0–1.0 values based on evidence"
+      },
+      "aroma_architecture": {
+        "top_note": "⚠️ TODO",
+        "middle_note": "⚠️ TODO",
+        "base_note": "⚠️ TODO",
+        "dominant_layer": "middle",
+        "role_in_thai_system": "⚠️ TODO",
+        "aroma_function": "body",
+        "key_volatile_compounds": [
+          "⚠️ TODO: List key VOCs"
+        ]
+      },
+      "processing_behavior": {
+        "heat_response": "⚠️ TODO",
+        "volatility": "medium",
+        "water_solubility": "medium",
+        "oil_behavior": "⚠️ TODO",
+        "maillard_participation": false,
+        "enzymatic_release": "⚠️ TODO",
+        "oxidation_sensitivity": "medium",
+        "degradation_risks": [
+          "⚠️ TODO"
+        ],
+        "bitterness_risks": [
+          "⚠️ TODO"
+        ],
+        "color_changes": "⚠️ TODO",
+        "coconut_milk_compatibility": "⚠️ TODO",
+        "frying_roasting_simmering": "⚠️ TODO"
+      },
+      "chemical_composition": {
+        "key_compounds": [
+          {
+            "compound": "⚠️ TODO: Primary compound",
+            "value": "⚠️ TODO",
+            "significance": "⚠️ TODO",
+            "evidence": "inferred"
+          }
+        ]
+      },
+      "usage_constraints": {
+        "recommended_range": "⚠️ TODO: g per 10kg batch",
+        "practical_thai_range": "⚠️ TODO: % of paste weight [inferred]",
+        "overuse_effects": [
+          "⚠️ TODO"
+        ],
+        "sensory_overload_risks": [
+          "⚠️ TODO"
+        ],
+        "bitterness_risks": [
+          "⚠️ TODO"
+        ],
+        "instability_risks": [
+          "⚠️ TODO"
+        ],
+        "safety_concerns": [
+          "⚠️ TODO"
+        ],
+        "allergen_concerns": [
+          "⚠️ TODO"
+        ],
+        "storage_limits": "⚠️ TODO",
+        "lot_variability_notes": "⚠️ TODO",
+        "evidence": "inferred"
+      },
+      "temporal_profile": {
+        "onset": "⚠️ TODO",
+        "peak": "⚠️ TODO",
+        "finish": "⚠️ TODO",
+        "lingering_effects": "⚠️ TODO",
+        "aftertaste": "⚠️ TODO",
+        "trigeminal_persistence": "low",
+        "aroma_persistence": "medium"
+      },
+      "thai_system_fit": [
+        {
+          "system": "⚠️ TODO: Which Thai dish?",
+          "fit_level": "high",
+          "role": "⚠️ TODO: What role?",
+          "pairing_notes": "⚠️ TODO"
+        }
+      ],
+      "central_kitchen": {
+        "repeatability_risk": "medium",
+        "lot_variability": "medium",
+        "best_form_for_scale": "⚠️ TODO",
+        "prep_difficulty": "medium",
+        "process_losses": "⚠️ TODO",
+        "aroma_stability": "medium",
+        "storage_stability": "medium",
+        "batching_suitability": "good",
+        "chilled_frozen_suitability": "⚠️ TODO",
+        "qc_checkpoints": [
+          "⚠️ TODO: QC checkpoint 1",
+          "⚠️ TODO: QC checkpoint 2"
+        ],
+        "key_failure_modes": [
+          "⚠️ TODO: Failure mode 1"
+        ]
+      }
+    }
+  ]
+}

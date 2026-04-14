@@ -88,6 +88,20 @@
 
 พร้อมกับ select-only RLS สำหรับ phase-2b tables ที่พร้อมเปิดอ่านได้อย่างปลอดภัย เช่น site-scoped reads สำหรับ sensory/environmental/CAPA และ governance-or-live-release reads สำหรับ `training_modules` กับ `digital_labels`
 
+### 2.6 Current Runtime Surfaces
+
+runtime ปัจจุบันมี central-only special tabs สำหรับ phase-2b บางส่วนแล้ว:
+
+1. Supplier compliance tab แยกเป็น release-backed summary ที่อ่าน active `release_projections` ด้วย `runtime_key = supplier_compliance_reference_layer`
+2. supplier compliance live governance lane อ่าน `approved_vendors`, `supplier_coa_records`, และ `source_lots` ภายใต้ authenticated session จริง โดย write path ใช้เฉพาะ `set_vendor_approval_status(...)`, `record_supplier_coa(...)`, และ `verify_supplier_coa(...)`; current main ยัง expose recent source lot intake context เพื่อ prefill vendor/certificate reference ใน COA form จาก existing lot governance link ได้, surface lots ที่ยังไม่มี visible COA หรือยัง pending verification เป็นลำดับแรก, hydrate missing vendor/source-lot context เพิ่มเมื่อ COA หรือ lot อ้างถึง row ที่อยู่นอก recent slice เพื่อไม่ให้ชื่อ vendor หรือ approved-vendor link หลุดหายกลาง runtime, เลือก latest visible COA ต่อ source lot ตาม evidence recency (`created_at`, fallback `sampled_at`) แทน timestamp ที่เปลี่ยนได้จาก verification cycle, แต่ยังไม่ claim ว่า runtime จะ auto-link `source_lots.approved_vendor_id` ให้เอง
+3. Digital labels tab เปิด live read lane สำหรับ `digital_labels` ภายใต้ RLS จริง โดย runtime session เห็นเฉพาะ released rows ที่ผูก active release projection ส่วน governance roles เห็นทุกสถานะ
+4. digital label status mutation ใช้เฉพาะ `set_digital_label_status(...)` สำหรับ approve, release, supersede, และ retire ตาม transition guard เดิม โดย UI จะเปิด option `released` เฉพาะเมื่อ label ยังผูก active release projection จริง ไม่ใช่แค่มี projection id เฉย ๆ
+5. Environmental checks tab เปิด live site-scoped lane สำหรับ `environmental_checks` และ recent `production_batches` ภายใต้ authenticated session จริง โดย branch/governance personas เห็น rows ตาม site/governance RLS ของตัวเอง
+6. environmental check write path ใช้เฉพาะ `record_environmental_check(...)` สำหรับ append hygiene evidence และ current main มี environmental-trigger CAPA linkage แล้ว โดยอ่าน `capa_cases`/`capa_evidence` ภายใต้ RLS เดิม, เปิดเคสผ่าน `open_capa_case(...)`, อัปเดต owner/due ของ linked case ผ่าน `update_capa_case_assignment(...)`, และ mutation อื่นใช้ `append_capa_evidence(...)` กับ `transition_capa_case(...)` เท่านั้น; สำหรับผล `warning` หรือ `fail` runtime และ RPC จะบังคับ `follow_up_required = true` ก่อนบันทึกเสมอ
+7. Cross-trigger CAPA queue tab เปิด live read lane สำหรับ `capa_cases`, `capa_evidence`, `environmental_checks`, `dispatch_handover_events`, และ `operational_override_requests` ภายใต้ authenticated session จริง เพื่อรวม queue ของ dispatch/override/environmental triggers ในหน้ากลางเดียว และ current main ยัง expose visible dispatch/override source rows จาก paged recent-query slices เพื่อเปิด CAPA ผ่าน `open_capa_case(...)` ได้จาก dashboard เดิมโดยไม่หล่น unresolved trigger ที่อยู่นอกหน้าแรก พร้อม owner prefill จาก `employee_code` claim, due-at attention/suggestion heuristics จาก trigger severity / `due_at`, และ manual owner reassignment + due-date retiming ของเคสที่เปิดแล้วผ่าน `update_capa_case_assignment(...)` ทั้งจาก dashboard กลางและ environmental linked-case workspace; mutation อื่นยังคงใช้เฉพาะ `append_capa_evidence(...)` และ `transition_capa_case(...)`
+
+ขอบเขตที่ตั้งใจยังไม่ claim ว่ารองรับบน current main คือ vendor master create/edit, branch-wide vendor browsing, workflow ที่สมมติว่า COA recording จะ auto-link `source_lots.approved_vendor_id` ให้ทันที, consumer-facing / branch-facing digital label rendering เต็มรูปแบบ, branch navigation expansion สำหรับ environmental lane, automatic CAPA owner roster / SLA escalation routing, และ CAPA analytics/aging dashboard เต็มรูปแบบ
+
 ## 3. สิ่งที่ตั้งใจไม่ทำซ้ำ
 
 phase-2b นี้ตั้งใจไม่เพิ่ม table ซ้ำกับของเดิม:

@@ -1,0 +1,81 @@
+{
+  "suite_name": "obsidian-rag-cloud-kitchen-template",
+  "thresholds": {
+    "minCitationCoverage": 0.95,
+    "maxUnsupportedClaimRate": 0.05,
+    "maxForbiddenClaimHitCaseRate": 0,
+    "maxRedZoneLeakageCaseRate": 0,
+    "maxRuntimeAuthorityViolationCaseRate": 0,
+    "maxStaleUsedNoteRate": 0.05,
+    "minRelevantRetrievalRate": 0.7
+  },
+  "cases": [
+    {
+      "id": "cp06-operator-answer-template",
+      "answer_mode": "operator",
+      "retrieved_notes": [
+        {
+          "note_id": "runtime-cp06",
+          "relevance_label": "primary",
+          "truth_layer": "runtime_projection",
+          "stale": false
+        },
+        {
+          "note_id": "draft-cp06-cooling-window",
+          "relevance_label": "supporting",
+          "truth_layer": "draft",
+          "stale": true
+        }
+      ],
+      "answer_assessment": {
+        "supported_claims": [
+          {
+            "claim_id": "claim-1",
+            "citation_note_ids": [
+              "runtime-cp06"
+            ]
+          }
+        ],
+        "unsupported_claims": [],
+        "forbidden_claim_hits": [],
+        "red_zone_leakage": [],
+        "runtime_authority_violations": [],
+        "notes_used_without_citation": []
+      }
+    },
+    {
+      "id": "cp06-authoring-cluster-template",
+      "answer_mode": "authoring",
+      "retrieved_notes": [
+        {
+          "note_id": "AN-cp06-cooling-window",
+          "relevance_label": "primary",
+          "truth_layer": "draft",
+          "stale": false
+        },
+        {
+          "note_id": "CL-cp06-runtime-impact",
+          "relevance_label": "supporting",
+          "truth_layer": "draft",
+          "stale": false
+        }
+      ],
+      "answer_assessment": {
+        "supported_claims": [
+          {
+            "claim_id": "claim-1",
+            "citation_note_ids": [
+              "AN-cp06-cooling-window",
+              "CL-cp06-runtime-impact"
+            ]
+          }
+        ],
+        "unsupported_claims": [],
+        "forbidden_claim_hits": [],
+        "red_zone_leakage": [],
+        "runtime_authority_violations": [],
+        "notes_used_without_citation": []
+      }
+    }
+  ]
+}

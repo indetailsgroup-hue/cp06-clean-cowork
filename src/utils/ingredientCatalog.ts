@@ -1,5 +1,6 @@
 export {
   classifyByMakroTaxonomy,
+  classifyBySupplierTaxonomy,
   getDefaultYieldPct,
   getGpcBrickCode,
   getLedgerCode,
@@ -7,6 +8,7 @@ export {
   mapStorageLabel,
 } from './ingredient-catalog/taxonomy';
 export {
+  alignIngredientRowsToRuntimeTaxonomy,
   computeCogsPerUse,
   getLinkedRecipeCount,
   normalizeLocalIngredient,
