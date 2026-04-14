@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-04-09T13:36:08.003Z",
-  "completedAt": "2026-04-09T13:37:04.144Z",
-  "generatedAt": "2026-04-09T13:37:04.144Z",
+  "startedAt": "2026-04-14T20:11:51.881Z",
+  "completedAt": "2026-04-14T20:12:45.784Z",
+  "generatedAt": "2026-04-14T20:12:45.784Z",
   "mode": "full",
   "includeSmoke": true,
   "overallStatus": "passed",
@@ -12,8 +12,8 @@
       "label": "TypeScript check",
       "command": "npm run lint",
       "status": "passed",
-      "startedAt": "2026-04-09T13:36:08.003Z",
-      "completedAt": "2026-04-09T13:36:13.257Z",
+      "startedAt": "2026-04-14T20:11:51.881Z",
+      "completedAt": "2026-04-14T20:11:57.594Z",
       "error": null
     },
     {
@@ -21,8 +21,8 @@
       "label": "Focused control-plane regressions",
       "command": "npm run test:control-plane",
       "status": "passed",
-      "startedAt": "2026-04-09T13:36:13.257Z",
-      "completedAt": "2026-04-09T13:36:23.673Z",
+      "startedAt": "2026-04-14T20:11:57.594Z",
+      "completedAt": "2026-04-14T20:12:08.304Z",
       "error": null
     },
     {
@@ -30,8 +30,8 @@
       "label": "Control-plane live smoke preflight",
       "command": "npm run preflight:control-plane:smoke",
       "status": "passed",
-      "startedAt": "2026-04-09T13:36:23.673Z",
-      "completedAt": "2026-04-09T13:36:23.940Z",
+      "startedAt": "2026-04-14T20:12:08.304Z",
+      "completedAt": "2026-04-14T20:12:08.568Z",
       "error": null
     },
     {
@@ -39,8 +39,8 @@
       "label": "Live control-plane smoke",
       "command": "npm run supabase:smoke-control-plane",
       "status": "passed",
-      "startedAt": "2026-04-09T13:36:23.940Z",
-      "completedAt": "2026-04-09T13:36:33.999Z",
+      "startedAt": "2026-04-14T20:12:08.569Z",
+      "completedAt": "2026-04-14T20:12:17.966Z",
       "error": null
     },
     {
@@ -48,8 +48,8 @@
       "label": "Control-plane browser e2e preflight",
       "command": "npm run preflight:control-plane:e2e",
       "status": "passed",
-      "startedAt": "2026-04-09T13:36:33.999Z",
-      "completedAt": "2026-04-09T13:36:34.257Z",
+      "startedAt": "2026-04-14T20:12:17.966Z",
+      "completedAt": "2026-04-14T20:12:18.221Z",
       "error": null
     },
     {
@@ -57,8 +57,8 @@
       "label": "Live control-plane browser e2e",
       "command": "npm run e2e:control-plane",
       "status": "passed",
-      "startedAt": "2026-04-09T13:36:34.257Z",
-      "completedAt": "2026-04-09T13:37:03.253Z",
+      "startedAt": "2026-04-14T20:12:18.221Z",
+      "completedAt": "2026-04-14T20:12:44.345Z",
       "error": null
     }
   ],
@@ -68,8 +68,8 @@
     "label": "Cleanup smoke control-plane data",
     "command": "npm run supabase:cleanup-control-plane-smoke -- --apply",
     "status": "passed",
-    "startedAt": "2026-04-09T13:37:03.253Z",
-    "completedAt": "2026-04-09T13:37:04.144Z",
+    "startedAt": "2026-04-14T20:12:44.345Z",
+    "completedAt": "2026-04-14T20:12:45.784Z",
     "error": null
   },
   "verificationError": null,

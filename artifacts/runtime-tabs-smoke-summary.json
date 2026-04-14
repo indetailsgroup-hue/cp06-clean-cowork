@@ -1,11 +1,21 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-04-11T22:18:23.694Z",
-  "completedAt": "2026-04-11T22:18:35.872Z",
-  "generatedAt": "2026-04-11T22:18:35.872Z",
+  "startedAt": "2026-04-14T20:11:44.396Z",
+  "completedAt": "2026-04-14T20:11:51.628Z",
+  "generatedAt": "2026-04-14T20:11:51.628Z",
   "project": "chromium",
   "spec": "e2e/runtimeTabs.smoke.spec.ts",
+  "maxAttempts": 1,
   "command": "npx playwright test e2e/runtimeTabs.smoke.spec.ts --project=chromium",
   "overallStatus": "passed",
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "passed",
+      "startedAt": "2026-04-14T20:11:44.397Z",
+      "completedAt": "2026-04-14T20:11:51.628Z",
+      "error": null
+    }
+  ],
   "error": null
 }
