@@ -6,8 +6,13 @@ import { Suspense, useEffect, useState } from 'react';
 import { AppContent } from './components/layout/AppContent';
 import { AppHeader } from './components/layout/AppHeader';
 import { AppSidebar } from './components/layout/AppSidebar';
+import {
+  Cp06TriangleTestProtocolPage,
+  isCp06TriangleTestProtocolPath,
+} from './components/protocols/Cp06TriangleTestProtocolPage';
 import { AppCollectionsPreviewModal } from './components/ui/AppCollectionsPreviewModal';
 import { SupplierSyncNotice } from './components/ui/SupplierSyncNotice';
+import { EXPERIMENTAL_SENSORY_PANEL_CP06_ID } from './data/navigation';
 import { useAppController } from './hooks/useAppController';
 import { LazyAppRecordModal } from './utils/lazyUi';
 
@@ -38,6 +43,8 @@ function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
 
 export default function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const currentPathname = typeof window === 'undefined' ? '/' : window.location.pathname;
+  const isCp06ProtocolPage = isCp06TriangleTestProtocolPath(currentPathname);
   const {
     activeTab,
     sidebarProps,
@@ -53,9 +60,18 @@ export default function App() {
   }, [activeTab]);
 
   const handleSelectTab = (tabId: string) => {
+    if (isCp06ProtocolPage && typeof window !== 'undefined') {
+      const nextHref = tabId === 'dashboard' ? '/' : `/?tab=${encodeURIComponent(tabId)}`;
+      window.location.assign(nextHref);
+      return;
+    }
+
     sidebarProps.onSelectTab(tabId);
     setIsMobileSidebarOpen(false);
   };
+
+  const sidebarActiveTab = isCp06ProtocolPage ? EXPERIMENTAL_SENSORY_PANEL_CP06_ID : activeTab;
+  const headerTitle = isCp06ProtocolPage ? 'Triangle Test Protocol — CP-06' : headerProps.title;
 
   // ── LAYOUT ──────────────────────────────────────────────────
   return (
@@ -72,7 +88,7 @@ export default function App() {
 
       <AppSidebar
         {...sidebarProps}
-        activeTab={activeTab}
+        activeTab={sidebarActiveTab}
         onSelectTab={handleSelectTab}
         isMobileOpen={isMobileSidebarOpen}
         onRequestClose={() => setIsMobileSidebarOpen(false)}
@@ -85,14 +101,17 @@ export default function App() {
 
         <AppHeader
           {...headerProps}
+          title={headerTitle}
+          activeTab={sidebarActiveTab}
+          canCreateRecord={isCp06ProtocolPage ? false : headerProps.canCreateRecord}
           isMobileSidebarOpen={isMobileSidebarOpen}
           onToggleSidebar={() => setIsMobileSidebarOpen((currentState) => !currentState)}
         />
 
         {/* Content */}
         <div className="custom-scrollbar flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-10 lg:py-8">
-          <SupplierSyncNotice {...supplierSyncNoticeProps} />
-          <AppContent {...appContentProps} />
+          {isCp06ProtocolPage ? null : <SupplierSyncNotice {...supplierSyncNoticeProps} />}
+          {isCp06ProtocolPage ? <Cp06TriangleTestProtocolPage /> : <AppContent {...appContentProps} />}
         </div>
       </main>
 

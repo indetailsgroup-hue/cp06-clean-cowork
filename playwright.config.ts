@@ -3,7 +3,8 @@ import { defineConfig } from '@playwright/test';
 
 loadEnv();
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL?.trim() || 'http://127.0.0.1:3002';
+// Keep Playwright aligned with the default Vite dev port from package.json.
+const baseURL = process.env.PLAYWRIGHT_BASE_URL?.trim() || 'http://127.0.0.1:3003';
 
 export default defineConfig({
   testDir: './e2e',

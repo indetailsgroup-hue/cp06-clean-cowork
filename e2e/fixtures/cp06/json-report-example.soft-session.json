@@ -1,0 +1,182 @@
+{
+  "_disclaimer": "⚠️ DRY-RUN PILOT — non-decision-grade. ไม่ใช่หลักฐาน go/no-go สำหรับ CP-06 citrate overlay. ใช้เพื่อ debug protocol/workflow เท่านั้น. Decision-grade ต้องใช้ Triangle Protocol v1.2+ กับ n≥30 trained หรือ n≥36 naive. || ⚠️ DRY-RUN PILOT — non-decision-grade. NOT evidence for CP-06 citrate overlay go/no-go. For protocol/workflow debug only. Decision-grade results require Triangle Protocol v1.2+ with n≥30 trained or n≥36 naive.",
+  "_fixture_note": "EXAMPLE ONLY — fictional soft-session dry-run fixture for demo/E2E setup. Do NOT treat as completed pilot evidence.",
+  "_see_also": "CP-06-Triangle-Test-Protocol-v1.1.md §11.x and CP-06-Triangle-Pilot-Execution-Package/README.md",
+  "pilot_metadata": {
+    "protocol_version": "1.1",
+    "pilot_type": "dry_run",
+    "decision_grade": false,
+    "n_panelists": 6,
+    "sessions_executed": ["soft"],
+    "session_date_iso": "2026-04-26T09:00:00+07:00",
+    "pilot_lead": "P-LEAD-HQ-FOODSCI-01",
+    "site": "internal-staff-tasting-room",
+    "exit_criteria_met": {
+      "overall": true,
+      "breakdown": {
+        "criterion_1_runbook_executability": true,
+        "criterion_2_field_capture_completeness": true,
+        "criterion_3_serve_temp_compliance_80pct": true,
+        "criterion_4_banner_integrity": true,
+        "criterion_5_observation_harvest_5plus": true
+      }
+    }
+  },
+  "session_level": {
+    "water_hardness": "soft",
+    "wls_seed_session": 20260426
+  },
+  "hard_required_fields_by_arm": [
+    {
+      "arm_name": "ctrl_vs_0.15",
+      "n_correct": 3,
+      "n_total": 6,
+      "p_value": 0.319616,
+      "p_value_method": "exact one-sided binomial, Pr(X ≥ n_correct | X ~ Binomial(n_total, 1/3)) — per v1.1 §5.1",
+      "serve_temp_c": {
+        "target": "60 ± 2 per v1.1 §5.2",
+        "per_cup_readings_c": [
+          { "cup_id": "A1-C1", "timestamp_iso": "2026-04-26T09:05:10+07:00", "temp_c": 60.4, "in_band": true, "notes": "" },
+          { "cup_id": "A1-C2", "timestamp_iso": "2026-04-26T09:06:05+07:00", "temp_c": 59.8, "in_band": true, "notes": "" },
+          { "cup_id": "A1-C3", "timestamp_iso": "2026-04-26T09:06:55+07:00", "temp_c": 58.9, "in_band": true, "notes": "" }
+        ],
+        "summary_mean_c": 59.7,
+        "summary_pct_in_band": 100.0
+      },
+      "session_date": "2026-04-26",
+      "water_hardness": "soft"
+    },
+    {
+      "arm_name": "ctrl_vs_0.30",
+      "n_correct": 2,
+      "n_total": 6,
+      "p_value": 0.648834,
+      "p_value_method": "exact one-sided binomial, Pr(X ≥ n_correct | X ~ Binomial(n_total, 1/3)) — per v1.1 §5.1",
+      "serve_temp_c": {
+        "target": "60 ± 2 per v1.1 §5.2",
+        "per_cup_readings_c": [
+          { "cup_id": "A2-C1", "timestamp_iso": "2026-04-26T09:16:20+07:00", "temp_c": 60.1, "in_band": true, "notes": "" },
+          { "cup_id": "A2-C2", "timestamp_iso": "2026-04-26T09:17:08+07:00", "temp_c": 61.0, "in_band": true, "notes": "" },
+          { "cup_id": "A2-C3", "timestamp_iso": "2026-04-26T09:17:59+07:00", "temp_c": 57.8, "in_band": false, "notes": "delivered late to panelist P-004" }
+        ],
+        "summary_mean_c": 59.6,
+        "summary_pct_in_band": 66.7
+      },
+      "session_date": "2026-04-26",
+      "water_hardness": "soft"
+    },
+    {
+      "arm_name": "ctrl_vs_0.30_saltoffset",
+      "n_correct": 3,
+      "n_total": 6,
+      "p_value": 0.319616,
+      "p_value_method": "exact one-sided binomial, Pr(X ≥ n_correct | X ~ Binomial(n_total, 1/3)) — per v1.1 §5.1",
+      "serve_temp_c": {
+        "target": "60 ± 2 per v1.1 §5.2",
+        "per_cup_readings_c": [
+          { "cup_id": "A3-C1", "timestamp_iso": "2026-04-26T09:28:15+07:00", "temp_c": 60.7, "in_band": true, "notes": "" },
+          { "cup_id": "A3-C2", "timestamp_iso": "2026-04-26T09:29:03+07:00", "temp_c": 60.0, "in_band": true, "notes": "" },
+          { "cup_id": "A3-C3", "timestamp_iso": "2026-04-26T09:29:52+07:00", "temp_c": 59.4, "in_band": true, "notes": "" }
+        ],
+        "summary_mean_c": 60.0,
+        "summary_pct_in_band": 100.0
+      },
+      "session_date": "2026-04-26",
+      "water_hardness": "soft"
+    }
+  ],
+  "manual_only_fields": {
+    "qda_deltas": {
+      "_threshold_reference": "v1.1 §6.3 — raw deltas only; do NOT compute qda_no_supra boolean in pilot",
+      "ctrl_vs_0.15": {
+        "bitterness": 0.15,
+        "metallic": 0.05,
+        "salinity": 0.10,
+        "heat": -0.10,
+        "sweet_creamy": 0.05,
+        "color_vividness": 0.40
+      },
+      "ctrl_vs_0.30": {
+        "bitterness": 0.35,
+        "metallic": 0.20,
+        "salinity": 0.45,
+        "heat": -0.15,
+        "sweet_creamy": -0.05,
+        "color_vividness": 0.55
+      },
+      "ctrl_vs_0.30_saltoffset": {
+        "bitterness": 0.10,
+        "metallic": 0.10,
+        "salinity": 0.05,
+        "heat": -0.05,
+        "sweet_creamy": 0.10,
+        "color_vividness": 0.70
+      }
+    },
+    "panelist_ids": ["P-001", "P-002", "P-003", "P-004", "P-005", "P-006"],
+    "_panelist_ids_note": "Pseudo-IDs per PDPA / v1.1 §6.8. OFFLINE mapping to real names only. DO NOT commit real identities.",
+    "wls_seed": 20260426,
+    "aging_day_index": 0,
+    "_aging_day_note": "Day 0 baseline only for dry-run. Day 7 is FULL-PANEL only per v1.1 §12 item 1.",
+    "code_set_3digit": [237, 481, 652, 193, 847, 506],
+    "position_balance_matrix": {
+      "_note": "Realized 1/2/3 odd-cup placement. WLS mathematically unbalanced at n = 6-8 — acknowledged limitation.",
+      "ctrl_vs_0.15": [1, 2, 3, 1, 2, 3],
+      "ctrl_vs_0.30": [2, 3, 1, 3, 1, 2],
+      "ctrl_vs_0.30_saltoffset": [3, 1, 2, 2, 3, 1]
+    },
+    "fatigue_break_log": [
+      {
+        "timestamp_iso": "2026-04-26T09:12:00+07:00",
+        "panelist": "P-003",
+        "event_type": "cleanse",
+        "notes": "standard 2-min cleanse"
+      },
+      {
+        "timestamp_iso": "2026-04-26T09:18:10+07:00",
+        "panelist": "P-004",
+        "event_type": "fatigue",
+        "notes": "asked for extra water before Arm 3"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "category": "C.1-confusing-instructions",
+      "text": "Panelists asked whether they should choose the most different cup or simply the odd cup; briefing script needs one clearer Thai sentence.",
+      "v1_2_revision_candidate": true
+    },
+    {
+      "category": "C.2-ambiguous-thresholds",
+      "text": "Hedonic Δ ≤ 0.5 wording was not needed in dry-run but confused the pilot lead when reading the template footer.",
+      "v1_2_revision_candidate": true
+    },
+    {
+      "category": "C.3-missing-fields",
+      "text": "Scribe wanted a dedicated field for actual first-sip timestamp separate from cup delivery timestamp.",
+      "v1_2_revision_candidate": true
+    },
+    {
+      "category": "C.4-equipment-issues",
+      "text": "One cup in Arm 2 dropped below band because warming tray spacing caused a late handoff.",
+      "v1_2_revision_candidate": true
+    },
+    {
+      "category": "C.5-timing-issues",
+      "text": "The transition from Arm 2 to Arm 3 took longer than planned because palate-cleanse reset was not called loudly enough.",
+      "v1_2_revision_candidate": false
+    },
+    {
+      "category": "C.6-panelist-feedback",
+      "text": "Two panelists reported the 3-digit codes were readable, but wanted bigger font on the cup labels.",
+      "v1_2_revision_candidate": false
+    },
+    {
+      "category": "C.7-round1-gap-observed",
+      "gap_number": 8,
+      "text": "Pseudo-ID logging worked, but the offline mapping reminder should be surfaced earlier in the runbook.",
+      "v1_2_revision_candidate": true
+    }
+  ],
+  "_footer": "EXAMPLE ONLY — not evidence for release decision. See CP-06-Triangle-Test-Protocol-v1.1.md §11.x and §12."
+}

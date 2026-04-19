@@ -10,8 +10,10 @@ import {
   LazyLabAnalysisTab,
   LazyMasterSauceTab,
   LazyReportsTab,
+  LazySensoryPanelCp06Tab,
   LazySupplierComplianceTab,
 } from '../../../utils/lazyTabs';
+import { FEATURE_FLAGS } from '../../../lib/featureFlags';
 
 type SpecialTabContentArgs = Pick<AppContentProps, 'view' | 'data' | 'handlers'>;
 
@@ -68,6 +70,16 @@ export function renderSpecialTabContent({ view, data, handlers }: SpecialTabCont
       );
     case 'reports':
       return <LazyReportsTab />;
+    case 'sensory_panel_cp06':
+      // Defense-in-depth: even if a stale deep-link targets this tab while the
+      // flag is OFF, refuse to render. Navigation already hides the sidebar
+      // entry; this guards against direct state manipulation.
+      if (!FEATURE_FLAGS.CP06_CITRATE_OVERLAY) {
+        return null;
+      }
+      // `result={null}` surfaces the PendingValidationCard — the component is
+      // already coded to handle a null result pending the triangle-test JSON.
+      return <LazySensoryPanelCp06Tab result={null} />;
     default:
       return null;
   }
