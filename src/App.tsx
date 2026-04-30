@@ -14,6 +14,8 @@ import { AppCollectionsPreviewModal } from './components/ui/AppCollectionsPrevie
 import { SupplierSyncNotice } from './components/ui/SupplierSyncNotice';
 import { EXPERIMENTAL_SENSORY_PANEL_CP06_ID } from './data/navigation';
 import { useAppController } from './hooks/useAppController';
+import { resolvePersonaScreenId } from './persona/config/screenQuadrants';
+import { PersonaFAB } from './persona/components/PersonaFAB';
 import { LazyAppRecordModal } from './utils/lazyUi';
 
 function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
@@ -72,6 +74,7 @@ export default function App() {
 
   const sidebarActiveTab = isCp06ProtocolPage ? EXPERIMENTAL_SENSORY_PANEL_CP06_ID : activeTab;
   const headerTitle = isCp06ProtocolPage ? 'Triangle Test Protocol — CP-06' : headerProps.title;
+  const personaScreenId = resolvePersonaScreenId(currentPathname, sidebarActiveTab);
 
   // ── LAYOUT ──────────────────────────────────────────────────
   return (
@@ -113,6 +116,8 @@ export default function App() {
           {isCp06ProtocolPage ? null : <SupplierSyncNotice {...supplierSyncNoticeProps} />}
           {isCp06ProtocolPage ? <Cp06TriangleTestProtocolPage /> : <AppContent {...appContentProps} />}
         </div>
+
+        <PersonaFAB screen_id={personaScreenId} />
       </main>
 
       {/* Modal */}
