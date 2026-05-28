@@ -4,8 +4,23 @@ import { ArtifactCloseOutDashboard } from './ArtifactCloseOutDashboard';
 import { GovernanceOverviewDashboard } from './GovernanceOverviewDashboard';
 
 // Minimal mock data for preview purposes
+const MOCK_CAVEAT = {
+  code: 'NOT_PRODUCTION_RELEASE',
+  label: 'NOT production-release',
+  description: 'Mock data for preview only'
+};
+
 const MOCK_GATES = [
-  { id: 'g1', title: 'FE-05 Rollout', riskLevel: 'critical', type: 'compliance', deadline: '2026-05-30', evidenceReady: true }
+  { 
+    id: 'g1', 
+    gateType: 'compliance', 
+    artifactId: 'art1', 
+    currentState: 'pending', 
+    requiredEvidence: ['Code review', 'Runtime check'], 
+    attachedEvidence: ['ev1', 'ev2'], 
+    gateOwnerId: 'system', 
+    caveat: MOCK_CAVEAT
+  }
 ] as any[];
 
 const MOCK_SIGNALS = [
@@ -13,10 +28,22 @@ const MOCK_SIGNALS = [
 ];
 
 const MOCK_ACTIONS = [
-  { id: 'a1', type: 'verification', title: 'Verify UI' }
+  { id: 'a1', type: 'verification', title: 'Verify UI', deadline: '2026-05-30' }
 ];
 
-const MOCK_ARTIFACT = { id: 'art1', name: 'FE-05 Plan', type: 'planning', status: 'verified', version: 'v1.0' } as any;
+const MOCK_ARTIFACT = { 
+  id: 'art1', 
+  displayName: 'FE-06 Plan', 
+  module: 'core', 
+  state: 'reviewing', 
+  ownerId: 'system',
+  riskLevel: 'medium',
+  evidenceCount: 3,
+  gateStatus: 'pending',
+  updatedAt: '2026-05-30T10:00:00Z',
+  verificationLabel: 'verified-by-inspection',
+  boundaryCaveats: [MOCK_CAVEAT]
+} as any;
 
 export const FoundationPreviewRoute: React.FC = () => {
   const currentPathname = typeof window === 'undefined' ? '/' : window.location.pathname;
