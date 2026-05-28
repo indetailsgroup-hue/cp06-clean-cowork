@@ -3,25 +3,14 @@ import { ShieldAlert } from 'lucide-react';
 
 interface Props {
   message?: string;
-  actionRequired?: string;
 }
 
-export const PermissionDeniedPanel: React.FC<Props> = ({ 
-  message = "You don't have permission to view this section.",
-  actionRequired
-}) => {
+export const PermissionDeniedPanel: React.FC<Props> = ({ message = "You do not have permission to view this content." }) => {
   return (
-    <div className="flex flex-col items-center justify-center p-8 rounded-lg border border-red-500/20 bg-red-500/5 text-center">
-      <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mb-4">
-        <ShieldAlert size={24} className="text-red-400" />
-      </div>
-      <h3 className="text-sm font-medium text-neutral-200 mb-1">Access Denied</h3>
-      <p className="text-xs text-neutral-400 mb-4">{message}</p>
-      {actionRequired && (
-        <div className="text-[10px] uppercase tracking-wider font-semibold text-red-400 border border-red-500/20 bg-red-500/10 px-3 py-1 rounded">
-          {actionRequired}
-        </div>
-      )}
+    <div className="flex flex-col items-center justify-center p-8 border border-red-900/30 bg-red-900/10 rounded-lg text-red-400">
+      <ShieldAlert size={32} className="mb-4 text-red-500" />
+      <h3 className="text-lg font-semibold text-red-200">Permission Denied</h3>
+      <p className="text-sm mt-2 text-red-300/80 text-center">{message}</p>
     </div>
   );
 };

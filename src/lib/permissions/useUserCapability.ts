@@ -1,6 +1,16 @@
-import { UserLevel, Capability } from '../../types/user';
-import { mockCapabilitiesByRole } from './mockCapabilities';
+import { UserLevel } from '../../types/user';
 
-export function useUserCapability(userLevel: UserLevel): Capability[] {
-  return mockCapabilitiesByRole[userLevel] || [];
-}
+export const useUserCapability = (level: UserLevel) => {
+  const canApprove = level !== 'S2' && level !== 'L1' && level !== 'L2';
+  const canReview = level !== 'S2';
+  const canPassGate = level !== 'S2' && level !== 'L1' && level !== 'L2' && level !== 'L3';
+  const canPromote = level !== 'S2' && level !== 'L1' && level !== 'L2' && level !== 'L3' && level !== 'L4';
+  
+  return {
+    canApprove,
+    canReview,
+    canPassGate,
+    canPromote,
+    level,
+  };
+};
