@@ -17,6 +17,11 @@ import { useAppController } from './hooks/useAppController';
 import { resolvePersonaScreenId } from './persona/config/screenQuadrants';
 import { PersonaFAB } from './persona/components/PersonaFAB';
 import { LazyAppRecordModal } from './utils/lazyUi';
+import { IngredientListScreen } from './features/tcck/ingredients/IngredientListScreen';
+import { RecipeDetailScreen } from './features/tcck/recipes/RecipeDetailScreen';
+import { OpsDashboardScreen, AICopilotScreen, WorkspaceScreen, GovernanceScreen, AdminScreen, InventoryScreen, MasterSauceScreen, PurchaseOrdersScreen } from './FullSystemScreens';
+
+import { FoundationPreviewRoute } from './components/composition/FoundationPreviewRoute';
 
 function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
   if (!isOpen) {
@@ -46,6 +51,18 @@ function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
 export default function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const currentPathname = typeof window === 'undefined' ? '/' : window.location.pathname;
+
+  if (currentPathname.startsWith('/foundation-preview')) return <FoundationPreviewRoute />;
+  if (currentPathname === '/ingredients') return <IngredientListScreen />;
+  if (currentPathname === '/recipes') return <RecipeDetailScreen />;
+  if (currentPathname === '/inventory') return <InventoryScreen />;
+  if (currentPathname === '/master-sauce') return <MasterSauceScreen />;
+  if (currentPathname === '/purchase') return <PurchaseOrdersScreen />;
+  if (currentPathname === '/ops') return <OpsDashboardScreen />;
+  if (currentPathname === '/ai') return <AICopilotScreen />;
+  if (currentPathname === '/workspace') return <WorkspaceScreen />;
+  if (currentPathname === '/governance') return <GovernanceScreen />;
+  if (currentPathname === '/admin') return <AdminScreen />;
   const isCp06ProtocolPage = isCp06TriangleTestProtocolPath(currentPathname);
   const {
     activeTab,
