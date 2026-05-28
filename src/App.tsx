@@ -22,6 +22,7 @@ import { RecipeDetailScreen } from './features/tcck/recipes/RecipeDetailScreen';
 import { OpsDashboardScreen, AICopilotScreen, WorkspaceScreen, GovernanceScreen, AdminScreen, InventoryScreen, MasterSauceScreen, PurchaseOrdersScreen } from './FullSystemScreens';
 
 import { FoundationPreviewRoute } from './components/composition/FoundationPreviewRoute';
+import { GovernancePreviewRoute } from './components/composition/GovernancePreviewRoute';
 
 function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
   if (!isOpen) {
@@ -52,6 +53,7 @@ export default function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const currentPathname = typeof window === 'undefined' ? '/' : window.location.pathname;
 
+  if (currentPathname === '/governance-preview') return <GovernancePreviewRoute />;
   if (currentPathname.startsWith('/foundation-preview')) return <FoundationPreviewRoute />;
   if (currentPathname === '/ingredients') return <IngredientListScreen />;
   if (currentPathname === '/recipes') return <RecipeDetailScreen />;
