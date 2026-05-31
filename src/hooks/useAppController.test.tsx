@@ -17,7 +17,7 @@ import {
   resetIngredientTaxonomyRuntimeSource,
 } from '../data/app-config/ingredientTaxonomyRuntime';
 import * as ingredientTaxonomyRuntime from '../data/app-config/ingredientTaxonomyRuntime';
-import { branchMenuItems, getTabTitle, menuItems } from '../data/navigation';
+import { branchMenuItems, getMenuItemsForAudience, getTabTitle } from '../data/navigation';
 import { WORKSPACE_AUDIENCE_STORAGE_KEY } from '../data/workspaceAudience';
 import { useAppController } from './useAppController';
 
@@ -95,7 +95,7 @@ describe('useAppController', () => {
     const { result } = renderHook(() => useAppController());
 
     expect(result.current.activeTab).toBe('dashboard');
-    expect(result.current.sidebarProps.menuItems).toEqual(menuItems);
+    expect(result.current.sidebarProps.menuItems).toEqual(getMenuItemsForAudience('central'));
     expect(result.current.sidebarProps.activeTab).toBe('dashboard');
     expect(result.current.sidebarProps.onPrefetchTab).toBeDefined();
     expect(result.current.headerProps.title).toBe(getTabTitle('dashboard'));
@@ -159,7 +159,7 @@ describe('useAppController', () => {
 
     expect(result.current.headerProps.workspaceAudience).toBe('central');
     expect(result.current.headerProps.workspaceAudienceLabel).toBe('ครัวกลาง');
-    expect(result.current.sidebarProps.menuItems).toEqual(menuItems);
+    expect(result.current.sidebarProps.menuItems).toEqual(getMenuItemsForAudience('central'));
     expect(scheduleAppTabPrefetchMock).toHaveBeenLastCalledWith(['menu', 'master_sauce', 'ai_sop', 'capa_dashboard', 'lab_analysis', 'reports']);
 
     act(() => {

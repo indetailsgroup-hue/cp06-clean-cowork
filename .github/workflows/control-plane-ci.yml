@@ -106,7 +106,7 @@ jobs:
             command: npm run e2e:control-plane:linked
             artifact_name: control-plane-playwright-linked
     env:
-      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3002
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3003
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}

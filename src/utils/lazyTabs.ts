@@ -13,6 +13,7 @@ const importCAPADashboardTab = () => import('../components/tabs/CAPADashboardTab
 const importLabAnalysisTab = () => import('../components/tabs/LabAnalysisTab');
 const importMasterSauceTab = () => import('../components/tabs/MasterSauceTab');
 const importReportsTab = () => import('../components/tabs/ReportsTab');
+const importSensoryPanelCp06Tab = () => import('../components/tabs/SensoryPanelResultsTab');
 
 type DataTableTabComponent = typeof import('../components/tabs/DataTableTab').DataTableTab;
 type DashboardTabComponent = typeof import('../components/tabs/DashboardTab').DashboardTab;
@@ -26,6 +27,7 @@ type CAPADashboardTabComponent = typeof import('../components/tabs/CAPADashboard
 type LabAnalysisTabComponent = typeof import('../components/tabs/LabAnalysisTab').LabAnalysisTab;
 type MasterSauceTabComponent = typeof import('../components/tabs/MasterSauceTab').MasterSauceTab;
 type ReportsTabComponent = typeof import('../components/tabs/ReportsTab').ReportsTab;
+type SensoryPanelCp06TabComponent = typeof import('../components/tabs/SensoryPanelResultsTab').SensoryPanelResultsTab;
 
 const preloadedModules = new Map<string, Promise<unknown>>();
 
@@ -59,6 +61,7 @@ const specialTabLoaders: Record<string, () => Promise<unknown>> = {
   lab_analysis: importLabAnalysisTab,
   master_sauce: importMasterSauceTab,
   reports: importReportsTab,
+  sensory_panel_cp06: importSensoryPanelCp06Tab,
 };
 
 export const LazyDataTableTab = lazyComponent<DataTableTabComponent>(async () => {
@@ -120,6 +123,16 @@ export const LazyReportsTab = lazyComponent<ReportsTabComponent>(async () => {
   const module = await importReportsTab();
   return { default: module.ReportsTab };
 }) as LazyExoticComponent<ReportsTabComponent>;
+
+/**
+ * CP-06 + trisodium citrate 0.3% Sensory Panel Results tab.
+ * Experimental — only registered in navigation when
+ * FEATURE_FLAGS.CP06_CITRATE_OVERLAY is true.
+ */
+export const LazySensoryPanelCp06Tab = lazyComponent<SensoryPanelCp06TabComponent>(async () => {
+  const module = await importSensoryPanelCp06Tab();
+  return { default: module.SensoryPanelResultsTab };
+}) as LazyExoticComponent<SensoryPanelCp06TabComponent>;
 
 export function preloadAppTab(tabId: string) {
   const specialLoader = specialTabLoaders[tabId];

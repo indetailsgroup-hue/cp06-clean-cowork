@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "fixture_family": "cp06-triangle-pilot-e2e-fixtures",
+  "generated_on": "2026-04-19",
+  "copied_from": "CP-06-Triangle-Pilot-Execution-Package/deliverable-examples",
+  "example_only": true,
+  "decision_grade": false,
+  "panel_lead_pseudo_id": "P-LEAD-HQ-FOODSCI-01",
+  "do_not_mix_session_payloads": true,
+  "usage_priority": [
+    "soft-session first",
+    "hard-session optional second"
+  ],
+  "scenarios": [
+    {
+      "id": "soft-session",
+      "water_hardness": "soft",
+      "purpose": "minimum demo or E2E path",
+      "optional_secondary_pass": false,
+      "wls_seed": 20260426,
+      "files": {
+        "capture_log": "capture-log-example.soft-session.md",
+        "exit_criteria": "exit-criteria-example.soft-session.md",
+        "json_report": "json-report-example.soft-session.json",
+        "markdown_summary": "markdown-summary-example.soft-session.md",
+        "slack_post": "slack-post-example.soft-session.md"
+      }
+    },
+    {
+      "id": "hard-session",
+      "water_hardness": "hard",
+      "purpose": "optional hard-water logistics walkthrough",
+      "optional_secondary_pass": true,
+      "wls_seed": 20260427,
+      "files": {
+        "capture_log": "capture-log-example.hard-session.md",
+        "exit_criteria": "exit-criteria-example.hard-session.md",
+        "json_report": "json-report-example.hard-session.json",
+        "markdown_summary": "markdown-summary-example.hard-session.md",
+        "slack_post": "slack-post-example.hard-session.md"
+      }
+    }
+  ],
+  "global_invariants": [
+    "Use the bilingual §11.x banner verbatim at the top of every deliverable.",
+    "Do not persist example outputs to sensory_panel_results.",
+    "Do not emit any §8 verdict label from these fixtures.",
+    "Treat hard-session files as optional dry-run support only, not parity evidence.",
+    "Keep the example panel lead as the pseudo-ID P-LEAD-HQ-FOODSCI-01 unless you are intentionally re-seeding examples."
+  ],
+  "usage_guide": "USAGE.md",
+  "support_docs": {
+    "reviewer_packet_index": "REVIEWER-PACKET-INDEX.md",
+    "e2e_integration": "E2E-INTEGRATION.md"
+  },
+  "preview_fixture": "sensoryPanelResults.fixture.ts",
+  "notes": [
+    "Use the raw JSON payloads for dry-run protocol/E2E data reuse.",
+    "Use the preview fixture only for normalized SensoryPanelResultsTab populated-state rendering.",
+    "Do not treat any file in this directory as decision-grade release evidence."
+  ]
+}

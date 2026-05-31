@@ -6,10 +6,23 @@ import { Suspense, useEffect, useState } from 'react';
 import { AppContent } from './components/layout/AppContent';
 import { AppHeader } from './components/layout/AppHeader';
 import { AppSidebar } from './components/layout/AppSidebar';
+import {
+  Cp06TriangleTestProtocolPage,
+  isCp06TriangleTestProtocolPath,
+} from './components/protocols/Cp06TriangleTestProtocolPage';
 import { AppCollectionsPreviewModal } from './components/ui/AppCollectionsPreviewModal';
 import { SupplierSyncNotice } from './components/ui/SupplierSyncNotice';
+import { EXPERIMENTAL_SENSORY_PANEL_CP06_ID } from './data/navigation';
 import { useAppController } from './hooks/useAppController';
+import { resolvePersonaScreenId } from './persona/config/screenQuadrants';
+import { PersonaFAB } from './persona/components/PersonaFAB';
 import { LazyAppRecordModal } from './utils/lazyUi';
+import { IngredientListScreen } from './features/tcck/ingredients/IngredientListScreen';
+import { RecipeDetailScreen } from './features/tcck/recipes/RecipeDetailScreen';
+import { OpsDashboardScreen, AICopilotScreen, WorkspaceScreen, GovernanceScreen, AdminScreen, InventoryScreen, MasterSauceScreen, PurchaseOrdersScreen } from './FullSystemScreens';
+
+import { FoundationPreviewRoute } from './components/composition/FoundationPreviewRoute';
+import { GovernancePreviewRoute } from './components/composition/GovernancePreviewRoute';
 
 function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
   if (!isOpen) {
@@ -38,6 +51,21 @@ function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
 
 export default function App() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const currentPathname = typeof window === 'undefined' ? '/' : window.location.pathname;
+
+  if (currentPathname === '/governance-preview') return <GovernancePreviewRoute />;
+  if (currentPathname.startsWith('/foundation-preview')) return <FoundationPreviewRoute />;
+  if (currentPathname === '/ingredients') return <IngredientListScreen />;
+  if (currentPathname === '/recipes') return <RecipeDetailScreen />;
+  if (currentPathname === '/inventory') return <InventoryScreen />;
+  if (currentPathname === '/master-sauce') return <MasterSauceScreen />;
+  if (currentPathname === '/purchase') return <PurchaseOrdersScreen />;
+  if (currentPathname === '/ops') return <OpsDashboardScreen />;
+  if (currentPathname === '/ai') return <AICopilotScreen />;
+  if (currentPathname === '/workspace') return <WorkspaceScreen />;
+  if (currentPathname === '/governance') return <GovernanceScreen />;
+  if (currentPathname === '/admin') return <AdminScreen />;
+  const isCp06ProtocolPage = isCp06TriangleTestProtocolPath(currentPathname);
   const {
     activeTab,
     sidebarProps,
@@ -53,9 +81,19 @@ export default function App() {
   }, [activeTab]);
 
   const handleSelectTab = (tabId: string) => {
+    if (isCp06ProtocolPage && typeof window !== 'undefined') {
+      const nextHref = tabId === 'dashboard' ? '/' : `/?tab=${encodeURIComponent(tabId)}`;
+      window.location.assign(nextHref);
+      return;
+    }
+
     sidebarProps.onSelectTab(tabId);
     setIsMobileSidebarOpen(false);
   };
+
+  const sidebarActiveTab = isCp06ProtocolPage ? EXPERIMENTAL_SENSORY_PANEL_CP06_ID : activeTab;
+  const headerTitle = isCp06ProtocolPage ? 'Triangle Test Protocol — CP-06' : headerProps.title;
+  const personaScreenId = resolvePersonaScreenId(currentPathname, sidebarActiveTab);
 
   // ── LAYOUT ──────────────────────────────────────────────────
   return (
@@ -72,7 +110,7 @@ export default function App() {
 
       <AppSidebar
         {...sidebarProps}
-        activeTab={activeTab}
+        activeTab={sidebarActiveTab}
         onSelectTab={handleSelectTab}
         isMobileOpen={isMobileSidebarOpen}
         onRequestClose={() => setIsMobileSidebarOpen(false)}
@@ -85,15 +123,20 @@ export default function App() {
 
         <AppHeader
           {...headerProps}
+          title={headerTitle}
+          activeTab={sidebarActiveTab}
+          canCreateRecord={isCp06ProtocolPage ? false : headerProps.canCreateRecord}
           isMobileSidebarOpen={isMobileSidebarOpen}
           onToggleSidebar={() => setIsMobileSidebarOpen((currentState) => !currentState)}
         />
 
         {/* Content */}
         <div className="custom-scrollbar flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-10 lg:py-8">
-          <SupplierSyncNotice {...supplierSyncNoticeProps} />
-          <AppContent {...appContentProps} />
+          {isCp06ProtocolPage ? null : <SupplierSyncNotice {...supplierSyncNoticeProps} />}
+          {isCp06ProtocolPage ? <Cp06TriangleTestProtocolPage /> : <AppContent {...appContentProps} />}
         </div>
+
+        <PersonaFAB screen_id={personaScreenId} />
       </main>
 
       {/* Modal */}
