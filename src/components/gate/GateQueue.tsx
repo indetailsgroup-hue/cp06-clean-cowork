@@ -1,7 +1,7 @@
 import React from 'react';
 import { GateRecord } from '../../types/gate';
 import { ArtifactStateBadge } from '../artifact/ArtifactStateBadge';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Inbox } from 'lucide-react';
 
 interface Props {
   gates: GateRecord[];
@@ -53,8 +53,12 @@ export const GateQueue: React.FC<Props> = ({ gates, onSelect }) => {
           ))}
           {gates.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-6 py-8 text-center text-neutral-500">
-                Gate queue is empty.
+              <td colSpan={5} className="px-6 py-12 text-center text-neutral-500">
+                <div className="flex flex-col items-center justify-center space-y-3">
+                  <Inbox size={32} className="text-neutral-800" />
+                  <p className="text-sm font-medium text-neutral-400">Gate queue is empty.</p>
+                  <p className="text-xs text-neutral-600">No pending gates require your authorization.</p>
+                </div>
               </td>
             </tr>
           )}

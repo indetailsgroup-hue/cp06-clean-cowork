@@ -14,11 +14,6 @@ vi.mock('../../../app/layouts/AppShell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => <div data-testid="app-shell">{children}</div>
 }));
 
-// Mock FilterBar to avoid extra buttons
-vi.mock('../../../components/shell/SavedViewFilterBar', () => ({
-  SavedViewFilterBar: () => <div data-testid="saved-view-filter-bar" />
-}));
-
 describe('GateControlTowerScreen', () => {
   const mockExecute = vi.fn();
 

@@ -65,13 +65,13 @@ export const GatePanel: React.FC<Props> = ({ gate, userLevel, onApprovalSuccess 
             <h4 className="text-sm font-semibold text-neutral-300 mb-4">Gate Decision</h4>
             
             {inlineMessage && (
-              <div className={`mb-4 p-3 rounded flex items-start gap-2 ${
-                inlineMessage.type === 'success' ? 'bg-green-500/10 border border-green-500/20 text-green-400' :
-                inlineMessage.type === 'error' ? 'bg-red-500/10 border border-red-500/20 text-red-400' :
-                'bg-blue-500/10 border border-blue-500/20 text-blue-400'
+              <div className={`mb-5 p-4 rounded-lg flex items-start gap-3 shadow-sm border ${
+                inlineMessage.type === 'success' ? 'bg-green-950/30 border-green-500/30 text-green-400' :
+                inlineMessage.type === 'error' ? 'bg-red-950/30 border-red-500/30 text-red-400' :
+                'bg-indigo-950/30 border-indigo-500/30 text-indigo-400'
               }`}>
-                {inlineMessage.type === 'success' ? <CheckCircle2 size={16} className="mt-0.5" /> : <AlertCircle size={16} className="mt-0.5" />}
-                <span className="text-sm">{inlineMessage.text}</span>
+                {inlineMessage.type === 'success' ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> : <AlertCircle size={18} className="mt-0.5 shrink-0" />}
+                <span className="text-sm font-medium leading-relaxed">{inlineMessage.text}</span>
               </div>
             )}
 

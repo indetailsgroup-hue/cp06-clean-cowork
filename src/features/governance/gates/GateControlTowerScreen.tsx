@@ -3,7 +3,7 @@ import { AppShell } from '../../../app/layouts/AppShell';
 import { GateQueue } from '../../../components/gate/GateQueue';
 import { GatePanel } from '../../../components/gate/GatePanel';
 import { mockRecipeGate } from '../../../lib/mock-data/tcck';
-import { SavedViewFilterBar } from '../../../components/shell/SavedViewFilterBar';
+import { LayoutTemplate } from 'lucide-react';
 
 export const GateControlTowerScreen: React.FC = () => {
   const [selectedGateId, setSelectedGateId] = useState<string | null>(null);
@@ -18,12 +18,18 @@ export const GateControlTowerScreen: React.FC = () => {
         <p className="text-sm text-neutral-400 mt-1">Pending releases requiring Domain Owner authorization.</p>
       </div>
 
-      <SavedViewFilterBar />
-
       <GateQueue 
         gates={gates} 
         onSelect={(id) => setSelectedGateId(id)} 
       />
+
+      {!selectedGate && gates.length > 0 && (
+        <div className="mt-8 border border-neutral-800/50 border-dashed rounded-xl bg-neutral-900/20 flex flex-col items-center justify-center py-16 text-neutral-500">
+          <LayoutTemplate size={48} className="text-neutral-800 mb-4" />
+          <p className="text-sm font-medium text-neutral-400">No Gate Selected</p>
+          <p className="text-xs mt-1">Select a gate from the queue above to review details and evidence.</p>
+        </div>
+      )}
 
       {selectedGate && (
         <div className="mt-8">
