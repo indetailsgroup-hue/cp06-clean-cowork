@@ -3,9 +3,10 @@ import { GateDecision } from '../../types/gate';
 
 interface Props {
   onDecision: (decision: GateDecision, reason?: string) => void;
+  isSubmitting?: boolean;
 }
 
-export const GateDecisionButtons: React.FC<Props> = ({ onDecision }) => {
+export const GateDecisionButtons: React.FC<Props> = ({ onDecision, isSubmitting }) => {
   const [activeDecision, setActiveDecision] = useState<GateDecision | null>(null);
   const [reason, setReason] = useState('');
   const [confirmText, setConfirmText] = useState('');
@@ -40,11 +41,12 @@ export const GateDecisionButtons: React.FC<Props> = ({ onDecision }) => {
           <button
             key={decision}
             onClick={() => handleDecisionClick(decision)}
+            disabled={isSubmitting}
             className={`px-4 py-2 text-xs font-bold rounded border transition-colors ${
               activeDecision === decision 
                 ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50' 
                 : 'bg-neutral-900 text-neutral-400 border-neutral-700 hover:border-indigo-500/30 hover:text-indigo-400'
-            }`}
+            } ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {decision === 'PASS' ? 'PASS GATE' : decision}
           </button>
@@ -59,8 +61,9 @@ export const GateDecisionButtons: React.FC<Props> = ({ onDecision }) => {
           </label>
           <textarea
             value={reason}
+            disabled={isSubmitting}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full h-24 bg-[#0a0a0c] border border-neutral-700 rounded p-3 text-sm text-neutral-200 focus:outline-none focus:border-indigo-500/50"
+            className="w-full h-24 bg-[#0a0a0c] border border-neutral-700 rounded p-3 text-sm text-neutral-200 focus:outline-none focus:border-indigo-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
             placeholder="Enter reason or context for audit logs..."
           />
           
@@ -72,8 +75,9 @@ export const GateDecisionButtons: React.FC<Props> = ({ onDecision }) => {
               <input 
                 type="text" 
                 value={confirmText}
+                disabled={isSubmitting}
                 onChange={(e) => setConfirmText(e.target.value)}
-                className="w-full bg-[#0a0a0c] border border-red-900/50 rounded p-2 text-sm text-neutral-200 focus:outline-none focus:border-red-500/50"
+                className="w-full bg-[#0a0a0c] border border-red-900/50 rounded p-2 text-sm text-neutral-200 focus:outline-none focus:border-red-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
                 placeholder="PASS GATE"
               />
             </div>
@@ -82,9 +86,10 @@ export const GateDecisionButtons: React.FC<Props> = ({ onDecision }) => {
           <div className="mt-4 flex justify-end">
             <button
               onClick={handleConfirm}
-              className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded transition-colors"
+              disabled={isSubmitting}
+              className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Confirm Decision
+              {isSubmitting ? 'Processing...' : 'Confirm Decision'}
             </button>
           </div>
         </div>
