@@ -1116,7 +1116,7 @@ export async function verifySupplierComplianceCoa(
     };
   }
 
-  if (options.input.verificationStatus === 'superseded') {
+  if ((options.input.verificationStatus as string) === 'superseded') {
     return {
       ok: false,
       entityId: null,
