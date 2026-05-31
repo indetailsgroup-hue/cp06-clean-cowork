@@ -48,3 +48,5 @@ export function resetSupabaseClientCache() {
   cachedSupabaseClient = null;
   cachedConfigKey = null;
 }
+
+export const supabase = getSupabaseClient();
