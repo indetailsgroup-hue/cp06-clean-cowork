@@ -7,9 +7,8 @@ import { SavedViewFilterBar } from '../../../components/shell/SavedViewFilterBar
 
 export const GateControlTowerScreen: React.FC = () => {
   const [selectedGateId, setSelectedGateId] = useState<string | null>(null);
+  const [gates, setGates] = useState([mockRecipeGate]);
   
-  // In a real app this would be fetched from an API/store
-  const gates = [mockRecipeGate];
   const selectedGate = gates.find(g => g.id === selectedGateId);
 
   return (
@@ -33,7 +32,7 @@ export const GateControlTowerScreen: React.FC = () => {
             gate={selectedGate} 
             userLevel="L4" 
             onApprovalSuccess={() => {
-              // Usually we'd refetch gates here, but for now just clear selection
+              setGates(prev => prev.filter(g => g.id !== selectedGate.id));
               setSelectedGateId(null);
             }}
           />
