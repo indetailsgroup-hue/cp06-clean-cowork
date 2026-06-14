@@ -14,6 +14,7 @@ const importLabAnalysisTab = () => import('../components/tabs/LabAnalysisTab');
 const importMasterSauceTab = () => import('../components/tabs/MasterSauceTab');
 const importReportsTab = () => import('../components/tabs/ReportsTab');
 const importSensoryPanelCp06Tab = () => import('../components/tabs/SensoryPanelResultsTab');
+const importArchitectureReviewTab = () => import('../features/architecture-review/components/ArchitectureReviewTab');
 
 type DataTableTabComponent = typeof import('../components/tabs/DataTableTab').DataTableTab;
 type DashboardTabComponent = typeof import('../components/tabs/DashboardTab').DashboardTab;
@@ -28,6 +29,7 @@ type LabAnalysisTabComponent = typeof import('../components/tabs/LabAnalysisTab'
 type MasterSauceTabComponent = typeof import('../components/tabs/MasterSauceTab').MasterSauceTab;
 type ReportsTabComponent = typeof import('../components/tabs/ReportsTab').ReportsTab;
 type SensoryPanelCp06TabComponent = typeof import('../components/tabs/SensoryPanelResultsTab').SensoryPanelResultsTab;
+type ArchitectureReviewTabComponent = typeof import('../features/architecture-review/components/ArchitectureReviewTab').ArchitectureReviewTab;
 
 const preloadedModules = new Map<string, Promise<unknown>>();
 
@@ -62,6 +64,7 @@ const specialTabLoaders: Record<string, () => Promise<unknown>> = {
   master_sauce: importMasterSauceTab,
   reports: importReportsTab,
   sensory_panel_cp06: importSensoryPanelCp06Tab,
+  architecture_review: importArchitectureReviewTab,
 };
 
 export const LazyDataTableTab = lazyComponent<DataTableTabComponent>(async () => {
@@ -133,6 +136,15 @@ export const LazySensoryPanelCp06Tab = lazyComponent<SensoryPanelCp06TabComponen
   const module = await importSensoryPanelCp06Tab();
   return { default: module.SensoryPanelResultsTab };
 }) as LazyExoticComponent<SensoryPanelCp06TabComponent>;
+
+/**
+ * System Architecture Review Dashboard tab.
+ * Only visible when FEATURE_FLAGS.ARCHITECTURE_REVIEW_DASHBOARD is true.
+ */
+export const LazyArchitectureReviewTab = lazyComponent<ArchitectureReviewTabComponent>(async () => {
+  const module = await importArchitectureReviewTab();
+  return { default: module.ArchitectureReviewTab };
+}) as LazyExoticComponent<ArchitectureReviewTabComponent>;
 
 export function preloadAppTab(tabId: string) {
   const specialLoader = specialTabLoaders[tabId];
