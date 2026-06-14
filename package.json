@@ -16,6 +16,7 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test": "vitest run",
+    "test:db-backed": "node scripts/runEnterpriseDbBackedTests.mjs",
     "test:control-plane": "vitest run src/data/agentOrchestration.test.ts src/data/agentControlPlaneBackend.test.ts src/components/tabs/AIAgentControlTab.auth.test.tsx",
     "preflight:control-plane:e2e": "node scripts/checkControlPlaneEnv.mjs browser-e2e",
     "preflight:control-plane:smoke": "node scripts/checkControlPlaneEnv.mjs smoke-control-plane",
