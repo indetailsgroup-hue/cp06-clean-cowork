@@ -56,10 +56,15 @@
 //   ENTERPRISE_DB_GOVERNANCE_JWT=... \
 //   npx vitest run src/features/enterprise-structure/__tests__/properties/hierarchy.property.test.ts
 
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { LocationType } from '../../types/enterprise';
+
+// DB-backed fast-check suites run 100 iterations with several network round-trips
+// each; raise the per-test/hook budgets file-wide so a busy local Supabase stack
+// never trips vitest's 5s default timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 /* ------------------------------------------------------------------------- */
 /*  Harness gating                                                            */

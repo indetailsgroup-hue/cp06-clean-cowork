@@ -79,7 +79,7 @@ graph TD
 2. **Generation**: scheduler/admin → `generate_forecast(site_code, forecast_date)` → role re-check → validate site against A1 → load branch-only history → pure baseline core computes 14×items → item-sum coherence check → persist immutable snapshot → audit.
 3. **Override**: manager → `set_day_override` / `set_item_override` / `remove_override` → role + site re-check → insert layered override (base untouched) → audit with before/after + base value.
 4. **Accuracy loop**: Day_Close → `record_day_close_accuracy(site_code, date, actuals)` → compute abs/pct error vs forecasted and manager-adjusted → persist `forecast_accuracy` → audit.
-5. **Downstream feed**: Predictive Ordering / Labour Scheduling → `get_forecast_contract` / `get_item_forecast` (read, RLS-scoped) → base + adjusted values only, no side effects.
+5. **Downstream feed**: Predictive Ordering / Labour Scheduling → `get_forecast_contract` / `get_item_forecast` (read, RLS-scoped) → base + adjusted values only, no side effects. `get_item_forecast` trickles a day-level revenue override down to every item: it derives the **Day_Override_Ratio** (`revenue_adjusted / revenue_base` for the Horizon_Day, `1` when the base is zero), scales each item's qty Base_Forecast by that ratio FIRST, then layers any active item-level override on top, clamping the result to be non-negative (Req 7.2, 7.5, 7.6).
 
 ### Forecast Generation Lifecycle
 
@@ -187,7 +187,7 @@ erDiagram
 | `remove_override(p_override_id)` | Deactivate an override; base unchanged | branch_manager (own site), admin, operations |
 | `record_day_close_accuracy(p_site_code, p_target_date, p_actuals)` | Compute and persist forecast-vs-actual | admin, operations / service |
 | `get_forecast_contract(p_site_code)` | Per-Horizon_Day revenue base + adjusted + model_version (downstream contract) | authenticated (RLS-scoped) |
-| `get_item_forecast(p_site_code, p_horizon_day)` | Per-item qty base + adjusted | authenticated (RLS-scoped) |
+| `get_item_forecast(p_site_code, p_horizon_day)` | Per-item qty base + adjusted, where adjusted trickles the day-level override down via the Day_Override_Ratio (applied to qty base first) then layers the item-level override on top | authenticated (RLS-scoped) |
 | `get_accuracy_series(p_site_code, p_from, p_to)` | AI-vs-Manager-vs-Actual series | authenticated (RLS-scoped) |
 | `get_sync_freshness(p_site_code)` | Latest successful synced_at per source | authenticated (RLS-scoped) |
 | `evaluate_model_accuracy(p_site_code, p_model_version)` | Phase 2 held-out accuracy evaluation | admin, operations |
@@ -470,6 +470,9 @@ export function generateBaseline(
 // src/features/ai-sales-forecasting/utils/overrideMath.ts
 export type OverrideType = 'pct' | 'flat';
 export function applyOverride(base: number, type: OverrideType, value: number): number; // never negative
+// Day -> item trickle-down (Req 7.2, 7.5, 7.6):
+export function dayOverrideRatio(dayBase: number, dayAdjusted: number): number; // 1 when dayBase <= 0
+export function applyItemTrickleDown(qtyBase: number, dayRatio: number, itemOverride?: { type: OverrideType; value: number } | null): number; // day ratio first, item override on top, never negative
 
 // src/features/ai-sales-forecasting/utils/coherence.ts
 export function itemsReconcile(revenueBase: number, itemContribs: number[], tolerance: number): boolean;

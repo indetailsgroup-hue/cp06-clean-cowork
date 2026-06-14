@@ -61,10 +61,15 @@
 // brands, locations, kitchen_nodes, assignments) and to tear them down. All
 // access-control behaviour under test is observed through the role JWTs.
 
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { LocationType } from '../../types/enterprise';
+
+// DB-backed fast-check suites run 100 iterations with several network round-trips
+// each; raise the per-test/hook budgets file-wide so a busy local Supabase stack
+// never trips vitest's 5s default timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 const NUM_RUNS = 100;
 
@@ -73,15 +78,29 @@ const NUM_RUNS = 100;
 /* ------------------------------------------------------------------------- */
 
 const DB_TESTS_ENABLED = process.env.ENTERPRISE_DB_TESTS === '1';
-const URL = process.env.ENTERPRISE_DB_URL;
-const ANON_KEY = process.env.ENTERPRISE_DB_ANON_KEY;
-const SERVICE_KEY = process.env.ENTERPRISE_DB_SERVICE_ROLE_KEY;
-const GOVERNANCE_JWT = process.env.ENTERPRISE_DB_GOVERNANCE_JWT;
-const BRANCH_MANAGER_JWT = process.env.ENTERPRISE_DB_BRANCH_MANAGER_JWT;
-const BRANCH_OPERATOR_JWT = process.env.ENTERPRISE_DB_BRANCH_OPERATOR_JWT;
+// The DB-backed runner (scripts/runEnterpriseDbBackedTests.mjs) mints the
+// SUPABASE_INTEGRATION_* env (URL/keys + role-matrix JWTs). The original
+// ENTERPRISE_DB_* names are never set by that runner, which silently skipped
+// this whole suite. Read the ENTERPRISE_DB_* names first (for standalone use)
+// and fall back to the SUPABASE_INTEGRATION_* names the runner actually mints.
+const URL = process.env.ENTERPRISE_DB_URL ?? process.env.SUPABASE_INTEGRATION_URL;
+const ANON_KEY = process.env.ENTERPRISE_DB_ANON_KEY ?? process.env.SUPABASE_INTEGRATION_ANON_KEY;
+const SERVICE_KEY =
+  process.env.ENTERPRISE_DB_SERVICE_ROLE_KEY ??
+  process.env.SUPABASE_INTEGRATION_SERVICE_ROLE_KEY;
+const GOVERNANCE_JWT =
+  process.env.ENTERPRISE_DB_GOVERNANCE_JWT ?? process.env.SUPABASE_INTEGRATION_GOVERNANCE_JWT;
+const BRANCH_MANAGER_JWT =
+  process.env.ENTERPRISE_DB_BRANCH_MANAGER_JWT ??
+  process.env.SUPABASE_INTEGRATION_BRANCH_MANAGER_JWT;
+const BRANCH_OPERATOR_JWT =
+  process.env.ENTERPRISE_DB_BRANCH_OPERATOR_JWT ??
+  process.env.SUPABASE_INTEGRATION_BRANCH_OPERATOR_JWT;
 // The Location site_code that the branch_manager / branch_operator JWTs are
 // scoped to (must be present in their app_metadata.site_codes claim).
-const BRANCH_SITE_CODE = process.env.ENTERPRISE_DB_BRANCH_SITE_CODE;
+const BRANCH_SITE_CODE =
+  process.env.ENTERPRISE_DB_BRANCH_SITE_CODE ??
+  process.env.SUPABASE_INTEGRATION_BRANCH_SITE_CODE;
 
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
@@ -451,7 +470,7 @@ describeDb(
         }),
         { numRuns: NUM_RUNS },
       );
-    });
+    }, 120_000);
   },
 );
 
@@ -551,7 +570,7 @@ describeDb(
         }),
         { numRuns: NUM_RUNS },
       );
-    });
+    }, 120_000);
   },
 );
 
@@ -618,6 +637,6 @@ describeDb(
         }),
         { numRuns: NUM_RUNS },
       );
-    });
+    }, 120_000); // 100 runs × many RLS-scoped round-trips exceeds the 5s default.
   },
 );

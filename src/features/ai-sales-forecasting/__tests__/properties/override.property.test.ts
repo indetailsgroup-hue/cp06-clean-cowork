@@ -49,7 +49,7 @@
 // DB-backed suite is skipped — it will not fail the build.
 // -----------------------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 import fc from 'fast-check';
 import {
   applyOverride,
@@ -259,6 +259,71 @@ const DB_READY =
 describe.skipIf(!DB_READY)(
   'Feature: ai-sales-forecasting, Property 11: Model version stability under override (DB)',
   () => {
+    // Seed an A1 Active_Site_Code so generate_forecast accepts it.
+    const SEED_STAMP = `${Date.now()}`;
+    const SEEDED_SITE_CODE = 'BKK-OVRD01-01';
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let seedSvc: any;
+    let seededCompanyId = '';
+    let seededLocationId = '';
+
+    beforeAll(async () => {
+      const { createClient } = await import('@supabase/supabase-js');
+      seedSvc = createClient(DB_URL as string, DB_SERVICE_KEY as string, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data: existing } = await seedSvc
+        .from('locations')
+        .select('id, company_id')
+        .eq('site_code', SEEDED_SITE_CODE)
+        .maybeSingle();
+      if (existing) {
+        seededCompanyId = existing.company_id as string;
+        return;
+      }
+      const { data: companyData, error: companyErr } = await seedSvc
+        .from('companies')
+        .insert({
+          company_name: `OVRD Co ${SEED_STAMP}`,
+          tax_id: `${SEED_STAMP}0000000000000`.slice(0, 13),
+          contact_email: 'forecast-ovrd@example.test',
+          is_active: true,
+        })
+        .select('id')
+        .single();
+      if (companyErr || !companyData) {
+        throw new Error(`failed to provision company: ${companyErr?.message ?? 'unknown'}`);
+      }
+      seededCompanyId = companyData.id as string;
+      const { data: locData, error: locErr } = await seedSvc
+        .from('locations')
+        .insert({
+          company_id: seededCompanyId,
+          location_name: `OVRD ${SEEDED_SITE_CODE}`,
+          site_code: SEEDED_SITE_CODE,
+          location_type: 'branch_kitchen',
+          is_active: true,
+        })
+        .select('id')
+        .single();
+      if (locErr || !locData) {
+        throw new Error(`failed to provision location: ${locErr?.message ?? 'unknown'}`);
+      }
+      seededLocationId = locData.id as string;
+    });
+
+    afterAll(async () => {
+      if (!seedSvc) return;
+      await seedSvc.from('forecast_override').delete().eq('site_code', SEEDED_SITE_CODE);
+      await seedSvc.from('sales_forecast').delete().eq('site_code', SEEDED_SITE_CODE);
+      if (seededLocationId) {
+        await seedSvc.from('locations').delete().eq('id', seededLocationId);
+        if (seededCompanyId) {
+          await seedSvc.from('companies').delete().eq('id', seededCompanyId);
+        }
+      }
+    });
+
     it(
       'the model_version of the referenced Sales_Forecast is identical before and after create/modify/remove override operations',
       async () => {
@@ -275,10 +340,8 @@ describe.skipIf(!DB_READY)(
 
         await fc.assert(
           fc.asyncProperty(overrideOpArb, async (op) => {
-            // Resolve an active site to generate a forecast against.
-            const { data: siteCodes, error: siteErr } = await admin.rpc('get_active_site_codes');
-            expect(siteErr).toBeNull();
-            const siteCode = Array.isArray(siteCodes) && siteCodes.length > 0 ? siteCodes[0] : null;
+            // Use the seeded Active_Site_Code (generate_forecast validates it).
+            const siteCode = SEEDED_SITE_CODE;
             fc.pre(typeof siteCode === 'string' && siteCode.length > 0);
 
             const modelVersion = `prop11-${Date.now()}`;
@@ -291,7 +354,14 @@ describe.skipIf(!DB_READY)(
               p_model_version: modelVersion,
               p_input_hash: `hash-${modelVersion}`,
               p_revenue_by_horizon: Array.from({ length: 14 }, () => 1000),
-              p_items: [],
+              // One coherent item line per horizon so item-sum reconciles with
+              // the per-horizon revenue (generate_forecast enforces coherence).
+              p_items: Array.from({ length: 14 }, (_, i) => ({
+                horizon_day: i + 1,
+                menu_item_ref: 'ITEM-1',
+                qty: 10,
+                revenue: 1000,
+              })),
               p_tolerance: 0.01,
             });
             expect(genErr).toBeNull();

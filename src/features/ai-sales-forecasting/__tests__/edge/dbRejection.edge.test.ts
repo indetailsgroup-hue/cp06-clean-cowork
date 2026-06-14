@@ -272,10 +272,10 @@ describe.skipIf(!DB_READY)('ai-sales-forecasting — DB-enforced rejection / per
     // get_sync_freshness still resolves the latest SUCCESSFUL synced_at (not the failure).
     const fresh = await admin.rpc('get_sync_freshness', { p_site_code: siteIn });
     expect(toErr(fresh.error)).toBeNull();
-    const posRow = (fresh.data as Array<{ source: string; last_success_at: string | null }> | null)?.find(
+    const posRow = (fresh.data as Array<{ source: string; last_success_synced_at: string | null }> | null)?.find(
       (r) => r.source === 'pos',
     );
-    expect(posRow?.last_success_at ?? null).not.toBeNull();
+    expect(posRow?.last_success_synced_at ?? null).not.toBeNull();
   });
 
   it('records abs_error and OMITS pct_error when the actual is zero (Req 5.4)', async () => {

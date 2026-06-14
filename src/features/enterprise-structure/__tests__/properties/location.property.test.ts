@@ -40,9 +40,14 @@
 // When the env is not configured the entire describe block is skipped, so this
 // file is safe to keep in the default unit-test run.
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import fc from 'fast-check';
+
+// DB-backed fast-check suites run 100 iterations (cascade: 25) with several
+// network round-trips each; raise the per-test/hook budgets file-wide so a busy
+// local Supabase stack never trips vitest's 5s default timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 /* ------------------------------------------------------------------------- */
 /*  Harness setup                                                             */
@@ -171,9 +176,13 @@ describeDb('Feature: enterprise-structure-topology — Location DB operations', 
     }
 
     const tag = runTag();
+    // Unique 13-digit tax_id (companies.tax_id is globally unique). A fixed
+    // literal would collide with any leftover row from a prior run on a DB that
+    // was not freshly reset, skipping this whole suite via the beforeAll throw.
+    const taxId = String(Date.now()).padStart(13, '0').slice(-13);
     const { data, error } = await gov.rpc('create_company', {
       p_company_name: `PBT Location Co ${tag}`,
-      p_tax_id: '1234567890123',
+      p_tax_id: taxId,
       p_contact_email: `pbt-${tag}@example.com`,
     });
     if (error) {

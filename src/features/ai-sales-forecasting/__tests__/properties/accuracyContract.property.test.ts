@@ -52,7 +52,7 @@
 // DB-backed suite is skipped — it will not fail the build.
 // -----------------------------------------------------------------------------
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 import fc from 'fast-check';
 import { applyOverride, type OverrideType } from '../../utils/overrideMath';
 
@@ -161,13 +161,17 @@ describe('Feature: ai-sales-forecasting, Property 13: Accuracy error computation
 
 const overrideTypeArb: fc.Arbitrary<OverrideType> = fc.constantFrom('pct', 'flat');
 const baseArb = fc.double({ min: 0, max: 1_000_000, noNaN: true, noDefaultInfinity: true });
+// Round override values to 4 decimal places: the forecast_override.value column
+// is numeric(14,4), so a higher-precision generated value would be rounded on
+// write and diverge from the test's full-precision expected adjusted value.
+const round4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 const overrideOpArb: fc.Arbitrary<{ type: OverrideType; value: number }> = fc.oneof(
   fc
     .double({ min: -100, max: 500, noNaN: true, noDefaultInfinity: true })
-    .map((value) => ({ type: 'pct' as const, value })),
+    .map((value) => ({ type: 'pct' as const, value: round4(value) })),
   fc
     .double({ min: -1_000_000, max: 1_000_000, noNaN: true, noDefaultInfinity: true })
-    .map((value) => ({ type: 'flat' as const, value })),
+    .map((value) => ({ type: 'flat' as const, value: round4(value) })),
 );
 
 function expectedAdjusted(base: number, type: OverrideType, value: number): number {
@@ -243,6 +247,71 @@ interface ContractItemRow {
 describe.skipIf(!DB_READY)(
   'Feature: ai-sales-forecasting, Property 14: Forecast contract shape and adjusted consistency (DB)',
   () => {
+    // Seed an A1 Active_Site_Code so generate_forecast accepts it
+    // (get_active_site_codes() reads the locations table, empty after reset).
+    const SEED_STAMP = `${Date.now()}`;
+    const SEEDED_SITE_CODE = 'BKK-ACCU01-01';
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let seedSvc: any;
+    let seededCompanyId = '';
+    let seededLocationId = '';
+
+    beforeAll(async () => {
+      const { createClient } = await import('@supabase/supabase-js');
+      seedSvc = createClient(DB_URL as string, DB_SERVICE_KEY as string, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data: existing } = await seedSvc
+        .from('locations')
+        .select('id, company_id')
+        .eq('site_code', SEEDED_SITE_CODE)
+        .maybeSingle();
+      if (existing) {
+        seededCompanyId = existing.company_id as string;
+        return;
+      }
+      const { data: companyData, error: companyErr } = await seedSvc
+        .from('companies')
+        .insert({
+          company_name: `ACCU Co ${SEED_STAMP}`,
+          tax_id: `${SEED_STAMP}0000000000000`.slice(0, 13),
+          contact_email: 'forecast-accu@example.test',
+          is_active: true,
+        })
+        .select('id')
+        .single();
+      if (companyErr || !companyData) {
+        throw new Error(`failed to provision company: ${companyErr?.message ?? 'unknown'}`);
+      }
+      seededCompanyId = companyData.id as string;
+      const { data: locData, error: locErr } = await seedSvc
+        .from('locations')
+        .insert({
+          company_id: seededCompanyId,
+          location_name: `ACCU ${SEEDED_SITE_CODE}`,
+          site_code: SEEDED_SITE_CODE,
+          location_type: 'branch_kitchen',
+          is_active: true,
+        })
+        .select('id')
+        .single();
+      if (locErr || !locData) {
+        throw new Error(`failed to provision location: ${locErr?.message ?? 'unknown'}`);
+      }
+      seededLocationId = locData.id as string;
+    });
+
+    afterAll(async () => {
+      if (!seedSvc) return;
+      await seedSvc.from('sales_forecast').delete().eq('site_code', SEEDED_SITE_CODE);
+      if (seededLocationId) {
+        await seedSvc.from('locations').delete().eq('id', seededLocationId);
+        if (seededCompanyId) {
+          await seedSvc.from('companies').delete().eq('id', seededCompanyId);
+        }
+      }
+    });
+
     it(
       'get_forecast_contract returns one entry per Horizon_Day with base + adjusted + model_version + generated_at, and adjusted == active override applied to base',
       async () => {
@@ -262,15 +331,9 @@ describe.skipIf(!DB_READY)(
             overrideOpArb,
             fc.boolean(),
             async (op, applyDayOverride) => {
-              // Resolve an active site to generate a forecast against.
-              const { data: siteCodes, error: siteErr } = await admin.rpc('get_active_site_codes');
-              expect(siteErr).toBeNull();
-              const first =
-                Array.isArray(siteCodes) && siteCodes.length > 0 ? siteCodes[0] : null;
-              const siteCode =
-                first && typeof first === 'object' && 'site_code' in first
-                  ? (first as { site_code: string }).site_code
-                  : (first as unknown as string);
+              // Use the seeded Active_Site_Code (generate_forecast validates it
+              // against get_active_site_codes()).
+              const siteCode = SEEDED_SITE_CODE;
               fc.pre(typeof siteCode === 'string' && siteCode.length > 0);
 
               const modelVersion = `prop14-${Date.now()}`;
@@ -373,13 +436,25 @@ describe.skipIf(!DB_READY)(
               expect(itemErr).toBeNull();
               const itemRows = (itemContract ?? []) as ContractItemRow[];
               expect(itemRows.length).toBeGreaterThan(0);
+
+              // Day_Override_Ratio trickle-down (Req 7.2, 7.5, 7.6): with no
+              // item-level override, qty_adjusted == qty_base * Day_Override_Ratio
+              // for horizon 1, where the ratio is revenue_adjusted/revenue_base of
+              // that horizon (1 when the revenue base is zero). Derive it from the
+              // horizon-1 contract row so it matches the RPC's own arithmetic.
+              const h1 = rows.find((r) => r.horizon_day === 1);
+              const h1Base = h1 ? Number(h1.revenue_base) : 0;
+              const dayRatio = h1 && h1Base > 0 ? Number(h1.revenue_adjusted) / h1Base : 1;
               for (const item of itemRows) {
                 expect(typeof item.menu_item_ref).toBe('string');
                 expect(typeof item.qty_base).toBe('number');
                 expect(typeof item.qty_adjusted).toBe('number');
                 expect(Number(item.qty_adjusted)).toBeGreaterThanOrEqual(0);
-                // No item-level override layered -> qty adjusted == qty base.
-                expect(closeEnough(Number(item.qty_adjusted), Number(item.qty_base))).toBe(true);
+                // No item-level override layered -> qty adjusted == qty base scaled
+                // by the active day-level override's Day_Override_Ratio.
+                expect(
+                  closeEnough(Number(item.qty_adjusted), Number(item.qty_base) * dayRatio),
+                ).toBe(true);
               }
 
               // Teardown this iteration's snapshot (cascade removes items; remove

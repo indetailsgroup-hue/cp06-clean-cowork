@@ -47,10 +47,15 @@
 // brands, locations) and to tear them down afterwards; all behaviour under
 // test is invoked through the governance JWT via the public RPC contract.
 
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { KitchenNodeType, LocationType } from '../../types/enterprise';
+
+// DB-backed fast-check suites run 100 iterations with several network round-trips
+// each; raise the per-test/hook budgets file-wide so a busy local Supabase stack
+// never trips vitest's 5s default timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 const NUM_RUNS = 100;
 
@@ -59,10 +64,18 @@ const NUM_RUNS = 100;
 /* ------------------------------------------------------------------------- */
 
 const DB_TESTS_ENABLED = process.env.ENTERPRISE_DB_TESTS === '1';
-const URL = process.env.ENTERPRISE_DB_URL;
-const ANON_KEY = process.env.ENTERPRISE_DB_ANON_KEY;
-const SERVICE_KEY = process.env.ENTERPRISE_DB_SERVICE_ROLE_KEY;
-const GOVERNANCE_JWT = process.env.ENTERPRISE_DB_GOVERNANCE_JWT;
+// The DB-backed runner (scripts/runEnterpriseDbBackedTests.mjs) mints the
+// SUPABASE_INTEGRATION_* env, not the ENTERPRISE_DB_* names this suite was
+// originally written against — which silently skipped the whole suite. Read the
+// ENTERPRISE_DB_* names first (standalone use) then fall back to the
+// SUPABASE_INTEGRATION_* names the runner actually mints.
+const URL = process.env.ENTERPRISE_DB_URL ?? process.env.SUPABASE_INTEGRATION_URL;
+const ANON_KEY = process.env.ENTERPRISE_DB_ANON_KEY ?? process.env.SUPABASE_INTEGRATION_ANON_KEY;
+const SERVICE_KEY =
+  process.env.ENTERPRISE_DB_SERVICE_ROLE_KEY ??
+  process.env.SUPABASE_INTEGRATION_SERVICE_ROLE_KEY;
+const GOVERNANCE_JWT =
+  process.env.ENTERPRISE_DB_GOVERNANCE_JWT ?? process.env.SUPABASE_INTEGRATION_GOVERNANCE_JWT;
 
 const ENV_READY =
   DB_TESTS_ENABLED &&
@@ -457,13 +470,20 @@ describeDb(
   () => {
     it('returns kitchen nodes sorted by sort_order asc, then node_name asc', async () => {
       // 2–5 nodes with arbitrary (sort_order, name) so ties on sort_order exercise the name tiebreak.
+      // node_name uses a FIXED-length uppercase-alphanumeric token: combined with
+      // the aligned `_NN` disambiguation suffix added below, every generated
+      // node_name has identical structure/length, so PostgreSQL's en_US.UTF-8
+      // `order by node_name asc` matches a JS code-unit comparison exactly (an
+      // arbitrary charset would diverge between the libc collation and JS).
       const nodesArb = fc.array(
         fc.record({
           sortOrder: sortOrderArb,
           name: fc
-            .string({ minLength: 1, maxLength: 12 })
-            .map((s) => s.replace(/\s/g, '_'))
-            .filter((s) => s.length >= 1),
+            .array(fc.constantFrom(...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')), {
+              minLength: 4,
+              maxLength: 4,
+            })
+            .map((c) => c.join('')),
           nodeType: nodeTypeArb,
           capacity: capacityArb,
         }),
@@ -509,13 +529,19 @@ describeDb(
           expect(error).toBeNull();
           const rows = (data ?? []) as { node_name: string; sort_order: number }[];
 
-          // Independently compute the expected ordering and compare.
+          // Independently compute the expected ordering and compare. node_name
+          // uses a code-unit comparison (identical to the DB's en_US.UTF-8 order
+          // for the constrained uppercase-alphanumeric, length-aligned names).
           const expected = [...prepared]
             .map((n) => ({ node_name: n.name, sort_order: n.sortOrder }))
             .sort((a, b) =>
               a.sort_order !== b.sort_order
                 ? a.sort_order - b.sort_order
-                : a.node_name.localeCompare(b.node_name),
+                : a.node_name < b.node_name
+                  ? -1
+                  : a.node_name > b.node_name
+                    ? 1
+                    : 0,
             );
 
           expect(rows.map((r) => r.node_name)).toEqual(expected.map((e) => e.node_name));

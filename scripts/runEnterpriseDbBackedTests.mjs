@@ -13,6 +13,7 @@
 // Defaults to the channel-profitability suite (verified end to end against a real DB).
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { createClient } from '@supabase/supabase-js';
 
 // --- Connection + signing material (env first, then local-dev defaults) ---------------
 const JWT_SECRET =
@@ -64,6 +65,48 @@ function mint({ roles = [], siteCodes = [], subject }) {
   return `${signingInput}.${b64url(sig)}`;
 }
 
+// ---------------------------------------------------------------------------
+// Provision a REAL principal in auth.users for the federation (C12) suites.
+//
+// The federation principal-binding suites (accessControl / projection /
+// effectiveAccess property tests, plus the rls-policies / performance
+// integration tests) decode SUPABASE_INTEGRATION_PRINCIPAL_JWT's `sub`, then
+// call `svc.auth.admin.getUserById(sub)` and bind grants to that principal. The
+// Supabase auth admin API rejects a non-UUID `sub` with
+// "Expected parameter to be UUID but is not", so the principal subject MUST be a
+// real provisioned auth.users id (the other ROLE JWTs keep their plain string
+// subjects — RLS/RPCs key off the JWT claims, not auth.users existence).
+//
+// We create the principal up front with the service-role client, mint the
+// PRINCIPAL JWT against its UUID id, and best-effort delete it after vitest
+// exits. Provisioning is best-effort: if it fails (e.g. auth is unreachable) we
+// fall back to a random UUID so non-federation targets still run and the
+// federation suites surface a clear "not a real auth.users id" error.
+const svc = createClient(URL, SERVICE_ROLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+let principalUserId = crypto.randomUUID();
+let provisionedPrincipal = false;
+try {
+  const email = `c12-principal-ci-${Date.now()}@a15.test`;
+  const { data, error } = await svc.auth.admin.createUser({ email, email_confirm: true });
+  if (error || !data?.user) {
+    console.warn(
+      `[runEnterpriseDbBackedTests] WARN: failed to provision principal auth.user ` +
+        `(${error?.message ?? 'unknown'}); falling back to a random UUID subject.`,
+    );
+  } else {
+    principalUserId = data.user.id;
+    provisionedPrincipal = true;
+  }
+} catch (err) {
+  console.warn(
+    `[runEnterpriseDbBackedTests] WARN: principal provisioning threw ` +
+      `(${err?.message ?? err}); falling back to a random UUID subject.`,
+  );
+}
+
 const env = {
   ...process.env,
   ENTERPRISE_DB_TESTS: '1',
@@ -89,7 +132,9 @@ const env = {
     siteCodes: [BRANCH_SITE_CODE],
     subject: 'bo-ci',
   }),
-  SUPABASE_INTEGRATION_PRINCIPAL_JWT: mint({ roles: [], subject: 'principal-ci' }),
+  // Plain principal: NO governance/admin role, and `sub` is a real provisioned
+  // auth.users UUID so getUserById() / grant-binding resolves it.
+  SUPABASE_INTEGRATION_PRINCIPAL_JWT: mint({ roles: [], subject: principalUserId }),
   SUPABASE_INTEGRATION_BRANCH_SITE_CODE: BRANCH_SITE_CODE,
 };
 
@@ -99,4 +144,21 @@ const target = scope.length > 0 ? scope : ['src/features/channel-profitability']
 // Sequential file execution avoids cross-file races on the shared DB fixtures.
 const args = ['vitest', 'run', ...target, '--no-file-parallelism'];
 const result = spawnSync('npx', args, { env, stdio: 'inherit', shell: true });
+
+// Best-effort teardown of the provisioned principal once vitest has exited.
+if (provisionedPrincipal) {
+  try {
+    // Remove federation rows that FK-reference the principal first, then the
+    // user itself, so the delete is not blocked.
+    await svc.from('access_grants').delete().eq('principal_id', principalUserId);
+    await svc.from('app_metadata_projections').delete().eq('principal_id', principalUserId);
+    await svc.auth.admin.deleteUser(principalUserId);
+  } catch (err) {
+    console.warn(
+      `[runEnterpriseDbBackedTests] WARN: failed to clean up provisioned principal ` +
+        `${principalUserId} (${err?.message ?? err}); ignoring.`,
+    );
+  }
+}
+
 process.exit(result.status ?? 1);

@@ -193,7 +193,10 @@ describe.skipIf(!DB_READY)(
     // passed to create_recipe (validated against public.get_active_site_codes()).
     let companyId = '';
     let createdCompany = false;
-    const siteIn = `A3X-${RUN_STAMP}-01`; // valid A1 location format ^[A-Z]{3}-[A-Za-z0-9]{1,20}-\d{2}$
+    // A1 location format ^[A-Z]{3}-[A-Za-z0-9]{1,20}-\d{2}$: the leading segment MUST be
+    // EXACTLY three uppercase A–Z letters (no digits), so the prefix is "AXX" — the
+    // run-unique stamp lives in the alphanumeric middle segment.
+    const siteIn = `AXX-${RUN_STAMP}-01`;
     const createdLocationIds: string[] = [];
     const createdIngredientIds: string[] = [];
     // Recipes seeded directly via service (fail-closed scenarios), cleaned up on teardown.

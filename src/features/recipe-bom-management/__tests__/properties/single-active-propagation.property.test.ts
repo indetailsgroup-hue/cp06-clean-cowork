@@ -188,7 +188,9 @@ describe.skipIf(!DB_READY)(
     // passed to create_recipe (validated against public.get_active_site_codes()).
     let companyId = '';
     let createdCompany = false;
-    const siteIn = `A3P-${RUN_STAMP}-01`; // valid A1 location format ^[A-Z]{3}-[A-Za-z0-9]{1,20}-\d{2}$
+    // A1 location format ^[A-Z]{3}-[A-Za-z0-9]{1,20}-\d{2}$: leading segment MUST be
+    // EXACTLY three uppercase A–Z letters (no digits); stamp lives in the middle segment.
+    const siteIn = `AXP-${RUN_STAMP}-01`;
     const createdLocationIds: string[] = [];
 
     // -----------------------------------------------------------------------

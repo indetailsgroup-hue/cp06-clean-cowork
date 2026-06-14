@@ -45,10 +45,16 @@
 //
 // When ENTERPRISE_DB_TESTS is unset (the default) the suite is skipped.
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { KitchenNodeType, LocationType } from '../../types/enterprise';
+
+// DB-backed fast-check suites run 100 iterations, each issuing several network
+// round-trips to the local Supabase stack; the heaviest (aggregate KPI / KPI
+// completeness) comfortably exceed vitest's 5s default. Raise the per-test and
+// hook budgets file-wide so a busy DB never trips a spurious timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 // ===========================================================================
 // Harness gating
@@ -72,12 +78,18 @@ const DB_READY = Boolean(
   ENTERPRISE_DB_TESTS && URL && ANON_KEY && SERVICE_KEY && GOVERNANCE_JWT,
 );
 
-// Optional branch-role harness for Property 24.
+// Optional branch-role harness for Property 24. The DB-backed runner mints
+// SUPABASE_INTEGRATION_BRANCH_MANAGER_JWT + SUPABASE_INTEGRATION_BRANCH_SITE_CODE
+// (singular); accept the originally-documented BRANCH_JWT/BRANCH_SITE_CODES names
+// first, then fall back to what the runner actually provides so Property 24 runs.
 const BRANCH_JWT =
-  process.env.SUPABASE_INTEGRATION_BRANCH_JWT ?? process.env.ENTERPRISE_DB_BRANCH_JWT;
+  process.env.SUPABASE_INTEGRATION_BRANCH_JWT ??
+  process.env.ENTERPRISE_DB_BRANCH_JWT ??
+  process.env.SUPABASE_INTEGRATION_BRANCH_MANAGER_JWT;
 const BRANCH_SITE_CODES = (
   process.env.SUPABASE_INTEGRATION_BRANCH_SITE_CODES ??
   process.env.ENTERPRISE_DB_BRANCH_SITE_CODES ??
+  process.env.SUPABASE_INTEGRATION_BRANCH_SITE_CODE ??
   ''
 )
   .split(',')
@@ -119,8 +131,13 @@ function uniqueSiteCode(): string {
 
 /** A globally-unique brand_code matching ^[A-Z0-9]{3,10}$. */
 function uniqueBrandCode(): string {
-  const raw = `B${runSalt}${nextSeq()}`.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  return (raw + 'XYZ').slice(0, 10).padStart(3, 'X');
+  // Must stay <= 10 chars while remaining unique within the run. Encoding the
+  // monotonic counter in base36 keeps it short; keep the UNIQUE tail (the
+  // sequence) rather than truncating it off the end — slicing the front off a
+  // long `B{salt}{seq}` previously dropped the distinguishing digits and
+  // collided on the (company_id, brand_code) unique index.
+  const code = `B${runSalt.toString(36)}${nextSeq().toString(36)}`.toUpperCase();
+  return code.length <= 10 ? code : code.slice(-10);
 }
 
 /** A globally-unique cost/profit center code matching ^[A-Za-z0-9\-]{4,20}$. */
@@ -771,7 +788,7 @@ describe.skipIf(!BRANCH_READY)(
         ),
         { numRuns: NUM_RUNS },
       );
-    });
+    }, 120_000);
   },
 );
 

@@ -32,6 +32,7 @@ Reads are RLS-scoped: a Branch_Role principal sees only forecasts for `site_code
 - **Forecast_Override**: a manager-supplied adjustment layered on a Sales_Forecast (day-level) or a Sales_Forecast_Item (item-level), expressed as a percentage or a flat value, that never mutates the base forecast.
 - **Base_Forecast**: the unadjusted, model-generated value of a Sales_Forecast or Sales_Forecast_Item.
 - **Adjusted_Forecast**: the value obtained by applying all active Forecast_Overrides to a Base_Forecast; the base remains recoverable.
+- **Day_Override_Ratio**: for a Horizon_Day, the ratio of the revenue Adjusted_Forecast to the revenue Base_Forecast (treated as 1 when the revenue Base_Forecast is zero). It scales every item's qty_forecast Base_Forecast so a day-level revenue override propagates proportionally to item demand consumed by Predictive Ordering.
 - **Forecast_Accuracy**: a per-branch, per-date record comparing the forecasted value, the manager-adjusted value, and the recorded actual sales, with derived absolute and percentage error.
 - **Day_Close**: the point at which a branch's actual sales for a given date become final and are recorded for accuracy comparison.
 - **Forecast_Input_Sync_Log**: an append-only record of each input synchronization attempt (POS, LINE, or aggregator) for a branch, with status and timing.
@@ -123,9 +124,11 @@ Reads are RLS-scoped: a Branch_Role principal sees only forecasts for `site_code
 #### Acceptance Criteria
 
 1. WHEN a downstream consumer requests the forecast for a Site_Code over the 14-day horizon, THE Sales_Forecast_Engine SHALL return, per Horizon_Day, the revenue Base_Forecast, the revenue Adjusted_Forecast, the model_version, and the generated_at timestamp.
-2. WHEN a downstream consumer requests the item-level forecast for a Site_Code and Horizon_Day, THE Sales_Forecast_Engine SHALL return, per Menu_Item_Ref, the qty_forecast Base_Forecast and the qty_forecast Adjusted_Forecast.
+2. WHEN a downstream consumer requests the item-level forecast for a Site_Code and Horizon_Day, THE Sales_Forecast_Engine SHALL return, per Menu_Item_Ref, the qty_forecast Base_Forecast and the qty_forecast Adjusted_Forecast, where the Adjusted_Forecast reflects BOTH the active day-level Forecast_Override (applied proportionally to every item via the Day_Override_Ratio) AND the active item-level Forecast_Override (applied on top of the day-scaled value), clamped to a non-negative value.
 3. THE Sales_Forecast_Engine SHALL expose the Forecast_Contract through a versioned read interface that returns only forecast data and SHALL NOT perform or trigger any ordering, scheduling, or other operational action.
 4. WHEN a consumer requests a forecast for a Site_Code the caller is not permitted to read, THE Sales_Forecast_Engine SHALL return no forecast data for that Site_Code.
+5. WHEN computing an item-level Adjusted_Forecast for a Horizon_Day, THE Sales_Forecast_Engine SHALL derive the Day_Override_Ratio as the revenue Adjusted_Forecast of that Horizon_Day divided by its revenue Base_Forecast, and SHALL treat the ratio as 1 (no day-level scaling) when the revenue Base_Forecast is zero, so that a day-level revenue override trickles down proportionally to every item's qty_forecast consumed by Predictive Ordering.
+6. WHEN both a day-level and an item-level Forecast_Override are active for the same item on a Horizon_Day, THE Sales_Forecast_Engine SHALL apply the Day_Override_Ratio to the qty_forecast Base_Forecast FIRST and then apply the item-level override to that day-scaled value, returning a non-negative qty_forecast Adjusted_Forecast.
 
 ### Requirement 8: Advisory Invariant
 

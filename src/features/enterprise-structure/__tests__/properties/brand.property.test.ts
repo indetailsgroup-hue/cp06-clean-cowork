@@ -36,9 +36,14 @@
 //
 // When ENTERPRISE_DB_TESTS is unset (the default) the suite is skipped.
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+// DB-backed fast-check suites run 100 iterations with several network round-trips
+// each; raise the per-test/hook budgets file-wide so a busy local Supabase stack
+// never trips vitest's 5s default timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 // ===========================================================================
 // Harness gating
@@ -104,6 +109,18 @@ const brandNameArb = fc
   .string({ minLength: 1, maxLength: 100 })
   .map((s) => s.replace(/\s/g, 'x'))
   .filter((s) => s.length >= 1 && s.length <= 100);
+
+// A brand_name restricted to uppercase ASCII alphanumerics. For this charset
+// PostgreSQL's en_US.UTF-8 collation orders identically to a JS code-unit sort,
+// so the Property 7 oracle (which sorts in JS) matches the DB `order by
+// brand_name asc` exactly. Arbitrary-charset names would diverge between the
+// libc collation and JS string comparison and is not the behaviour under test.
+const sortableBrandNameArb = fc
+  .array(fc.constantFrom(...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')), {
+    minLength: 1,
+    maxLength: 8,
+  })
+  .map((chars) => chars.join(''));
 
 // ===========================================================================
 // Clients + tracked rows for teardown
@@ -215,14 +232,28 @@ async function listBrands(
 ): Promise<{ data: Array<{ brand_name: string }>; total_count: number }> {
   const ps = Math.min(Math.max(pageSize, 1), 100);
   const offset = (Math.max(page, 1) - 1) * ps;
-  const { data, error, count } = await admin
+  // Resolve the exact filtered count first. A page whose offset is entirely
+  // beyond the result set must yield an empty slice — PostgREST answers a fully
+  // out-of-range `.range()` with a 416 "Requested range not satisfiable" error
+  // (the UI never requests such a page, but the property generates them), so we
+  // short-circuit to an empty page instead of treating that as a failure.
+  const { count, error: countErr } = await admin
     .from('brands')
-    .select('brand_name', { count: 'exact' })
+    .select('id', { count: 'exact', head: true })
+    .eq('company_id', companyId);
+  if (countErr) throw new Error(`count brands failed: ${countErr.message}`);
+  const total = count ?? 0;
+  if (offset >= total) {
+    return { data: [], total_count: total };
+  }
+  const { data, error } = await admin
+    .from('brands')
+    .select('brand_name')
     .eq('company_id', companyId)
     .order('brand_name', { ascending: true })
     .range(offset, offset + ps - 1);
   if (error) throw new Error(`list brands failed: ${error.message}`);
-  return { data: (data ?? []) as Array<{ brand_name: string }>, total_count: count ?? 0 };
+  return { data: (data ?? []) as Array<{ brand_name: string }>, total_count: total };
 }
 
 // ===========================================================================
@@ -387,7 +418,7 @@ describe.skipIf(!DB_READY)(
     it('list is sorted by brand_name asc, capped at page_size, with correct total_count', async () => {
       await fc.assert(
         fc.asyncProperty(
-          fc.array(brandNameArb, { minLength: 1, maxLength: 12 }),
+          fc.array(sortableBrandNameArb, { minLength: 1, maxLength: 12 }),
           fc.integer({ min: 1, max: 100 }),
           fc.integer({ min: 1, max: 5 }),
           async (names, pageSize, page) => {

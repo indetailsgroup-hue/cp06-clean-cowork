@@ -83,7 +83,8 @@ The module reuses existing C12 helpers (`public.current_app_roles()`, `public.cu
     - Create migration `20260604000012_forecast_rpc_contract_reads.sql`
     - Create `public.get_forecast_contract(p_site_code)` (SECURITY INVOKER, RLS-scoped): return, per Horizon_Day, the revenue base, the revenue adjusted (base with the active day override applied), model_version, and generated_at — reading only, no side effects
     - Create `public.get_item_forecast(p_site_code, p_horizon_day)` (SECURITY INVOKER, RLS-scoped): return, per Menu_Item_Ref, qty base and qty adjusted (base with the active item override applied)
-    - _Requirements: 7.1, 7.2, 7.3, 7.4, 8.1, 8.2_
+    - **Spec change (Req 7.2, 7.5, 7.6):** migration `20260610000002_forecast_item_trickle_down.sql` replaces `get_item_forecast` so a day-level revenue override trickles down to items — derive the Day_Override_Ratio (`revenue_adjusted / revenue_base`, `1` when base = 0), scale each item's qty base by it FIRST, then apply the active item override on top, clamped ≥ 0. Pure helpers `dayOverrideRatio` / `applyItemTrickleDown` in `utils/overrideMath.ts` mirror the SQL; covered by `__tests__/properties/itemTrickleDown.property.test.ts` (Properties 23, 24)
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2_
 
   - [x] 6.2 Implement get_accuracy_series and get_sync_freshness
     - Create migration `20260604000013_forecast_rpc_accuracy_and_freshness.sql`

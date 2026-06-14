@@ -388,7 +388,7 @@ describe.skipIf(!DB_READY)(
         p_scope: 'site',
         p_scope_ref: siteIn,
         p_tier: 'L3_auto_with_notify',
-        p_effective_from: new Date().toISOString(),
+        p_effective_from: new Date(Date.now() - 60_000).toISOString(),
         p_effective_to: null,
       });
       if (polInErr || typeof polIn !== 'string') {
@@ -401,7 +401,7 @@ describe.skipIf(!DB_READY)(
         p_scope: 'site',
         p_scope_ref: siteOut,
         p_tier: 'L3_auto_with_notify',
-        p_effective_from: new Date().toISOString(),
+        p_effective_from: new Date(Date.now() - 60_000).toISOString(),
         p_effective_to: null,
       });
       if (polOutErr) {
@@ -643,7 +643,7 @@ describe.skipIf(!DB_READY)(
               p_scope: 'global',
               p_scope_ref: null,
               p_tier: 'L1_propose',
-              p_effective_from: new Date().toISOString(),
+              p_effective_from: new Date(Date.now() - 60_000).toISOString(),
               p_effective_to: null,
             });
             return toErr(error);
@@ -654,7 +654,7 @@ describe.skipIf(!DB_READY)(
               p_scope: 'role',
               p_scope_ref: 'branch_manager',
               p_tier: 'L1_propose',
-              p_effective_from: new Date().toISOString(),
+              p_effective_from: new Date(Date.now() - 60_000).toISOString(),
               p_effective_to: null,
             });
             return toErr(error);
@@ -703,7 +703,7 @@ describe.skipIf(!DB_READY)(
             p_scope: 'global',
             p_scope_ref: null,
             p_tier: 'L1_propose',
-            p_effective_from: new Date().toISOString(),
+            p_effective_from: new Date(Date.now() - 60_000).toISOString(),
             p_effective_to: null,
           });
           expect(toErr(pol.error)).toBeNull();
@@ -747,7 +747,7 @@ describe.skipIf(!DB_READY)(
               p_scope: 'site',
               p_scope_ref: siteIn,
               p_tier: 'L1_propose',
-              p_effective_from: new Date().toISOString(),
+              p_effective_from: new Date(Date.now() - 60_000).toISOString(),
               p_effective_to: null,
             });
             return toErr(error);
@@ -822,7 +822,7 @@ describe.skipIf(!DB_READY)(
           p_scope: 'site',
           p_scope_ref: siteIn,
           p_tier: 'L3_auto_with_notify',
-          p_effective_from: new Date().toISOString(),
+          p_effective_from: new Date(Date.now() - 60_000).toISOString(),
           p_effective_to: null,
         });
         expect(toErr(pol.error)).toBeNull();

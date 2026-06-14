@@ -62,11 +62,16 @@
 //       roles includes 'admin' → is_recipe_author() = true (seeds the A3 recipe/version),
 //       is_costing_role() = true, is_finance_reader() = true, is_governance_role() = true.
 //   SUPABASE_INTEGRATION_COSTING_JWT
-//       A Costing_Role caller: roles includes 'finance' (or 'operations') → is_costing_role()
-//       = true (sets actual prices, computes/posts snapshots, computes variance, runs
-//       recalc_retroactive_cogs) and is_finance_reader() = true. Because finance/operations
-//       are NOT a governance/Approval_Role, this same caller doubles as the NON-APPROVER
-//       used to assert the 42501 rejection on approve_retroactive_adjustment (Req 8.6, 10.5).
+//       A Costing_Role caller: roles includes 'finance' → is_costing_role() = true (sets
+//       actual prices, computes/posts snapshots, computes variance, runs
+//       recalc_retroactive_cogs) and is_finance_reader() = true (required to compute
+//       variance). Falls back to SUPABASE_INTEGRATION_FINANCE_JWT when unset.
+//   SUPABASE_INTEGRATION_PRINCIPAL_JWT
+//       A plain principal with NO app roles → is_approval_role() = false. Used as the
+//       genuine NON-APPROVER to assert the 42501 rejection on
+//       approve_retroactive_adjustment (Req 8.6, 10.5). It can NOT be the Costing_Role
+//       caller: every Costing_Role (finance/operations/admin) is ALSO a governance/
+//       Approval_Role (is_approval_role() = is_governance_role()), so it would be permitted.
 //   SUPABASE_INTEGRATION_GOVERNANCE_JWT
 //       An Approval_Role caller: a governance role (is_governance_role() = is_approval_role()
 //       = true) → approves a pending retroactive_adjustment.
@@ -106,8 +111,19 @@ const URL = process.env.SUPABASE_INTEGRATION_URL;
 const ANON_KEY = process.env.SUPABASE_INTEGRATION_ANON_KEY;
 const SERVICE_KEY = process.env.SUPABASE_INTEGRATION_SERVICE_ROLE_KEY;
 const ADMIN_JWT = process.env.SUPABASE_INTEGRATION_ADMIN_JWT;
-const COSTING_JWT = process.env.SUPABASE_INTEGRATION_COSTING_JWT;
+// A Costing_Role + Finance reader caller. The shared runner mints role JWTs by role name
+// (finance/operations/admin) rather than a dedicated COSTING_JWT, so fall back to the finance
+// JWT — finance is both a Costing_Role (is_costing_role()) and a Finance reader
+// (is_finance_reader()), the latter required to compute_cost_variance.
+const COSTING_JWT =
+  process.env.SUPABASE_INTEGRATION_COSTING_JWT ?? process.env.SUPABASE_INTEGRATION_FINANCE_JWT;
 const GOVERNANCE_JWT = process.env.SUPABASE_INTEGRATION_GOVERNANCE_JWT;
+// A genuine NON-Approval_Role caller for the approve_retroactive_adjustment rejection (Req
+// 8.6/10.5). It cannot be the Costing_Role caller: every Costing_Role (finance/operations/
+// admin) is ALSO a governance/Approval_Role (is_approval_role() = is_governance_role()), so a
+// costing caller would be PERMITTED to approve. The plain principal (no app roles) is the
+// canonical non-approver the shared runner provisions.
+const NON_APPROVER_JWT = process.env.SUPABASE_INTEGRATION_PRINCIPAL_JWT;
 
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
@@ -119,7 +135,8 @@ const DB_READY =
   nonEmpty(SERVICE_KEY) &&
   nonEmpty(ADMIN_JWT) &&
   nonEmpty(COSTING_JWT) &&
-  nonEmpty(GOVERNANCE_JWT);
+  nonEmpty(GOVERNANCE_JWT) &&
+  nonEmpty(NON_APPROVER_JWT);
 
 /** A JWT-scoped anon client whose calls run as the bearer's authenticated role. */
 function makeJwtClient(jwt: string): SupabaseClient {
@@ -177,7 +194,7 @@ let siteSeq = 0;
 function nextSiteCode(): string {
   siteSeq += 1;
   const mid = `V${RUN_STAMP}${String(siteSeq).padStart(4, '0')}`; // <= 20 chars, alnum
-  return `C14-${mid}-01`;
+  return `CAV-${mid}-01`; // prefix MUST be exactly 3 uppercase A-Z letters (locations_site_code_format)
 }
 
 let taxSeq = 0;
@@ -233,6 +250,9 @@ describe.skipIf(!DB_READY)(
       : (null as unknown as SupabaseClient);
     const governance = DB_READY
       ? makeJwtClient(GOVERNANCE_JWT as string)
+      : (null as unknown as SupabaseClient);
+    const nonApprover = DB_READY
+      ? makeJwtClient(NON_APPROVER_JWT as string)
       : (null as unknown as SupabaseClient);
     const svc = DB_READY ? makeServiceClient() : (null as unknown as SupabaseClient);
 
@@ -934,9 +954,11 @@ describe.skipIf(!DB_READY)(
         // The A16 gate holds the adjustment pending by default (Req 8.6).
         expect(adjRow.status).toBe('pending');
 
-        // A NON-APPROVER (the Costing_Role caller — finance/operations, not a governance/
-        // Approval_Role) is rejected with 42501; the adjustment stays pending (Req 8.6, 10.5).
-        const denied = await costing.rpc('approve_retroactive_adjustment', {
+        // A NON-APPROVER (the plain principal — no app roles, so is_approval_role() is false)
+        // is rejected with 42501; the adjustment stays pending (Req 8.6, 10.5). Note the
+        // Costing_Role caller can NOT stand in here: every Costing_Role (finance/operations/
+        // admin) is ALSO a governance/Approval_Role, so it would be PERMITTED to approve.
+        const denied = await nonApprover.rpc('approve_retroactive_adjustment', {
           p_adjustment_id: adjRow.id as string,
         });
         expect(isPermissionDenied(toErr(denied.error))).toBe(true);

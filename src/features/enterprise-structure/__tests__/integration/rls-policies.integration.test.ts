@@ -57,8 +57,12 @@
 //
 // When ENTERPRISE_DB_TESTS is unset (the default) the suite is skipped.
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+// Raise the per-test/hook budgets file-wide so seeding + RLS read assertions on a
+// busy local Supabase stack never trip vitest's 5s default timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 // ===========================================================================
 // Harness gating + env resolution (with SUPABASE_INTEGRATION_* fallback)
@@ -76,8 +80,12 @@ const SERVICE_KEY =
 const GOVERNANCE_JWT =
   process.env.ENTERPRISE_DB_GOVERNANCE_JWT ??
   process.env.SUPABASE_INTEGRATION_GOVERNANCE_JWT;
-const BRANCH_MANAGER_JWT = process.env.ENTERPRISE_DB_BRANCH_MANAGER_JWT;
-const BRANCH_OPERATOR_JWT = process.env.ENTERPRISE_DB_BRANCH_OPERATOR_JWT;
+const BRANCH_MANAGER_JWT =
+  process.env.ENTERPRISE_DB_BRANCH_MANAGER_JWT ??
+  process.env.SUPABASE_INTEGRATION_BRANCH_MANAGER_JWT;
+const BRANCH_OPERATOR_JWT =
+  process.env.ENTERPRISE_DB_BRANCH_OPERATOR_JWT ??
+  process.env.SUPABASE_INTEGRATION_BRANCH_OPERATOR_JWT;
 
 const DB_READY = Boolean(
   ENTERPRISE_DB_TESTS &&
@@ -165,6 +173,47 @@ function makeClient(jwt?: string): SupabaseClient {
   });
 }
 
+/**
+ * Service-role purge of any location(s) with the given site_code plus every FK
+ * dependent, in FK-safe order. Used to clear a leftover shared in-scope fixture
+ * before seeding. enterprise_audit_log rows reference entities by id but carry
+ * no FK, so stale audit rows do not block the location delete and are left
+ * as-is (the table is append-only by design).
+ */
+async function purgeLocationsBySiteCode(siteCode: string): Promise<void> {
+  const { data: locs } = await admin
+    .from('locations')
+    .select('id')
+    .eq('site_code', siteCode);
+  const locationIds = (locs ?? []).map((r) => (r as { id: string }).id);
+  if (locationIds.length === 0) return;
+
+  const { data: assigns } = await admin
+    .from('brand_location_assignments')
+    .select('id')
+    .in('location_id', locationIds);
+  const assignmentIds = (assigns ?? []).map((r) => (r as { id: string }).id);
+  if (assignmentIds.length > 0) {
+    await admin.from('profit_centers').delete().in('brand_location_assignment_id', assignmentIds);
+  }
+
+  const { data: nodes } = await admin
+    .from('kitchen_nodes')
+    .select('id')
+    .in('location_id', locationIds);
+  const nodeIds = (nodes ?? []).map((r) => (r as { id: string }).id);
+
+  await admin.from('cost_centers').delete().eq('entity_type', 'location').in('entity_id', locationIds);
+  if (nodeIds.length > 0) {
+    await admin.from('cost_centers').delete().eq('entity_type', 'kitchen_node').in('entity_id', nodeIds);
+  }
+  await admin.from('brand_location_assignments').delete().in('location_id', locationIds);
+  await admin.from('kitchen_nodes').delete().in('location_id', locationIds);
+  // Orphan any child locations so the self-referential FK does not block delete.
+  await admin.from('locations').update({ parent_location_id: null }).in('parent_location_id', locationIds);
+  await admin.from('locations').delete().in('id', locationIds);
+}
+
 // Seeded fixture IDs (populated in beforeAll, cleaned up in afterAll).
 const fixtures = {
   companyId: '',
@@ -207,6 +256,15 @@ beforeAll(async () => {
   }
   fixtures.inScopeSiteCode = inScope;
   fixtures.outScopeSiteCode = uniqueSiteCode();
+
+  // Defensive purge: the in-scope site_code is fixed by the branch_manager JWT,
+  // so it is SHARED with the other branch-scoped suites (accessControl /
+  // filteringKpiAudit), which find-or-create a location with this exact code.
+  // If a sibling suite ran first in the same vitest process and left its row
+  // behind, our plain INSERT below would trip locations_site_code_key. Remove
+  // any pre-existing location with this site_code (and its FK dependents) first
+  // so this suite always seeds a clean, self-owned fixture.
+  await purgeLocationsBySiteCode(fixtures.inScopeSiteCode);
 
   // --- company + brand (governance-only tables) ---
   const taxId = uniqueTaxId();

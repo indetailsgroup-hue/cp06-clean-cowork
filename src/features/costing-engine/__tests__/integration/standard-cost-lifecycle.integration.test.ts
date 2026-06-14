@@ -97,7 +97,11 @@ const URL = process.env.SUPABASE_INTEGRATION_URL;
 const ANON_KEY = process.env.SUPABASE_INTEGRATION_ANON_KEY;
 const SERVICE_KEY = process.env.SUPABASE_INTEGRATION_SERVICE_ROLE_KEY;
 const ADMIN_JWT = process.env.SUPABASE_INTEGRATION_ADMIN_JWT;
-const COSTING_JWT = process.env.SUPABASE_INTEGRATION_COSTING_JWT;
+// A Costing_Role caller. The shared runner mints role JWTs by role name (finance/operations/
+// admin) rather than a dedicated COSTING_JWT, so fall back to the finance JWT — finance is a
+// Costing_Role (is_costing_role() ⊇ {finance, operations, admin}).
+const COSTING_JWT =
+  process.env.SUPABASE_INTEGRATION_COSTING_JWT ?? process.env.SUPABASE_INTEGRATION_FINANCE_JWT;
 
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
@@ -160,7 +164,7 @@ let siteSeq = 0;
 function nextSiteCode(): string {
   siteSeq += 1;
   const mid = `S${RUN_STAMP}${String(siteSeq).padStart(4, '0')}`; // <= 20 chars, alnum, S-prefixed
-  return `C14-${mid}-01`;
+  return `CSL-${mid}-01`; // prefix MUST be exactly 3 uppercase A-Z letters (locations_site_code_format)
 }
 
 let taxSeq = 0;

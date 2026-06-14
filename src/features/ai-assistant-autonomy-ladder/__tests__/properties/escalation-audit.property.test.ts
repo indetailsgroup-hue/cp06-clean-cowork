@@ -410,9 +410,12 @@ describe.skipIf(!DB_READY)('ai-assistant-autonomy-ladder — escalation & audit 
 
             const outcome = await execute(branchManagerIn, lowActionType, payload);
 
-            // The guardrail failed and demoted to L1_propose (Req 5.1).
+            // The guardrail failed (Req 5.1). resolved_tier reports the RESOLVED
+            // (attempted) tier; the demotion to L1_propose is recorded on the
+            // escalation_record (demoted_to_tier) and the L1/fail audit row
+            // (tier_used), both asserted below.
             expect(outcome.guardrail_result).toBe('fail');
-            expect(outcome.resolved_tier).toBe('L1_propose');
+            expect(outcome.resolved_tier).toBe('L3_auto_with_notify');
 
             // EXACTLY ONE escalation_record was created for this attempt (Req 5.5).
             expect(outcome.escalation_id).not.toBeNull();

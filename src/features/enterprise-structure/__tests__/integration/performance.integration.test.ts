@@ -46,8 +46,13 @@
 //
 // When ENTERPRISE_DB_TESTS is unset (the default) the suite is skipped.
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+// Raise the per-test budget file-wide so RLS read assertions on a busy local
+// Supabase stack never trip vitest's 5s default timeout. (The heavy seed hooks
+// keep their own explicit per-hook timeouts.)
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 600_000 });
 
 // ===========================================================================
 // Harness gating

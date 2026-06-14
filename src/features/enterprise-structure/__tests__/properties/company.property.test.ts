@@ -46,9 +46,14 @@
 // whole suite is skipped — it will not fail the build.
 // -----------------------------------------------------------------------------
 
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+// DB-backed fast-check suites run 100 iterations with several network round-trips
+// each; raise the per-test/hook budgets file-wide so a busy local Supabase stack
+// never trips vitest's 5s default timeout.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 // fast-check run budget — task requires a minimum of 100 runs. DB round-trips
 // are expensive, so each run is kept to a small, bounded number of RPC calls.

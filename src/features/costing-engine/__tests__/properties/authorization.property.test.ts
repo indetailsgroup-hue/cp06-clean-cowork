@@ -243,11 +243,11 @@ function randomUuid(): string {
 const RUN_STAMP = String(Date.now() % 100000).padStart(5, '0');
 
 let siteSeq = 0;
-/** A fresh, valid, out-of-scope site_code (prefix "C14O"); claimed by no in-scope JWT. */
+/** A fresh, valid, out-of-scope site_code (prefix "CAU"); claimed by no in-scope JWT. */
 function nextSiteCode(): string {
   siteSeq += 1;
   const mid = `C${RUN_STAMP}${String(siteSeq).padStart(4, '0')}`; // <= 20 chars, alnum
-  return `C4O-${mid}-01`;
+  return `CAU-${mid}-01`; // prefix MUST be exactly 3 uppercase A-Z letters (locations_site_code_format)
 }
 
 let taxSeq = 0;

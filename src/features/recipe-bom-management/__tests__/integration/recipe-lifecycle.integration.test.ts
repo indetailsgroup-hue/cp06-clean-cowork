@@ -196,7 +196,9 @@ describe.skipIf(!DB_READY)('recipe-bom-management — recipe-version lifecycle (
   // create_recipe against public.get_active_site_codes()).
   let companyId = '';
   let createdCompany = false;
-  const siteIn = `A3L-${RUN_STAMP}-01`; // valid A1 location format ^[A-Z]{3}-[A-Za-z0-9]{1,20}-\d{2}$
+  // A1 location format ^[A-Z]{3}-[A-Za-z0-9]{1,20}-\d{2}$: leading segment MUST be
+  // EXACTLY three uppercase A–Z letters (no digits); stamp lives in the middle segment.
+  const siteIn = `AXL-${RUN_STAMP}-01`;
   const createdLocationIds: string[] = [];
 
   // An A2 ingredient (with its base_unit) for identity-UOM BOM lines.

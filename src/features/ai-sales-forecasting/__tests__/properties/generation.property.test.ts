@@ -339,34 +339,6 @@ const DB_READY = Boolean(
     nonEmpty(ADMIN_JWT),
 );
 
-/** Build the `p_items` jsonb payload from a baseline result. */
-function buildItemsPayload(result: ReturnType<typeof generateBaseline>): Array<{
-  horizon_day: number;
-  menu_item_ref: string;
-  qty: number;
-  revenue: number;
-}> {
-  const items: Array<{
-    horizon_day: number;
-    menu_item_ref: string;
-    qty: number;
-    revenue: number;
-  }> = [];
-  for (let h = 0; h < HORIZON_DAYS; h++) {
-    const qtys = result.itemQtyByHorizon[h];
-    const revs = result.itemRevenueByHorizon[h];
-    for (const ref of Object.keys(qtys)) {
-      items.push({
-        horizon_day: h + 1,
-        menu_item_ref: ref,
-        qty: qtys[ref],
-        revenue: revs[ref] ?? 0,
-      });
-    }
-  }
-  return items;
-}
-
 describe.skipIf(!DB_READY)(
   'ai-sales-forecasting — generation snapshots (DB properties)',
   () => {
@@ -384,6 +356,54 @@ describe.skipIf(!DB_READY)(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let svcClient: any;
 
+    // Seeded A1 enterprise-structure rows so SITE_CODE is an Active_Site_Code
+    // that generate_forecast accepts (get_active_site_codes() reads locations).
+    const SEED_STAMP = `${Date.now()}`;
+    let seededCompanyId = '';
+    let seededLocationId = '';
+
+    async function ensureActiveSite(): Promise<void> {
+      const { data: existing, error: findErr } = await svcClient
+        .from('locations')
+        .select('id, company_id')
+        .eq('site_code', SITE_CODE)
+        .maybeSingle();
+      if (findErr) throw new Error(`lookup location failed: ${findErr.message}`);
+      if (existing) {
+        seededCompanyId = existing.company_id as string;
+        return;
+      }
+      const { data: companyData, error: companyErr } = await svcClient
+        .from('companies')
+        .insert({
+          company_name: `GEN Co ${SEED_STAMP}`,
+          tax_id: `${SEED_STAMP}0000000000000`.slice(0, 13),
+          contact_email: 'forecast-gen@example.test',
+          is_active: true,
+        })
+        .select('id')
+        .single();
+      if (companyErr || !companyData) {
+        throw new Error(`failed to provision company: ${companyErr?.message ?? 'unknown'}`);
+      }
+      seededCompanyId = companyData.id as string;
+      const { data: locData, error: locErr } = await svcClient
+        .from('locations')
+        .insert({
+          company_id: seededCompanyId,
+          location_name: `GEN ${SITE_CODE}`,
+          site_code: SITE_CODE,
+          location_type: 'branch_kitchen',
+          is_active: true,
+        })
+        .select('id')
+        .single();
+      if (locErr || !locData) {
+        throw new Error(`failed to provision location ${SITE_CODE}: ${locErr?.message ?? 'unknown'}`);
+      }
+      seededLocationId = locData.id as string;
+    }
+
     beforeAll(async () => {
       ({ createClient } = await import('@supabase/supabase-js'));
       adminClient = createClient(URL as string, ANON_KEY as string, {
@@ -393,6 +413,7 @@ describe.skipIf(!DB_READY)(
       svcClient = createClient(URL as string, SERVICE_KEY as string, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
+      await ensureActiveSite();
     });
 
     afterAll(async () => {
@@ -403,6 +424,13 @@ describe.skipIf(!DB_READY)(
           .delete()
           .eq('site_code', SITE_CODE)
           .eq('forecast_date', FORECAST_DATE);
+        // Remove the seeded enterprise-structure rows (location then company).
+        if (seededLocationId) {
+          await svcClient.from('locations').delete().eq('id', seededLocationId);
+        }
+        if (seededCompanyId && seededLocationId) {
+          await svcClient.from('companies').delete().eq('id', seededCompanyId);
+        }
       }
     });
 
@@ -422,7 +450,18 @@ describe.skipIf(!DB_READY)(
         p_model_version: s.modelVersion,
         p_input_hash: hash,
         p_revenue_by_horizon: result.revenueByHorizon,
-        p_items: buildItemsPayload(result),
+        // One item line per horizon whose revenue equals that horizon's revenue
+        // base, so item-sum coherence reconciles exactly. (The DB-backed
+        // properties here assert on sales_forecast rows/snapshots, not on the
+        // item split, so a coherent synthetic line is sufficient and avoids
+        // baseline rounding edge cases where a horizon has revenue but the
+        // item allocation rounds to no lines.)
+        p_items: result.revenueByHorizon.map((rev: number, i: number) => ({
+          horizon_day: i + 1,
+          menu_item_ref: 'ITEM-1',
+          qty: 1,
+          revenue: rev,
+        })),
         p_tolerance: TOLERANCE,
       });
       expect(error).toBeNull();

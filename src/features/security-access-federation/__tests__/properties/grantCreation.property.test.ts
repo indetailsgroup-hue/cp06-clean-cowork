@@ -382,20 +382,25 @@ describeDb('security-access-federation — Grant creation (DB properties)', () =
             }),
           ),
           async (scenario) => {
-            const site =
-              scenario.kind === 'branch'
-                ? siteOfType(scenario.type as LocationType, scenario.idx)
-                : null;
-            const { id, error } = await createAccessGrant(
-              admin,
-              principalId,
-              scenario.role as RoleKey,
-              site,
-            );
-            expect(error).toBeNull();
-            expect(id).toMatch(UUID_RE);
-            createdGrantIds.push(id as string);
-            await cleanupGrants();
+            try {
+              const site =
+                scenario.kind === 'branch'
+                  ? siteOfType(scenario.type as LocationType, scenario.idx)
+                  : null;
+              const { id, error } = await createAccessGrant(
+                admin,
+                principalId,
+                scenario.role as RoleKey,
+                site,
+              );
+              expect(error).toBeNull();
+              expect(id).toMatch(UUID_RE);
+              createdGrantIds.push(id as string);
+            } finally {
+              // Always reset the principals' active-tuple set, even if an
+              // assertion above threw, so the next iteration starts clean.
+              await cleanupGrants();
+            }
           },
         ),
         { numRuns: DB_RUNS },
@@ -427,48 +432,50 @@ describeDb('security-access-federation — Grant creation (DB properties)', () =
             }),
           ),
           async (scenario) => {
-            const site =
-              scenario.kind === 'branch'
-                ? siteOfType(scenario.type as LocationType, scenario.idx)
-                : null;
-            const role = scenario.role as RoleKey;
+            try {
+              const site =
+                scenario.kind === 'branch'
+                  ? siteOfType(scenario.type as LocationType, scenario.idx)
+                  : null;
+              const role = scenario.role as RoleKey;
 
-            // Capture an invocation lower-bound with a small skew tolerance for
-            // the DB clock.
-            const invokedAt = new Date(Date.now() - 1000);
+              // Capture an invocation lower-bound with a small skew tolerance for
+              // the DB clock.
+              const invokedAt = new Date(Date.now() - 1000);
 
-            const { id, error } = await createAccessGrant(admin, principalId, role, site);
-            expect(error).toBeNull();
-            expect(id).toMatch(UUID_RE);
-            createdGrantIds.push(id as string);
+              const { id, error } = await createAccessGrant(admin, principalId, role, site);
+              expect(error).toBeNull();
+              expect(id).toMatch(UUID_RE);
+              createdGrantIds.push(id as string);
 
-            const { data: row } = await svc
-              .from('access_grants')
-              .select('id, principal_id, role_key, site_code, status, granted_by, granted_at')
-              .eq('id', id as string)
-              .single();
+              const { data: row } = await svc
+                .from('access_grants')
+                .select('id, principal_id, role_key, site_code, status, granted_by, granted_at')
+                .eq('id', id as string)
+                .single();
 
-            expect(row).not.toBeNull();
-            // Non-null UUID id.
-            expect(row?.id).toMatch(UUID_RE);
-            // status = active.
-            expect(row?.status).toBe('active');
-            // exactly one role_key, bound to the request.
-            expect(row?.role_key).toBe(role);
-            // principal binding.
-            expect(row?.principal_id).toBe(principalId);
-            // at most one site_code: branch binds the requested site, non-branch null.
-            expect(row?.site_code ?? null).toBe(site);
-            // granted_by = resolved actor (non-empty).
-            expect(typeof row?.granted_by).toBe('string');
-            expect((row?.granted_by ?? '').length).toBeGreaterThan(0);
-            // granted_at at or after invocation.
-            expect(row?.granted_at).toBeTruthy();
-            expect(new Date(row?.granted_at as string).getTime()).toBeGreaterThanOrEqual(
-              invokedAt.getTime(),
-            );
-
-            await cleanupGrants();
+              expect(row).not.toBeNull();
+              // Non-null UUID id.
+              expect(row?.id).toMatch(UUID_RE);
+              // status = active.
+              expect(row?.status).toBe('active');
+              // exactly one role_key, bound to the request.
+              expect(row?.role_key).toBe(role);
+              // principal binding.
+              expect(row?.principal_id).toBe(principalId);
+              // at most one site_code: branch binds the requested site, non-branch null.
+              expect(row?.site_code ?? null).toBe(site);
+              // granted_by = resolved actor (non-empty).
+              expect(typeof row?.granted_by).toBe('string');
+              expect((row?.granted_by ?? '').length).toBeGreaterThan(0);
+              // granted_at at or after invocation.
+              expect(row?.granted_at).toBeTruthy();
+              expect(new Date(row?.granted_at as string).getTime()).toBeGreaterThanOrEqual(
+                invokedAt.getTime(),
+              );
+            } finally {
+              await cleanupGrants();
+            }
           },
         ),
         { numRuns: DB_RUNS },
@@ -492,45 +499,51 @@ describeDb('security-access-federation — Grant creation (DB properties)', () =
           // which component to vary for the "accept" half: principal | role | site
           fc.constantFrom<'principal' | 'role' | 'site'>('principal', 'role', 'site'),
           async (branchRole, idxA, idxB, vary) => {
-            const branchType = BRANCH_ALLOWED_LOCATION_TYPES[idxA % BRANCH_ALLOWED_LOCATION_TYPES.length];
-            const siteA = siteOfType(branchType, idxA);
+            try {
+              const branchType = BRANCH_ALLOWED_LOCATION_TYPES[idxA % BRANCH_ALLOWED_LOCATION_TYPES.length];
+              const siteA = siteOfType(branchType, idxA);
 
-            // Base active grant.
-            const base = await createAccessGrant(admin, principalId, branchRole, siteA);
-            expect(base.error).toBeNull();
-            expect(base.id).toMatch(UUID_RE);
-            createdGrantIds.push(base.id as string);
+              // Base active grant.
+              const base = await createAccessGrant(admin, principalId, branchRole, siteA);
+              expect(base.error).toBeNull();
+              expect(base.id).toMatch(UUID_RE);
+              createdGrantIds.push(base.id as string);
 
-            // Duplicate of the exact same tuple -> rejected (active-tuple uniqueness).
-            const dup = await createAccessGrant(admin, principalId, branchRole, siteA);
-            expect(dup.id).toBeNull();
-            expect(dup.error).not.toBeNull();
-            expect(dup.error?.code ?? dup.error?.message ?? '').toMatch(
-              /already exists|unique|23505/i,
-            );
-            if (dup.id) createdGrantIds.push(dup.id);
+              // Duplicate of the exact same tuple -> rejected (active-tuple uniqueness).
+              const dup = await createAccessGrant(admin, principalId, branchRole, siteA);
+              expect(dup.id).toBeNull();
+              expect(dup.error).not.toBeNull();
+              expect(dup.error?.code ?? dup.error?.message ?? '').toMatch(
+                /already exists|unique|23505/i,
+              );
+              if (dup.id) createdGrantIds.push(dup.id);
 
-            // A grant differing in exactly one tuple component -> accepted.
-            let varied;
-            if (vary === 'principal') {
-              varied = await createAccessGrant(admin, principalId2, branchRole, siteA);
-            } else if (vary === 'role') {
-              const otherRole = BRANCH_ROLE_KEYS.find((r) => r !== branchRole) as RoleKey;
-              varied = await createAccessGrant(admin, principalId, otherRole, siteA);
-            } else {
-              // different active site (guaranteed distinct from siteA).
-              let siteB = siteOfType(branchType, idxB);
-              if (siteB === siteA) {
-                siteB = siteOfType(branchType, idxB + 1);
+              // A grant differing in exactly one tuple component -> accepted.
+              let varied;
+              if (vary === 'principal') {
+                varied = await createAccessGrant(admin, principalId2, branchRole, siteA);
+              } else if (vary === 'role') {
+                const otherRole = BRANCH_ROLE_KEYS.find((r) => r !== branchRole) as RoleKey;
+                varied = await createAccessGrant(admin, principalId, otherRole, siteA);
+              } else {
+                // different active site (guaranteed distinct from siteA).
+                let siteB = siteOfType(branchType, idxB);
+                if (siteB === siteA) {
+                  siteB = siteOfType(branchType, idxB + 1);
+                }
+                fc.pre(siteB !== siteA);
+                varied = await createAccessGrant(admin, principalId, branchRole, siteB);
               }
-              fc.pre(siteB !== siteA);
-              varied = await createAccessGrant(admin, principalId, branchRole, siteB);
+              expect(varied.error).toBeNull();
+              expect(varied.id).toMatch(UUID_RE);
+              createdGrantIds.push(varied.id as string);
+            } finally {
+              // The active-tuple index only tolerates one active grant per
+              // (principal, role, site); revoke/delete everything this iteration
+              // created — even on an early fc.pre() skip or assertion throw — so
+              // the next iteration's base grant does not collide (23505).
+              await cleanupGrants();
             }
-            expect(varied.error).toBeNull();
-            expect(varied.id).toMatch(UUID_RE);
-            createdGrantIds.push(varied.id as string);
-
-            await cleanupGrants();
           },
         ),
         { numRuns: DB_RUNS },
@@ -574,22 +587,24 @@ describeDb('security-access-federation — Grant creation (DB properties)', () =
           fc.constantFrom(...BRANCH_ALLOWED_LOCATION_TYPES),
           fc.nat(),
           async (branchRole, goodType, idx) => {
-            const site = siteOfType(goodType as LocationType, idx);
-            expect(site).toMatch(SITE_CODE_RE);
-            const { id, error } = await createAccessGrant(admin, principalId, branchRole, site);
-            expect(error).toBeNull();
-            expect(id).toMatch(UUID_RE);
-            createdGrantIds.push(id as string);
+            try {
+              const site = siteOfType(goodType as LocationType, idx);
+              expect(site).toMatch(SITE_CODE_RE);
+              const { id, error } = await createAccessGrant(admin, principalId, branchRole, site);
+              expect(error).toBeNull();
+              expect(id).toMatch(UUID_RE);
+              createdGrantIds.push(id as string);
 
-            const { data: row } = await svc
-              .from('access_grants')
-              .select('status, site_code')
-              .eq('id', id as string)
-              .single();
-            expect(row?.status).toBe('active');
-            expect(row?.site_code).toBe(site);
-
-            await cleanupGrants();
+              const { data: row } = await svc
+                .from('access_grants')
+                .select('status, site_code')
+                .eq('id', id as string)
+                .single();
+              expect(row?.status).toBe('active');
+              expect(row?.site_code).toBe(site);
+            } finally {
+              await cleanupGrants();
+            }
           },
         ),
         { numRuns: DB_RUNS },

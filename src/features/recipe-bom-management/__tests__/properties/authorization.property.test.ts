@@ -126,6 +126,7 @@
 // the site_code is missing, the whole suite is skipped — it will not fail the build.
 // -----------------------------------------------------------------------------
 
+import crypto from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -144,10 +145,65 @@ const DB_TESTS_ENABLED = process.env.ENTERPRISE_DB_TESTS === '1';
 const URL = process.env.SUPABASE_INTEGRATION_URL;
 const ANON_KEY = process.env.SUPABASE_INTEGRATION_ANON_KEY;
 const SERVICE_KEY = process.env.SUPABASE_INTEGRATION_SERVICE_ROLE_KEY;
+
+// ---------------------------------------------------------------------------
+// Author (chef / R&D) JWT — minted in-test, with env override.
+//
+// The Authoring_Role-only persona (is_recipe_author() = TRUE but is_recipe_publisher()
+// = FALSE and is_governance_role() = FALSE) is genuinely distinct from every JWT the
+// shared DB-test runner mints: admin/operations are governance authors+publishers,
+// finance/executive_owner are governance publishers, the branch roles are neither, and
+// the plain principal has no role. No runner JWT satisfies "author yet NOT publisher",
+// so Property 9's author-only negative publish/archive assertions need a real chef|rnd
+// caller.
+//
+// We mint an HS256 caller with app_metadata.roles=['chef'] signed with the same local
+// JWT secret the runner uses (Supabase local default; overridable via env), so
+// public.is_recipe_author() resolves true while public.is_recipe_publisher() resolves
+// false — exactly the predicate the suite documents. If the runner ever DOES export
+// SUPABASE_INTEGRATION_AUTHOR_JWT we defer to it.
+const JWT_SECRET =
+  process.env.SUPABASE_INTEGRATION_JWT_SECRET ||
+  process.env.JWT_SECRET ||
+  'super-secret-jwt-token-with-at-least-32-characters-long';
+
+function b64urlJson(value: unknown): string {
+  return Buffer.from(JSON.stringify(value))
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+/** Mint an HS256 authored-by chef|rnd JWT: author-only (NOT publisher, NOT governance). */
+function mintAuthorJwt(): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64urlJson({ alg: 'HS256', typ: 'JWT' });
+  const payload = b64urlJson({
+    iss: 'supabase-demo',
+    sub: 'a3-author-ci',
+    email: 'a3-author-ci@a15.test',
+    role: 'authenticated',
+    aud: 'authenticated',
+    iat: now,
+    exp: now + 60 * 60 * 6,
+    app_metadata: { roles: ['chef'], site_codes: [] },
+  });
+  const signingInput = `${header}.${payload}`;
+  const sig = crypto
+    .createHmac('sha256', JWT_SECRET)
+    .update(signingInput)
+    .digest('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  return `${signingInput}.${sig}`;
+}
+
 const ADMIN_JWT = process.env.SUPABASE_INTEGRATION_ADMIN_JWT;
 const OPERATIONS_JWT = process.env.SUPABASE_INTEGRATION_OPERATIONS_JWT;
 const GOVERNANCE_JWT = process.env.SUPABASE_INTEGRATION_GOVERNANCE_JWT;
-const AUTHOR_JWT = process.env.SUPABASE_INTEGRATION_AUTHOR_JWT;
+const AUTHOR_JWT = process.env.SUPABASE_INTEGRATION_AUTHOR_JWT ?? mintAuthorJwt();
 const BRANCH_MANAGER_JWT = process.env.SUPABASE_INTEGRATION_BRANCH_MANAGER_JWT;
 const BRANCH_MANAGER_OUT_JWT = process.env.SUPABASE_INTEGRATION_BRANCH_MANAGER_OUT_JWT;
 const BRANCH_OPERATOR_JWT = process.env.SUPABASE_INTEGRATION_BRANCH_OPERATOR_JWT;
@@ -238,11 +294,13 @@ function randomUuid(): string {
 const RUN_STAMP = String(Date.now() % 100000).padStart(5, '0');
 
 let siteSeq = 0;
-/** A fresh, valid, out-of-scope site_code (prefix "A3O"); claimed by no in-scope JWT. */
+/** A fresh, valid, out-of-scope site_code (prefix "AXO"); claimed by no in-scope JWT. */
 function nextSiteCode(): string {
   siteSeq += 1;
   const mid = `A${RUN_STAMP}${String(siteSeq).padStart(4, '0')}`; // <= 20 chars, alnum
-  return `A3O-${mid}-01`;
+  // Leading segment MUST be EXACTLY three uppercase A–Z letters (no digits) per
+  // ^[A-Z]{3}-[A-Za-z0-9]{1,20}-\d{2}$.
+  return `AXO-${mid}-01`;
 }
 
 let taxSeq = 0;

@@ -440,6 +440,13 @@ describeDb('security-access-federation — Federation audit trail (DB properties
         { eventType: 'capability_changed', roleKey: 'operations' },
       ),
     );
+
+    // The known-set audit rows are now captured (federation_audit_log is
+    // append-only, so they persist). Drop the still-ACTIVE provisioning grants
+    // so the principals' active-tuple sets are empty before the per-iteration
+    // properties run — otherwise the lingering (principalA, branch_manager,
+    // siteX) grant collides (23505) with Property 32's branch iterations.
+    await cleanupGrants();
   });
 
   afterAll(async () => {

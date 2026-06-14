@@ -370,7 +370,7 @@ describe.skipIf(!DB_READY)('ai-assistant-autonomy-ladder — registry/policy & r
         false,
       );
       expect(errL2).not.toBeNull();
-      expect(errL2?.code).toBe('check_violation');
+      expect(errL2?.code).toBe('23514');
 
       // The same holds for an L3 ceiling on a non-low action.
       const errL3 = await registerActionType(
@@ -380,7 +380,7 @@ describe.skipIf(!DB_READY)('ai-assistant-autonomy-ladder — registry/policy & r
         false,
       );
       expect(errL3).not.toBeNull();
-      expect(errL3?.code).toBe('check_violation');
+      expect(errL3?.code).toBe('23514');
     });
   });
 
@@ -402,7 +402,7 @@ describe.skipIf(!DB_READY)('ai-assistant-autonomy-ladder — registry/policy & r
         'L2_auto_within_guardrail',
       );
       expect(overErr).not.toBeNull();
-      expect(overErr?.code).toBe('check_violation');
+      expect(overErr?.code).toBe('23514');
 
       // A site policy at exactly the L1 ceiling succeeds.
       const okErr = await setPolicy(admin, lowL1ActionType, 'site', siteIn, 'L1_propose');
@@ -434,7 +434,7 @@ describe.skipIf(!DB_READY)('ai-assistant-autonomy-ladder — registry/policy & r
         'L3_auto_with_notify',
       );
       expect(unknownErr).not.toBeNull();
-      expect(unknownErr?.code).toBe('check_violation');
+      expect(unknownErr?.code).toBe('23514');
 
       // A valid, active in-scope site succeeds.
       const okErr = await setPolicy(
@@ -482,7 +482,7 @@ describe.skipIf(!DB_READY)('ai-assistant-autonomy-ladder — registry/policy & r
         'L3_auto_with_notify',
       );
       expect(overErr).not.toBeNull();
-      expect(overErr?.code).toBe('check_violation');
+      expect(overErr?.code).toBe('23514');
 
       // A site policy at the L1 ceiling is allowed.
       const okErr = await setPolicy(admin, lowL3R02SiteActionType, 'site', siteIn, 'L1_propose');

@@ -75,3 +75,80 @@ export function wouldProduceNegative(
 ): boolean {
   return computeRawAdjusted(base, type, value) < 0;
 }
+
+// -----------------------------------------------------------------------------
+// Day -> Item trickle-down (Req 7.2, 7.5, 7.6; P-trickle-down)
+//
+// A day-level revenue override must propagate proportionally to every item's
+// qty_forecast so downstream Predictive Ordering sees ingredient demand that
+// reflects the manager's day-level adjustment. The proportional scaler is the
+// Day_Override_Ratio = revenue_adjusted / revenue_base for the Horizon_Day.
+//
+// Composition order (Req 7.6): apply the Day_Override_Ratio to the qty base
+// FIRST, then apply any active item-level override ON TOP of the day-scaled
+// value. The final Adjusted_Forecast is clamped to be non-negative (Req 4.5).
+//
+// This mirrors EXACTLY the SQL in get_item_forecast
+// (20260610000002_forecast_item_trickle_down.sql).
+// -----------------------------------------------------------------------------
+
+/**
+ * The proportional day-level scaler applied to every item's qty Base_Forecast.
+ *
+ *   Day_Override_Ratio = revenue_adjusted / revenue_base
+ *
+ * When the revenue Base_Forecast is zero (or negative, defensively) the ratio is
+ * defined as 1 — there is no proportional basis to scale by, so a day-level
+ * override performs no item-level scaling (Req 7.5). The ratio is otherwise the
+ * exact proportional change the day-level override produced on revenue.
+ *
+ * @param dayBase     the revenue Base_Forecast for the Horizon_Day
+ * @param dayAdjusted the revenue Adjusted_Forecast for the Horizon_Day
+ *                    (base with the active day-level override applied, >= 0)
+ * @returns the Day_Override_Ratio (1 when dayBase <= 0)
+ */
+export function dayOverrideRatio(dayBase: number, dayAdjusted: number): number {
+  if (dayBase <= 0) {
+    return 1;
+  }
+  return dayAdjusted / dayBase;
+}
+
+/**
+ * An active item-level override expressed in the canonical convention.
+ */
+export interface ItemOverride {
+  type: OverrideType;
+  value: number;
+}
+
+/**
+ * Compute an item's qty Adjusted_Forecast by trickling the day-level override
+ * down to the item, then layering the item-level override on top (Req 7.2, 7.6).
+ *
+ * Composition order:
+ *   1. dayScaled = qtyBase * dayRatio        -- day-level revenue override trickles down
+ *   2. adjusted  = applyOverride(dayScaled)  -- item-level override applied on top (if any)
+ *
+ * The result is clamped to be non-negative (Req 4.5; P2). When no item-level
+ * override is supplied, the result is the day-scaled base (still clamped).
+ *
+ * @param qtyBase      the immutable item qty Base_Forecast
+ * @param dayRatio     the Day_Override_Ratio from {@link dayOverrideRatio}
+ * @param itemOverride the active item-level override, or undefined/null when none
+ * @returns the non-negative item qty Adjusted_Forecast
+ */
+export function applyItemTrickleDown(
+  qtyBase: number,
+  dayRatio: number,
+  itemOverride?: ItemOverride | null,
+): number {
+  const dayScaled = qtyBase * dayRatio;
+
+  const adjusted = itemOverride
+    ? applyOverride(dayScaled, itemOverride.type, itemOverride.value)
+    : dayScaled;
+
+  // Clamp to non-negative: the Adjusted_Forecast is never negative (Req 4.5).
+  return adjusted < 0 ? 0 : adjusted;
+}

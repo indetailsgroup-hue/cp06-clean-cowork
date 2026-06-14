@@ -213,7 +213,7 @@ describeDb('security-access-federation — Projection graceful degradation (Req 
   it('does not re-raise on a recompute error and records a projection_failed audit entry', async () => {
     // A random UUID that is NOT a real auth.users id. Unique per run so the
     // resulting audit entry is unambiguously attributable to this test.
-    const ghostPrincipal = `00000000-${RUN_STAMP.slice(0, 4)}-4${RUN_STAMP.slice(0, 3)}-8000-${RUN_STAMP}0000c12e`;
+    const ghostPrincipal = `00000000-${RUN_STAMP.slice(0, 4)}-4${RUN_STAMP.slice(0, 3)}-8000-${RUN_STAMP}000c12e`;
     expect(ghostPrincipal).toMatch(UUID_RE);
 
     const sinceTs = new Date(Date.now() - 1000).toISOString();

@@ -357,6 +357,23 @@ async function readAppMetadata(
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Process-unique stamp so provisioned sites/companies never collide between
+// runs against a shared database.
+const RUN_STAMP = String(Date.now() % 100000).padStart(5, '0');
+let siteSeq = 0;
+/** A fresh, valid, provisioned (active) site_code, prefix "FDP". */
+function nextActiveSiteCode(): string {
+  siteSeq += 1;
+  const mid = `A${RUN_STAMP}${String(siteSeq).padStart(4, '0')}`; // <= 20 chars, alnum
+  return `FDP-${mid}-01`;
+}
+/** A unique 13-digit tax_id (companies_tax_id_format ^\d{13}$). */
+let taxSeq = 0;
+function nextTaxId(): string {
+  taxSeq += 1;
+  return `${RUN_STAMP}${String(taxSeq % 100000000).padStart(8, '0')}`; // 13 digits
+}
+
 // ===========================================================================
 // DB-backed properties
 // ===========================================================================
@@ -371,6 +388,32 @@ describeDb('security-access-federation — App-metadata projection (DB propertie
   const branchSites: string[] = [];
   // Grants created during a run that still need cleanup.
   const liveGrantIds: string[] = [];
+  // A1 fixtures this suite provisions so branch-eligible active sites exist on a
+  // freshly-reset DB (which starts with ZERO active sites).
+  let companyId = '';
+  const createdLocationIds: string[] = [];
+
+  async function provisionActiveBranchSite(
+    locationType: 'central_kitchen' | 'branch_kitchen',
+  ): Promise<string> {
+    const siteCode = nextActiveSiteCode();
+    const { data, error } = await svc
+      .from('locations')
+      .insert({
+        company_id: companyId,
+        location_name: `Fed Projection ${siteCode}`,
+        site_code: siteCode,
+        location_type: locationType,
+        is_active: true,
+      })
+      .select('id')
+      .single();
+    if (error || !data) {
+      throw new Error(`failed to provision location ${siteCode}: ${error?.message ?? 'unknown'}`);
+    }
+    createdLocationIds.push(data.id as string);
+    return siteCode;
+  }
 
   beforeAll(async () => {
     if (!INTEGRATION_READY) return;
@@ -385,6 +428,27 @@ describeDb('security-access-federation — App-metadata projection (DB propertie
       throw new Error(`failed to provision test principal: ${error?.message ?? 'unknown'}`);
     }
     principalId = data.user.id;
+
+    // Provision an active company + branch-eligible active sites so the
+    // branch-grant scenarios (incl. Property 12, which REQUIRES a site) have a
+    // site to bind. A fresh `db reset` has zero active sites otherwise.
+    const { data: companyData, error: companyErr } = await svc
+      .from('companies')
+      .insert({
+        company_name: `Fed Projection Co ${RUN_STAMP}`,
+        tax_id: nextTaxId(),
+        contact_email: 'fed-projection@example.test',
+        is_active: true,
+      })
+      .select('id')
+      .single();
+    if (companyErr || !companyData) {
+      throw new Error(`failed to provision company: ${companyErr?.message ?? 'unknown'}`);
+    }
+    companyId = companyData.id as string;
+
+    await provisionActiveBranchSite('central_kitchen');
+    await provisionActiveBranchSite('branch_kitchen');
 
     // Discover active branch-eligible site_codes from A1.
     const { data: sites } = await svc.rpc('get_active_site_codes');
@@ -412,10 +476,17 @@ describeDb('security-access-federation — App-metadata projection (DB propertie
 
   afterAll(async () => {
     if (!INTEGRATION_READY) return;
-    // Remove all federation rows for the principal, then the principal itself.
+    // Remove all federation rows for the principal, then provisioned A1 rows,
+    // then the principal itself.
     await svc.from('access_grants').delete().eq('principal_id', principalId);
     await svc.from('app_metadata_projections').delete().eq('principal_id', principalId);
     await svc.from('federation_audit_log').delete().eq('principal_id', principalId);
+    if (createdLocationIds.length > 0) {
+      await svc.from('locations').delete().in('id', createdLocationIds);
+    }
+    if (companyId) {
+      await svc.from('companies').delete().eq('id', companyId);
+    }
     if (principalId) {
       await svc.auth.admin.deleteUser(principalId);
     }
