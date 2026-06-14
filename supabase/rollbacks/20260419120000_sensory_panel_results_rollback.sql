@@ -1,5 +1,17 @@
 -- 20260419120000_sensory_panel_results_rollback.sql
 -- ============================================================================
+-- MANUAL / OUT-OF-BAND ROLLBACK SCRIPT — NOT A MIGRATION.
+--
+-- Relocated out of supabase/migrations/ on 2026-06-02: keeping it in the
+-- migrations directory (a) created a duplicate migration version with
+-- 20260419120000_sensory_panel_results.sql, breaking `supabase db reset`
+-- project-wide (schema_migrations PK violation), and (b) would have DROPPED
+-- the sensory_panel_results table on every reset, immediately undoing the
+-- forward migration. This file is a manual, signed-off operation only.
+--
+-- To apply manually (only with sign-off, after archiving per retention rules):
+--   psql "$DATABASE_URL" -f supabase/rollbacks/20260419120000_sensory_panel_results_rollback.sql
+-- ----------------------------------------------------------------------------
 -- Reverses 20260419120000_sensory_panel_results.sql.
 -- SAFE ONLY IF no data has been written since the forward migration applied
 -- (panel results are immutable audit-trail data — dropping them after go-live

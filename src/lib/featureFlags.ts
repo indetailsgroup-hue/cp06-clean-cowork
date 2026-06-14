@@ -29,7 +29,7 @@ import type { CurryPaste } from '../types';
  * — narrow typing here is the compile-time guard that prevents passing
  * wrong-shape env vars into `readBooleanEnvFlag`.
  */
-type BooleanEnvFlagKey = 'VITE_CP06_CITRATE_OVERLAY';
+type BooleanEnvFlagKey = 'VITE_CP06_CITRATE_OVERLAY' | 'VITE_ARCHITECTURE_REVIEW_DASHBOARD';
 
 /**
  * Read a Vite env var and coerce to boolean. Treats only the literal string
@@ -56,7 +56,10 @@ function readBooleanEnvFlag(key: BooleanEnvFlagKey): boolean {
  *
  * See `src/data/navigation.test.ts` for the canonical test pattern.
  */
-export const FEATURE_FLAGS: Readonly<{ CP06_CITRATE_OVERLAY: boolean }> = {
+export const FEATURE_FLAGS: Readonly<{
+  CP06_CITRATE_OVERLAY: boolean;
+  ARCHITECTURE_REVIEW_DASHBOARD: boolean;
+}> = {
   /**
    * CP-06 + Trisodium citrate 0.3% w/w color-stability overlay.
    * Status: CONDITIONAL-GO — awaiting ISO 4120 triangle test.
@@ -64,6 +67,13 @@ export const FEATURE_FLAGS: Readonly<{ CP06_CITRATE_OVERLAY: boolean }> = {
    * See: Node Patch Proposals/CP-06-2026-04-19-citrate.md
    */
   CP06_CITRATE_OVERLAY: readBooleanEnvFlag('VITE_CP06_CITRATE_OVERLAY'),
+
+  /**
+   * System Architecture Review Dashboard.
+   * Status: progressive rollout — governance roles only.
+   * Env: VITE_ARCHITECTURE_REVIEW_DASHBOARD="true" (default OFF)
+   */
+  ARCHITECTURE_REVIEW_DASHBOARD: readBooleanEnvFlag('VITE_ARCHITECTURE_REVIEW_DASHBOARD'),
 };
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

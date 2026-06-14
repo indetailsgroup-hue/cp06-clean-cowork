@@ -23,6 +23,8 @@ import { OpsDashboardScreen, AICopilotScreen, WorkspaceScreen, GovernanceScreen,
 
 import { FoundationPreviewRoute } from './components/composition/FoundationPreviewRoute';
 import { GovernancePreviewRoute } from './components/composition/GovernancePreviewRoute';
+import { EnterpriseStructureScreen } from './features/enterprise-structure/EnterpriseStructureScreen';
+import { SecurityAccessFederationScreen } from './features/security-access-federation/SecurityAccessFederationScreen';
 
 function AppModalLoadingState({ isOpen }: { isOpen: boolean }) {
   if (!isOpen) {
@@ -57,6 +59,8 @@ export default function App() {
   if (currentPathname.startsWith('/foundation-preview')) return <FoundationPreviewRoute />;
   if (currentPathname === '/ingredients') return <IngredientListScreen />;
   if (currentPathname === '/recipes') return <RecipeDetailScreen />;
+  if (currentPathname === '/enterprise-structure') return <EnterpriseStructureScreen />;
+  if (currentPathname === '/security-access-federation') return <SecurityAccessFederationScreen />;
   if (currentPathname === '/inventory') return <InventoryScreen />;
   if (currentPathname === '/master-sauce') return <MasterSauceScreen />;
   if (currentPathname === '/purchase') return <PurchaseOrdersScreen />;
@@ -81,6 +85,16 @@ export default function App() {
   }, [activeTab]);
 
   const handleSelectTab = (tabId: string) => {
+    if (tabId === 'enterprise_structure' && typeof window !== 'undefined') {
+      window.location.assign('/enterprise-structure');
+      return;
+    }
+
+    if (tabId === 'security_access_federation' && typeof window !== 'undefined') {
+      window.location.assign('/security-access-federation');
+      return;
+    }
+
     if (isCp06ProtocolPage && typeof window !== 'undefined') {
       const nextHref = tabId === 'dashboard' ? '/' : `/?tab=${encodeURIComponent(tabId)}`;
       window.location.assign(nextHref);

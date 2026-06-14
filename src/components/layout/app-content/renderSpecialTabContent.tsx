@@ -2,6 +2,7 @@ import type { AppContentProps } from '../appContentTypes';
 import {
   LazyAIAgentControlTab,
   LazyAISopTab,
+  LazyArchitectureReviewTab,
   LazyCAPADashboardTab,
   LazyDashboardTab,
   LazyDigitalLabelsTab,
@@ -80,6 +81,12 @@ export function renderSpecialTabContent({ view, data, handlers }: SpecialTabCont
       // `result={null}` surfaces the PendingValidationCard — the component is
       // already coded to handle a null result pending the triangle-test JSON.
       return <LazySensoryPanelCp06Tab result={null} />;
+    case 'architecture_review':
+      // Defense-in-depth: refuse to render when flag is OFF.
+      if (!FEATURE_FLAGS.ARCHITECTURE_REVIEW_DASHBOARD) {
+        return null;
+      }
+      return <LazyArchitectureReviewTab />;
     default:
       return null;
   }
