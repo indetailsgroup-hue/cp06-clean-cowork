@@ -45,7 +45,7 @@ const validUuid = fc.uuid();
 
 /** A date string YYYY-MM-DD from a JS Date */
 const dateStringArb = fc
-  .date({ min: new Date('2000-01-01'), max: new Date('2100-12-31') })
+  .date({ min: new Date('2000-01-01'), max: new Date('2100-12-31'), noInvalidDate: true })
   .map((d) => d.toISOString().slice(0, 10));
 
 // =====================================================================

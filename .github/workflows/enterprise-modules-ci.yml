@@ -1,0 +1,117 @@
+name: Enterprise Modules CI
+
+# Lint + the full in-memory test suite on every push/PR, plus a DB-backed job that spins up a
+# real Supabase stack, applies all migrations from scratch, and runs the env-gated DB-backed
+# property/integration suites (RLS, fail-closed, immutability, authorization, lifecycle,
+# ranking) for the verified channel-profitability (A15) module. A non-blocking canary runs the
+# DB-backed suites across every feature module to surface seeding/contract issues without
+# gating the build.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    name: Lint and In-Memory Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: In-memory test suite (DB-backed suites auto-skip)
+        run: npm test
+
+  db-backed:
+    name: DB-Backed Tests (channel-profitability)
+    runs-on: ubuntu-latest
+    needs: lint-and-unit
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start Supabase stack
+        run: supabase start
+
+      - name: Apply all migrations from scratch
+        run: supabase db reset
+
+      - name: Export local Supabase connection env
+        run: supabase status -o env >> "$GITHUB_ENV"
+
+      - name: Run DB-backed suite (channel-profitability)
+        run: npm run test:db-backed
+
+      - name: Stop Supabase stack
+        if: always()
+        run: supabase stop --no-backup
+
+  db-backed-canary:
+    name: DB-Backed Canary (all modules, non-blocking)
+    runs-on: ubuntu-latest
+    needs: lint-and-unit
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start Supabase stack
+        run: supabase start
+
+      - name: Apply all migrations from scratch
+        run: supabase db reset
+
+      - name: Export local Supabase connection env
+        run: supabase status -o env >> "$GITHUB_ENV"
+
+      - name: Run DB-backed suites across all feature modules
+        run: npm run test:db-backed -- src/features
+
+      - name: Stop Supabase stack
+        if: always()
+        run: supabase stop --no-backup
