@@ -127,7 +127,7 @@ This plan implements a cross-layer architecture review dashboard for the TCCK sy
     - Implement built-in rules: knowledge_packages lifecycle vs review_tasks, active projection count per runtime_key, agent_definitions vs .agent.md files, RPC signatures vs docs
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-  - [-] 8.2 Write property tests for consistency validator
+  - [x] 8.2 Write property tests for consistency validator
     - Create `src/features/architecture-review/__tests__/consistencyValidator.property.test.ts`
     - **Property 14: Rule Definition Validation**
     - **Property 15: Rule Execution Engine Completeness**
